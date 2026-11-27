@@ -1,0 +1,280 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { IMG, img } from '../data/site';
+---
+
+<Base title="Outils & calculateurs BTP" description="Calculateur de matériaux (ciment, sable, gravier, agglos, aciers), planificateur de chantier selon les saisons des pluies en Côte d'Ivoire, simulateur de crédit.">
+  <PageHead eyebrow="Outils gratuits" title="Calculer<br/>avant de bâtir." lead="Trois outils conçus par nos ingénieurs pour préparer votre projet : quantités de matériaux, planning adapté aux saisons des pluies ivoiriennes et mensualités de crédit." image={img(IMG.earthworks, 2200)}>
+    <nav class="row tool-nav" data-reveal data-delay="300">
+      <a href="#materiaux" class="chip">Matériaux</a><a href="#planning" class="chip">Planning & pluies</a><a href="#financement" class="chip">Crédit</a>
+    </nav>
+  </PageHead>
+
+  <!-- MATERIAUX ========================================================= -->
+  <section class="section light" id="materiaux">
+    <div class="wrap">
+      <div class="t-head">
+        <p class="eyebrow">Outil 01</p>
+        <h2 class="display-xl">Calculateur<br />de matériaux.</h2>
+      </div>
+      <div class="tabs" role="tablist">
+        <button class="chip" role="tab" aria-pressed="true" data-tab="beton">Béton</button>
+        <button class="chip" role="tab" aria-pressed="false" data-tab="murs">Murs en agglos</button>
+      </div>
+
+      <div class="calc" data-pane="beton">
+        <form class="panel calc-in" data-beton>
+          <div class="field"><label for="ouvrage">Ouvrage</label>
+            <select class="select" id="ouvrage" name="ouvrage">
+              <option value="dalle">Dalle pleine (béton armé)</option><option value="poutre">Poteaux / poutres</option><option value="semelle">Semelles de fondation</option><option value="dallage">Dallage sur terre-plein</option><option value="proprete">Béton de propreté</option>
+            </select>
+          </div>
+          <div class="dims">
+            <div class="field"><label for="b-l">Longueur (m)</label><input class="input" id="b-l" name="l" type="number" step="0.1" min="0" value="10" /></div>
+            <div class="field"><label for="b-w">Largeur (m)</label><input class="input" id="b-w" name="w" type="number" step="0.1" min="0" value="8" /></div>
+            <div class="field"><label for="b-e">Épaisseur (cm)</label><input class="input" id="b-e" name="e" type="number" step="1" min="1" value="16" /></div>
+            <div class="field"><label for="b-n">Nombre</label><input class="input" id="b-n" name="n" type="number" step="1" min="1" value="1" /></div>
+          </div>
+          <label class="check"><input type="checkbox" name="loss" checked /> <span>Ajouter 5 % de pertes</span></label>
+        </form>
+        <div class="calc-out" data-beton-out></div>
+      </div>
+
+      <div class="calc" data-pane="murs" hidden>
+        <form class="panel calc-in" data-murs>
+          <div class="field"><label for="agglo">Agglo</label>
+            <select class="select" id="agglo" name="agglo"><option value="10">Agglo creux de 10 (cloisons)</option><option value="15" selected>Agglo creux de 15 (murs)</option><option value="20">Agglo creux de 20 (porteurs, clôtures)</option></select>
+          </div>
+          <div class="dims">
+            <div class="field"><label for="m-l">Longueur totale (m)</label><input class="input" id="m-l" name="l" type="number" step="0.1" min="0" value="60" /></div>
+            <div class="field"><label for="m-h">Hauteur (m)</label><input class="input" id="m-h" name="h" type="number" step="0.1" min="0" value="2.8" /></div>
+            <div class="field"><label for="m-o">Ouvertures (m²)</label><input class="input" id="m-o" name="o" type="number" step="0.5" min="0" value="18" /></div>
+          </div>
+          <label class="check"><input type="checkbox" name="enduit" checked /> <span>Enduit ciment sur les deux faces</span></label>
+        </form>
+        <div class="calc-out" data-murs-out></div>
+      </div>
+      <p class="micro note">Ratios usuels de chantier, à valider par un ingénieur selon votre étude de structure.</p>
+    </div>
+  </section>
+
+  <!-- PLANNING ========================================================== -->
+  <section class="section paper" id="planning">
+    <div class="wrap">
+      <div class="t-head">
+        <p class="eyebrow">Outil 02 · exclusif</p>
+        <h2 class="display-xl">Planificateur<br />des saisons des pluies.</h2>
+        <p class="lead">Dans le sud ivoirien, la grande saison des pluies va d'avril à mi-juillet, la petite d'octobre à novembre. Choisissez votre date de démarrage : nous signalons les phases à risque.</p>
+      </div>
+      <form class="plan-controls" data-plan>
+        <div class="field"><label for="p-start">Démarrage du chantier</label><select class="select" id="p-start" name="start"></select></div>
+        <div class="field"><label for="p-type">Type de projet</label>
+          <select class="select" id="p-type" name="type"><option value="small">Maison plain-pied (6 mois)</option><option value="villa" selected>Villa R+1 (10 mois)</option><option value="big">Immeuble R+3 (16 mois)</option></select>
+        </div>
+        <div class="field"><label for="p-region">Région</label>
+          <select class="select" id="p-region" name="region"><option value="sud" selected>Sud (Abidjan, Bassam, San-Pédro)</option><option value="centre">Centre (Yamoussoukro, Bouaké)</option><option value="nord">Nord (Korhogo)</option></select>
+        </div>
+      </form>
+      <div class="gantt panel" data-gantt></div>
+      <div class="plan-advice" data-advice></div>
+    </div>
+  </section>
+
+  <!-- FINANCEMENT ======================================================= -->
+  <section class="section light" id="financement">
+    <div class="wrap">
+      <div class="t-head">
+        <p class="eyebrow">Outil 03</p>
+        <h2 class="display-xl">Simulateur<br />de crédit.</h2>
+      </div>
+      <div class="calc">
+        <form class="panel calc-in" data-loan>
+          <div class="field"><label>Coût du projet : <b data-o="amount"></b></label><input class="range" type="range" name="amount" min="10000000" max="1000000000" step="5000000" value="180000000" /></div>
+          <div class="field"><label>Apport personnel : <b data-o="down"></b></label><input class="range" type="range" name="down" min="0" max="60" step="5" value="30" /></div>
+          <div class="field"><label>Taux annuel : <b data-o="rate"></b></label><input class="range" type="range" name="rate" min="4" max="14" step="0.25" value="8.5" /></div>
+          <div class="field"><label>Durée : <b data-o="years"></b></label><input class="range" type="range" name="years" min="3" max="25" step="1" value="15" /></div>
+        </form>
+        <div class="calc-out" data-loan-out></div>
+      </div>
+      <p class="micro note">Simulation indicative, hors assurance et frais de dossier. Elle ne constitue pas une offre ni un conseil financier : rapprochez-vous de votre banque. Nous fournissons aux banques le dossier technique (plans, DQE, planning).</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .tool-nav { margin-top: 8px; }
+  .t-head { max-width: 760px; margin-bottom: 40px; }
+  .t-head h2 { margin: 14px 0 18px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 20px; }
+  .calc { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: stretch; }
+  .calc-in { display: grid; gap: 18px; align-content: start; }
+  .dims { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; }
+  .calc-out { background: #0b0b0d; color: #fff; border-radius: var(--r-sm); padding: clamp(22px, 3vw, 34px); display: grid; gap: 18px; align-content: start; }
+  .note { margin-top: 18px; text-transform: none; letter-spacing: .2px; font-size: 12px; }
+  .field b { color: var(--white); }
+  :global(.res-big) { display: grid; gap: 4px; }
+  :global(.res-big .micro) { color: #9a9aa2; }
+  :global(.res-big b) { font-family: var(--f-display); font-size: clamp(40px, 5vw, 64px); line-height: 1; color: var(--signal); }
+  :global(.res-grid) { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: #222; border: 1px solid #222; border-radius: 6px; overflow: hidden; }
+  :global(.res-grid div) { background: #0b0b0d; padding: 14px 16px; display: grid; gap: 2px; }
+  :global(.res-grid span) { font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: #9a9aa2; font-family: var(--f-semi); }
+  :global(.res-grid strong) { font-family: var(--f-display); font-size: 26px; font-weight: 700; }
+  :global(.res-grid em) { font-style: normal; font-size: 12px; color: #8a8a92; }
+  .plan-controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
+  .gantt { overflow-x: auto; }
+  :global(.g-table) { min-width: 760px; display: grid; gap: 6px; }
+  :global(.g-row) { display: grid; grid-template-columns: 210px 1fr; align-items: center; gap: 12px; }
+  :global(.g-label) { font-size: 14px; }
+  :global(.g-label.risk::after) { content: ' ⚠'; color: #c2410c; }
+  :global(.g-track) { position: relative; height: 26px; display: grid; }
+  :global(.g-months) { display: grid; }
+  :global(.g-month) { font-size: 11px; font-family: var(--f-semi); letter-spacing: 1px; text-transform: uppercase; color: var(--mute); text-align: center; padding: 4px 0; border-radius: 4px; }
+  :global(.g-month.rain2) { background: rgba(37, 99, 235, .14); color: #1e40af; }
+  :global(.g-month.rain1) { background: rgba(37, 99, 235, .07); color: #1e40af; }
+  :global(.g-cell) { border-left: 1px dashed var(--hair-soft); }
+  :global(.g-cell.rain2) { background: rgba(37, 99, 235, .1); }
+  :global(.g-cell.rain1) { background: rgba(37, 99, 235, .05); }
+  :global(.g-bar) { position: absolute; top: 4px; bottom: 4px; border-radius: 4px; background: #0b0b0d; }
+  :global(.g-bar.risk) { background: repeating-linear-gradient(45deg, #0b0b0d 0 8px, #c2410c 8px 16px); }
+  .plan-advice { margin-top: 20px; display: grid; gap: 10px; }
+  :global(.adv) { padding: 14px 18px; border-left: 3px solid var(--signal); background: #fff; font-size: 15px; }
+  :global(.adv.warn) { border-color: #c2410c; }
+  :global(.adv.good) { border-color: #11905a; }
+  @media (max-width: 860px) { .calc, .plan-controls { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  const fr = (n: number, d = 0) => n.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }).replace(/ /g, ' ');
+  const val = (f: HTMLFormElement, n: string) => +(f.elements.namedItem(n) as HTMLInputElement).value || 0;
+  const chk = (f: HTMLFormElement, n: string) => (f.elements.namedItem(n) as HTMLInputElement).checked;
+
+  // ---------- onglets ----------
+  document.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('[data-tab]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    document.querySelectorAll<HTMLElement>('[data-pane]').forEach((p) => (p.hidden = p.dataset.pane !== b.dataset.tab));
+  }));
+
+  // ---------- béton ----------
+  const DOSAGE: Record<string, { c: number; acier: number; label: string }> = {
+    dalle: { c: 350, acier: 85, label: 'Dosé à 350 kg/m³' }, poutre: { c: 350, acier: 120, label: 'Dosé à 350 kg/m³' },
+    semelle: { c: 350, acier: 55, label: 'Dosé à 350 kg/m³' }, dallage: { c: 300, acier: 25, label: 'Dosé à 300 kg/m³' }, proprete: { c: 150, acier: 0, label: 'Dosé à 150 kg/m³' },
+  };
+  const beton = document.querySelector<HTMLFormElement>('[data-beton]')!;
+  const betonOut = document.querySelector<HTMLElement>('[data-beton-out]')!;
+  const calcBeton = () => {
+    const o = (beton.elements.namedItem('ouvrage') as HTMLSelectElement).value;
+    const D = DOSAGE[o];
+    let v = val(beton, 'l') * val(beton, 'w') * (val(beton, 'e') / 100) * Math.max(1, val(beton, 'n'));
+    if (chk(beton, 'loss')) v *= 1.05;
+    const ciment = v * D.c;
+    betonOut.innerHTML = `<div class="res-big"><span class="micro">Volume de béton</span><b>${fr(v, 2)} m³</b><span class="micro">${D.label}</span></div>
+    <div class="res-grid">
+      <div><span>Ciment</span><strong>${fr(Math.ceil(ciment / 50))} sacs</strong><em>${fr(ciment)} kg (sacs de 50 kg)</em></div>
+      <div><span>Sable</span><strong>${fr(v * 0.42, 1)} m³</strong><em>≈ ${fr(Math.ceil((v * 0.42) / 6))} camion(s) de 6 m³</em></div>
+      <div><span>Gravier 5/15 – 15/25</span><strong>${fr(v * 0.82, 1)} m³</strong><em>≈ ${fr(Math.ceil((v * 0.82) / 6))} camion(s) de 6 m³</em></div>
+      <div><span>Eau</span><strong>${fr(v * 180)} L</strong><em>≈ ${fr(Math.ceil((v * 180) / 200))} fût(s) de 200 L</em></div>
+      ${D.acier ? `<div style="grid-column:span 2"><span>Aciers HA (estimation)</span><strong>${fr(v * D.acier)} kg</strong><em>Ratio moyen ${D.acier} kg/m³ — le plan de ferraillage fait foi</em></div>` : ''}
+    </div>`;
+  };
+  beton.addEventListener('input', calcBeton); calcBeton();
+
+  // ---------- murs ----------
+  const murs = document.querySelector<HTMLFormElement>('[data-murs]')!;
+  const mursOut = document.querySelector<HTMLElement>('[data-murs-out]')!;
+  const calcMurs = () => {
+    const t = +(murs.elements.namedItem('agglo') as HTMLSelectElement).value;
+    const s = Math.max(0, val(murs, 'l') * val(murs, 'h') - val(murs, 'o'));
+    const n = Math.ceil(s * 12.5 * 1.05);
+    const mortarC = s * (t === 10 ? 5 : t === 15 ? 7 : 9);
+    const enduit = chk(murs, 'enduit') ? s * 2 : 0;
+    const ciment = mortarC + enduit * 7;
+    const sable = s * (t === 10 ? 0.015 : t === 15 ? 0.02 : 0.026) + enduit * 0.022;
+    mursOut.innerHTML = `<div class="res-big"><span class="micro">Surface de mur</span><b>${fr(s, 1)} m²</b><span class="micro">Agglos creux de ${t} · 12,5 par m²</span></div>
+    <div class="res-grid">
+      <div><span>Agglos</span><strong>${fr(n)}</strong><em>dont 5 % de casse</em></div>
+      <div><span>Ciment</span><strong>${fr(Math.ceil(ciment / 50))} sacs</strong><em>pose${enduit ? ' + enduits' : ''}</em></div>
+      <div><span>Sable</span><strong>${fr(sable, 1)} m³</strong><em>mortier${enduit ? ' et enduits' : ''}</em></div>
+      <div><span>Enduit</span><strong>${fr(enduit, 0)} m²</strong><em>${enduit ? 'deux faces, 2 cm' : 'non compté'}</em></div>
+    </div>`;
+  };
+  murs.addEventListener('input', calcMurs); calcMurs();
+
+  // ---------- planning & pluies ----------
+  const M = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sep', 'Oct', 'Nov', 'Déc'];
+  const RAIN: Record<string, number[]> = { // 0 sec, 1 pluvieux, 2 très pluvieux
+    sud: [0, 0, 1, 1, 2, 2, 1, 0, 0, 1, 1, 0],
+    centre: [0, 0, 1, 1, 1, 1, 0, 0, 1, 2, 1, 0],
+    nord: [0, 0, 0, 1, 1, 1, 2, 2, 2, 1, 0, 0],
+  };
+  const PHASES: Record<string, { t: string; m: number; sens: boolean }[]> = {
+    small: [{ t: 'Terrassement & fondations', m: 1, sens: true }, { t: 'Structure & maçonnerie', m: 2, sens: false }, { t: 'Toiture & étanchéité', m: 1, sens: true }, { t: 'Second œuvre', m: 1.5, sens: false }, { t: 'Finitions & extérieurs', m: 0.5, sens: false }],
+    villa: [{ t: 'Terrassement & fondations', m: 1.5, sens: true }, { t: 'Structure béton armé', m: 2.5, sens: false }, { t: 'Maçonnerie', m: 1.5, sens: false }, { t: 'Toiture & étanchéité', m: 1.5, sens: true }, { t: 'Second œuvre & réseaux', m: 2, sens: false }, { t: 'Finitions & extérieurs', m: 1, sens: true }],
+    big: [{ t: 'Terrassement & fondations', m: 2.5, sens: true }, { t: 'Structure béton armé', m: 5, sens: false }, { t: 'Maçonnerie', m: 2.5, sens: false }, { t: 'Toiture & étanchéité', m: 1.5, sens: true }, { t: 'Second œuvre & réseaux', m: 3, sens: false }, { t: 'Finitions & VRD', m: 1.5, sens: true }],
+  };
+  const plan = document.querySelector<HTMLFormElement>('[data-plan]')!;
+  const startSel = plan.elements.namedItem('start') as HTMLSelectElement;
+  const now = new Date();
+  for (let i = 0; i < 14; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
+    startSel.add(new Option(d.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }), `${d.getFullYear()}-${d.getMonth()}`));
+  }
+  const gantt = document.querySelector<HTMLElement>('[data-gantt]')!;
+  const advice = document.querySelector<HTMLElement>('[data-advice]')!;
+  const calcPlan = () => {
+    const [y, m0] = startSel.value.split('-').map(Number);
+    const type = (plan.elements.namedItem('type') as HTMLSelectElement).value;
+    const rain = RAIN[(plan.elements.namedItem('region') as HTMLSelectElement).value];
+    const ph = PHASES[type];
+    const total = Math.ceil(ph.reduce((a, b) => a + b.m, 0));
+    const cols = total + 1;
+    const mi = (k: number) => (m0 + k) % 12;
+    const months = Array.from({ length: cols }, (_, k) => mi(k));
+    const head = `<div class="g-row"><span></span><div class="g-months" style="grid-template-columns:repeat(${cols},1fr)">${months.map((m) => `<span class="g-month rain${rain[m]}">${M[m]}</span>`).join('')}</div></div>`;
+    let t = 0; const risks: string[] = [];
+    const rows = ph.map((p) => {
+      const a = t, b = t + p.m; t = b;
+      let risky = false;
+      if (p.sens) for (let k = Math.floor(a); k < Math.ceil(b); k++) if (rain[mi(k)] === 2) risky = true;
+      if (risky) risks.push(p.t);
+      const cells = months.map((m) => `<span class="g-cell rain${rain[m]}"></span>`).join('');
+      return `<div class="g-row"><span class="g-label ${risky ? 'risk' : ''}">${p.t}</span><div class="g-track" style="grid-template-columns:repeat(${cols},1fr)">${cells}<span class="g-bar ${risky ? 'risk' : ''}" style="left:${(a / cols) * 100}%;width:${(p.m / cols) * 100}%"></span></div></div>`;
+    }).join('');
+    gantt.innerHTML = `<div class="g-table">${head}${rows}</div>`;
+    const end = new Date(y, m0 + Math.ceil(t), 1).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+    // meilleur mois de démarrage : celui qui minimise les phases sensibles sous forte pluie
+    let best = 0, bestScore = 99;
+    for (let s = 0; s < 12; s++) {
+      let tt = 0, score = 0;
+      ph.forEach((p) => { if (p.sens) for (let k = Math.floor(tt); k < Math.ceil(tt + p.m); k++) score += rain[(s + k) % 12] === 2 ? 2 : rain[(s + k) % 12]; tt += p.m; });
+      if (score < bestScore) { bestScore = score; best = s; }
+    }
+    advice.innerHTML = (risks.length
+      ? `<div class="adv warn"><b>Phases exposées aux fortes pluies :</b> ${risks.join(', ')}. Prévoyez des protections, un pompage et une marge de 2 à 4 semaines, ou décalez le démarrage.</div>`
+      : `<div class="adv good"><b>Bon calendrier :</b> aucune phase sensible (fondations, étanchéité, extérieurs) sous les plus fortes pluies.</div>`)
+      + `<div class="adv">Livraison estimée : <b>${end}</b> · Démarrage idéal pour ce projet dans cette région : <b>${M[best]}</b>.</div>`;
+  };
+  plan.addEventListener('input', calcPlan); calcPlan();
+
+  // ---------- crédit ----------
+  const loan = document.querySelector<HTMLFormElement>('[data-loan]')!;
+  const loanOut = document.querySelector<HTMLElement>('[data-loan-out]')!;
+  const mf = (n: number) => (n >= 1e9 ? fr(n / 1e9, 2) + ' Md' : fr(n / 1e6, 1) + ' M') + ' FCFA';
+  const calcLoan = () => {
+    const A = val(loan, 'amount'), down = val(loan, 'down'), r = val(loan, 'rate'), yrs = val(loan, 'years');
+    const P = A * (1 - down / 100), i = r / 100 / 12, n = yrs * 12;
+    const m = i ? (P * i) / (1 - Math.pow(1 + i, -n)) : P / n;
+    loan.querySelector('[data-o=amount]')!.textContent = mf(A);
+    loan.querySelector('[data-o=down]')!.textContent = `${down} % (${mf((A * down) / 100)})`;
+    loan.querySelector('[data-o=rate]')!.textContent = fr(r, 2) + ' %';
+    loan.querySelector('[data-o=years]')!.textContent = yrs + ' ans';
+    loanOut.innerHTML = `<div class="res-big"><span class="micro">Mensualité estimée</span><b>${fr(Math.round(m / 1000) * 1000)} FCFA</b><span class="micro">pendant ${n} mois</span></div>
+    <div class="res-grid">
+      <div><span>Montant emprunté</span><strong>${mf(P)}</strong></div>
+      <div><span>Coût des intérêts</span><strong>${mf(m * n - P)}</strong></div>
+      <div><span>Coût total</span><strong>${mf(m * n + (A * down) / 100)}</strong></div>
+      <div><span>Revenu conseillé*</span><strong>${fr(Math.round(m / 0.33 / 1000) * 1000)}</strong><em>FCFA/mois · *taux d'effort de 33 %</em></div>
+    </div>`;
+  };
+  loan.addEventListener('input', calcLoan); calcLoan();
+</script>

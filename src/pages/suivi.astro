@@ -1,0 +1,272 @@
+---
+import Base from '../layouts/Base.astro';
+import { IMG, img } from '../data/site';
+
+const phases = [
+  { t: 'Études & permis', d: 'Jan. – Mars 2026', s: 'done' },
+  { t: 'Terrassement & fondations', d: 'Avril 2026', s: 'done' },
+  { t: 'Structure béton armé', d: 'Mai – Juil. 2026', s: 'done' },
+  { t: 'Maçonnerie', d: 'Août – Sept. 2026', s: 'done' },
+  { t: 'Charpente & toiture', d: 'Oct. – Nov. 2026', s: 'now', p: 70 },
+  { t: 'Second œuvre & réseaux', d: 'Déc. 2026 – Fév. 2027', s: 'next' },
+  { t: 'Finitions & extérieurs', d: 'Mars – Avril 2027', s: 'next' },
+  { t: 'Réception & remise des clés', d: 'Mai 2027', s: 'next' },
+];
+const journal = [
+  { d: '24 nov. 2026', t: 'Pose des fermes métalliques', x: '11 fermes sur 14 posées et boulonnées. Contrôle des assemblages validé par l’ingénieur structure.', i: IMG.steelFrame },
+  { d: '17 nov. 2026', t: 'Chaînage haut du R+1 coulé', x: 'Béton C25/30, 6,4 m³. Éprouvettes prélevées pour essai à 7 et 28 jours.', i: IMG.rebarWorkers },
+  { d: '08 nov. 2026', t: 'Fin de la maçonnerie R+1', x: '3 920 agglos posés. Réservations électriques et plomberie vérifiées.', i: IMG.scaffold },
+  { d: '27 oct. 2026', t: 'Visite client (visio)', x: 'Validation du choix des menuiseries aluminium gris anthracite et du carrelage 120×60.', i: IMG.architectPlans },
+];
+const docs = [
+  ['Permis de construire', 'PDF · 2,1 Mo'], ['Plans APD — architecture', 'PDF · 8,4 Mo'], ['Plans de ferraillage', 'PDF · 5,2 Mo'],
+  ['Devis quantitatif & estimatif', 'XLSX · 340 Ko'], ['PV réception aciers — dalle R+1', 'PDF · 620 Ko'], ['Résultats essais béton 28 j', 'PDF · 410 Ko'],
+  ['Situation de travaux n°7', 'PDF · 280 Ko'], ['Planning actualisé', 'PDF · 190 Ko'],
+];
+const months = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sep', 'Oct', 'Nov'];
+const planned = [6, 10, 14, 32, 48, 64, 82, 98, 112, 126, 142];
+const actual = [6, 9, 13, 30, 47, 61, 79, 95, 108, 121, 136];
+const W = 640, H = 240, maxV = 220;
+const x = (i: number) => 40 + (i * (W - 60)) / 10;
+const y = (v: number) => H - 30 - (v / maxV) * (H - 50);
+const line = (arr: number[]) => arr.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(' ');
+---
+
+<Base title="Suivi de chantier" description="Espace client AM+ Engineering : avancement, journal photo, budget, documents et carnet numérique de votre bâtiment, 24 h/24.">
+  <!-- Connexion -->
+  <section class="login" data-login>
+    <div class="login-bg"><img src={img(IMG.craneSunset, 2000)} alt="" /></div>
+    <div class="wrap login-grid">
+      <div>
+        <p class="eyebrow">Espace client</p>
+        <h1 class="display-xl">Votre chantier,<br />dans la poche<span class="plus">.</span></h1>
+        <p class="lead">Avancement en temps réel, photos de chaque semaine, budget consommé, documents et échanges avec votre chef de projet. Depuis Abidjan, Paris ou Montréal.</p>
+      </div>
+      <form class="login-card panel" data-login-form>
+        <h2 class="display-md">Accéder à mon projet</h2>
+        <div class="field"><label for="code">Code projet</label><input class="input" id="code" name="code" placeholder="AME-2026-0000" autocomplete="off" /></div>
+        <div class="field"><label for="pin">Code d'accès (PIN)</label><input class="input" id="pin" name="pin" type="password" inputmode="numeric" placeholder="••••" /></div>
+        <button class="btn signal" type="submit">Ouvrir mon espace</button>
+        <p class="form-msg" data-login-msg></p>
+        <div class="demo"><span class="micro">Démonstration</span><p>Code <b>AME-2026-0142</b> · PIN <b>2026</b></p><button type="button" class="btn small" data-demo>Voir la démo</button></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Tableau de bord -->
+  <section class="dash light" data-dash hidden>
+    <div class="wrap-wide">
+      <header class="d-head">
+        <div>
+          <p class="eyebrow">Projet AME-2026-0142 · Villa R+1 · Riviera Faya, Abidjan</p>
+          <h1 class="display-lg">Villa Horizon<span class="plus">.</span></h1>
+          <p class="body-mute">Chef de projet : Ing. K. Yao · Démarrage : 12 janvier 2026 · Livraison prévue : mai 2027</p>
+        </div>
+        <div class="row"><span class="live"><span class="dot live"></span> Chantier actif</span><button class="btn small" data-logout>Se déconnecter</button></div>
+      </header>
+
+      <div class="kpis">
+        <div class="kpi panel ring-card">
+          <svg viewBox="0 0 120 120" class="ring"><circle cx="60" cy="60" r="52" class="bg" /><circle cx="60" cy="60" r="52" class="fg" style="--p:62" /></svg>
+          <div class="ring-txt"><b class="num">62%</b><span class="micro">Avancement global</span></div>
+        </div>
+        <div class="kpi panel"><span class="micro">Budget engagé</span><b class="num">136 M</b><span class="sub">sur 218 M FCFA · <em class="ok">−4,2 % vs prévu</em></span><div class="bar"><i style="width:62%"></i></div></div>
+        <div class="kpi panel"><span class="micro">Délai</span><b class="num">J+319</b><span class="sub">sur 485 jours · <em class="ok">dans les temps</em></span><div class="bar"><i style="width:66%"></i></div></div>
+        <div class="kpi panel"><span class="micro">Aujourd'hui sur site</span><b class="num">14</b><span class="sub">compagnons · ☀ 31 °C · aucun incident</span></div>
+      </div>
+
+      <div class="d-grid">
+        <div class="panel">
+          <h2 class="display-md">Phases</h2>
+          <ol class="phases">
+            {phases.map((p) => (
+              <li class={p.s}>
+                <span class="ph-dot"></span>
+                <div><b>{p.t}</b><span class="micro">{p.d}</span></div>
+                <span class="ph-s">{p.s === 'done' ? 'Terminé' : p.s === 'now' ? `En cours · ${p.p}%` : 'À venir'}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div class="panel">
+          <div class="chart-head"><h2 class="display-md">Budget cumulé</h2><span class="legend"><i class="lp"></i>Prévu <i class="la"></i>Réel</span></div>
+          <svg viewBox={`0 0 ${W} ${H}`} class="chart" role="img" aria-label="Budget cumulé prévu et réel, en millions de FCFA">
+            {[0, 50, 100, 150, 200].map((v) => <g><line x1="40" x2={W - 20} y1={y(v)} y2={y(v)} class="grid" /><text x="32" y={y(v) + 4} class="axis" text-anchor="end">{v}</text></g>)}
+            {months.map((m, i) => <text x={x(i)} y={H - 8} class="axis" text-anchor="middle">{m}</text>)}
+            <path d={line(planned)} class="planned" />
+            <path d={line(actual)} class="actual" />
+            {actual.map((v, i) => <circle cx={x(i)} cy={y(v)} r="3.5" class="pt"><title>{months[i]} : {v} M FCFA</title></circle>)}
+          </svg>
+          <p class="micro">En millions de FCFA · paiements libérés uniquement sur situations de travaux vérifiées</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 class="display-md">Journal de chantier</h2>
+        <div class="journal">
+          {journal.map((j) => (
+            <article class="j-item">
+              <div class="photo"><img src={img(j.i, 800)} alt={j.t} loading="lazy" /></div>
+              <span class="micro">{j.d}</span>
+              <h3>{j.t}</h3>
+              <p class="body-mute">{j.x}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+
+      <div class="d-grid">
+        <div class="panel">
+          <h2 class="display-md">Documents</h2>
+          <ul class="docs">
+            {docs.map(([n, m]) => <li><span class="doc-ico">PDF</span><div><b>{n}</b><span class="micro">{m}</span></div><button class="btn small" data-doc>Ouvrir</button></li>)}
+          </ul>
+        </div>
+        <div class="panel msgs">
+          <h2 class="display-md">Messages</h2>
+          <div class="thread" data-thread>
+            <div class="m them"><b>Ing. K. Yao</b><p>Bonjour, les fermes sont livrées. Pose prévue lundi si la météo le permet.</p><span class="micro">22 nov. · 08:14</span></div>
+            <div class="m me"><p>Parfait, merci. Pourrez-vous m'envoyer une vidéo de la pose ?</p><span class="micro">22 nov. · 09:02</span></div>
+            <div class="m them"><b>Ing. K. Yao</b><p>Bien sûr, elle sera dans le journal de vendredi.</p><span class="micro">22 nov. · 09:10</span></div>
+          </div>
+          <form class="m-form" data-msg-form><input class="input" placeholder="Écrire à votre chef de projet…" /><button class="btn small signal">Envoyer</button></form>
+        </div>
+      </div>
+
+      <div class="panel carnet" id="carnet">
+        <div class="carnet-head">
+          <div>
+            <p class="eyebrow">Après livraison</p>
+            <h2 class="display-lg">Carnet numérique du bâtiment</h2>
+            <p class="body-mute">Le « carnet de santé » de votre maison : tout ce qu'il faut pour l'entretenir, la revendre ou l'assurer.</p>
+          </div>
+        </div>
+        <div class="carnet-grid">
+          <div><h3>Garanties</h3><ul><li>Parfait achèvement · 1 an</li><li>Bon fonctionnement · 2 ans</li><li>Décennale structure · 10 ans</li><li>Étanchéité · 10 ans</li></ul></div>
+          <div><h3>Entretiens programmés</h3><ul><li>Climatisation · tous les 6 mois</li><li>Toiture & gouttières · avant les pluies (mars)</li><li>Piscine · hebdomadaire</li><li>Solaire · nettoyage trimestriel</li></ul></div>
+          <div><h3>Matériaux posés</h3><ul><li>Béton C25/30 · 168 m³</li><li>Aciers HA FeE500 · 11,6 t</li><li>Menuiseries alu RAL 7016</li><li>Grès cérame 120×60</li></ul></div>
+          <div><h3>Jumeau numérique</h3><ul><li>Maquette 3D BIM</li><li>Plans des réseaux encastrés</li><li>Notices équipements</li><li>Historique des interventions</li></ul></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .login { position: relative; min-height: 100vh; display: flex; align-items: center; padding: calc(var(--nav-h) + 40px) 0 60px; overflow: hidden; }
+  .login-bg { position: absolute; inset: 0; }
+  .login-bg img { width: 100%; height: 100%; object-fit: cover; filter: brightness(.4) saturate(.8); }
+  .login-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #000 10%, transparent 70%); }
+  .login-grid { position: relative; display: grid; grid-template-columns: 1.2fr 420px; gap: 48px; align-items: center; }
+  .login-grid h1 { margin: 14px 0 20px; }
+  .login-card { display: grid; gap: 16px; background: rgba(10,10,10,.85); backdrop-filter: blur(14px); }
+  .demo { border-top: 1px solid var(--hair-soft); padding-top: 16px; display: grid; gap: 6px; justify-items: start; }
+  .demo p { margin: 0; font-size: 14px; color: var(--white-mute); }
+  .dash { padding: calc(var(--nav-h) + 40px) 0 100px; }
+  .dash .wrap-wide { display: grid; gap: 20px; }
+  .d-head { display: flex; justify-content: space-between; align-items: end; gap: 20px; flex-wrap: wrap; margin-bottom: 12px; }
+  .d-head h1 { margin: 10px 0 6px; }
+  .d-head p { margin: 0; }
+  .live { display: inline-flex; gap: 8px; align-items: center; font-size: 13px; font-family: var(--f-semi); text-transform: uppercase; letter-spacing: 1.2px; }
+  .live .dot { background: var(--ok); }
+  .kpis { display: grid; grid-template-columns: 1.1fr 1fr 1fr 1fr; gap: 20px; }
+  .kpi { display: grid; gap: 6px; align-content: start; }
+  .kpi b { font-size: 40px; line-height: 1; }
+  .kpi .sub { font-size: 13px; color: var(--mute); }
+  .ok { color: #11905a; font-style: normal; }
+  .bar { height: 6px; background: var(--hair-soft); border-radius: 3px; overflow: hidden; margin-top: 6px; }
+  .bar i { display: block; height: 100%; background: var(--signal); }
+  .ring-card { grid-template-columns: 110px 1fr; align-items: center; gap: 16px; }
+  .ring { width: 110px; transform: rotate(-90deg); }
+  .ring circle { fill: none; stroke-width: 10; }
+  .ring .bg { stroke: var(--hair-soft); }
+  .ring .fg { stroke: var(--signal); stroke-linecap: round; stroke-dasharray: 327; stroke-dashoffset: calc(327 - 327 * var(--p) / 100); }
+  .ring-txt { display: grid; }
+  .d-grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: 20px; }
+  .panel h2 { margin: 0 0 18px; }
+  .phases { list-style: none; margin: 0; padding: 0; display: grid; }
+  .phases li { display: grid; grid-template-columns: 18px 1fr auto; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--hair-soft); position: relative; }
+  .phases li div { display: grid; }
+  .phases b { font-weight: 500; }
+  .ph-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--hair); }
+  .done .ph-dot { background: var(--white); border-color: var(--white); }
+  .now .ph-dot { background: var(--signal); border-color: var(--signal); box-shadow: 0 0 0 5px rgba(234,171,81,.25); }
+  .ph-s { font-size: 12px; font-family: var(--f-semi); letter-spacing: 1px; text-transform: uppercase; color: var(--mute); }
+  .now .ph-s { color: #b07a20; }
+  .next b { color: var(--mute); }
+  .chart-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .legend { font-size: 12px; color: var(--mute); display: inline-flex; gap: 6px; align-items: center; }
+  .legend i { width: 18px; height: 2px; display: inline-block; margin-left: 10px; }
+  .lp { background: #b9b7b0; } .la { background: #0b0b0d; }
+  .chart { width: 100%; height: auto; }
+  .chart .grid { stroke: var(--hair-soft); stroke-width: 1; }
+  .chart .axis { font-size: 11px; fill: #8a8a92; font-family: var(--f-semi); }
+  .chart .planned { fill: none; stroke: #b9b7b0; stroke-width: 2; stroke-dasharray: 5 5; }
+  .chart .actual { fill: none; stroke: #0b0b0d; stroke-width: 2.5; }
+  .chart .pt { fill: var(--signal); stroke: #fff; stroke-width: 2; }
+  .journal { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .j-item { display: grid; gap: 8px; align-content: start; }
+  .j-item .photo { aspect-ratio: 4/3; border-radius: var(--r-xs); }
+  .j-item h3 { margin: 0; font-size: 17px; font-weight: 500; }
+  .j-item p { margin: 0; font-size: 14px; }
+  .docs { list-style: none; margin: 0; padding: 0; display: grid; }
+  .docs li { display: grid; grid-template-columns: 44px 1fr auto; gap: 14px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--hair-soft); }
+  .docs li div { display: grid; }
+  .docs b { font-weight: 500; font-size: 15px; }
+  .doc-ico { width: 44px; height: 52px; border: 1px solid var(--hair); border-radius: 4px; display: grid; place-items: center; font-size: 10px; font-family: var(--f-semi); color: var(--mute); }
+  .msgs { display: flex; flex-direction: column; }
+  .thread { display: grid; gap: 10px; flex: 1; align-content: start; max-height: 380px; overflow-y: auto; padding-right: 4px; }
+  .m { max-width: 82%; padding: 12px 14px; border-radius: 12px; font-size: 14.5px; }
+  .m p { margin: 2px 0 4px; }
+  .m.them { background: var(--paper); border: 1px solid var(--hair-soft); }
+  .m.me { background: #0b0b0d; color: #fff; justify-self: end; }
+  .m.me .micro { color: #9a9aa2; }
+  .m-form { display: flex; gap: 8px; margin-top: 14px; }
+  .carnet-head { margin-bottom: 24px; }
+  .carnet-head h2 { margin: 10px 0 8px; }
+  .carnet-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+  .carnet-grid h3 { font-family: var(--f-display); text-transform: uppercase; letter-spacing: .6px; font-size: 18px; margin: 0 0 10px; padding-bottom: 8px; border-bottom: 2px solid var(--signal); }
+  .carnet-grid ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 14.5px; color: var(--white-mute); }
+  @media (max-width: 1100px) { .kpis { grid-template-columns: 1fr 1fr; } .journal, .carnet-grid { grid-template-columns: 1fr 1fr; } .d-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 800px) { .login-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) { .kpis, .journal, .carnet-grid { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  const login = document.querySelector<HTMLElement>('[data-login]')!;
+  const dash = document.querySelector<HTMLElement>('[data-dash]')!;
+  const form = document.querySelector<HTMLFormElement>('[data-login-form]')!;
+  const msg = document.querySelector<HTMLElement>('[data-login-msg]')!;
+  const open = () => {
+    login.hidden = true; dash.hidden = false; scrollTo(0, 0);
+    document.body.setAttribute('data-nav-solid', ''); dispatchEvent(new Event('scroll'));
+    try { sessionStorage.setItem('ame-suivi', '1'); } catch {}
+  };
+  try { if (sessionStorage.getItem('ame-suivi') === '1' || location.hash === '#carnet') open(); } catch {}
+  if (location.hash === '#carnet') setTimeout(() => document.getElementById('carnet')?.scrollIntoView(), 300);
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const code = (form.elements.namedItem('code') as HTMLInputElement).value.trim().toUpperCase();
+    const pin = (form.elements.namedItem('pin') as HTMLInputElement).value.trim();
+    if (code === 'AME-2026-0142' && pin === '2026') open();
+    else { msg.className = 'form-msg err'; msg.textContent = 'Code ou PIN incorrect. Votre code figure dans votre contrat.'; }
+  });
+  document.querySelector('[data-demo]')!.addEventListener('click', open);
+  document.querySelector('[data-logout]')!.addEventListener('click', () => { try { sessionStorage.removeItem('ame-suivi'); } catch {} dash.hidden = true; login.hidden = false; document.body.removeAttribute('data-nav-solid'); dispatchEvent(new Event('scroll')); });
+  document.querySelectorAll('[data-doc]').forEach((b) => b.addEventListener('click', () => { (b as HTMLElement).textContent = 'Démo'; }));
+  const thread = document.querySelector<HTMLElement>('[data-thread]')!;
+  document.querySelector<HTMLFormElement>('[data-msg-form]')!.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = (e.currentTarget as HTMLFormElement).querySelector('input')!;
+    if (!input.value.trim()) return;
+    const d = document.createElement('div'); d.className = 'm me';
+    const p = document.createElement('p'); p.textContent = input.value;
+    const t = document.createElement('span'); t.className = 'micro'; t.textContent = "À l'instant";
+    d.append(p, t); thread.appendChild(d); input.value = ''; thread.scrollTop = thread.scrollHeight;
+    setTimeout(() => {
+      const r = document.createElement('div'); r.className = 'm them';
+      r.innerHTML = '<b>Ing. K. Yao</b><p>Bien reçu, je vous réponds dans la journée.</p><span class="micro">À l’instant</span>';
+      thread.appendChild(r); thread.scrollTop = thread.scrollHeight;
+    }, 1400);
+  });
+</script>

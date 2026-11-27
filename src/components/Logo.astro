@@ -1,0 +1,14 @@
+---
+// Logo officiel AM+ Engineering (fichier fourni par le client).
+//  - tone 'white' : texte blanc, pour fonds sombres (menu, pied de page)
+//  - tone 'dark'  : texte sombre, pour fonds clairs
+interface Props { tone?: 'white' | 'dark'; class?: string }
+const { tone = 'white', class: cls = '' } = Astro.props;
+const src = tone === 'dark' ? '/logo/logo-am-plus-droite-dark.png' : '/logo/logo-am-plus-droite.png';
+---
+
+<img src={src} alt="AM+ Engineering" class:list={['am-logo', cls]} width="355" height="64" decoding="async" />
+
+<style>
+  .am-logo { height: 100%; width: auto; display: block; }
+</style>

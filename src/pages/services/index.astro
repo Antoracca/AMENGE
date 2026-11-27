@@ -1,0 +1,100 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import { SERVICES, IMG, img } from '../../data/site';
+const families = [
+  { k: 'Concevoir', d: "Dessiner juste : architecture, intérieur, 3D, démarches." },
+  { k: 'Calculer', d: 'Décider sur des chiffres : structure, études, expertise, pilotage.' },
+  { k: 'Construire', d: 'Bâtir solide : clés en main, gros œuvre, finitions, VRD, énergie.' },
+  { k: 'Valoriser', d: 'Faire mieux avec l’existant : rénovation, extérieurs, investissement.' },
+] as const;
+---
+
+<Base title="Expertises BTP" description="Architecture, ingénierie structure, construction clés en main, gros œuvre, second œuvre, rénovation, VRD, maîtrise d'œuvre, études techniques, énergie, intérieur, piscines, expertise, foncier, BIM, promotion — à Abidjan et en Côte d'Ivoire.">
+  <PageHead eyebrow="16 expertises · 4 verbes" title="Tout le BTP.<br/>Une signature." lead="De la lecture du terrain au carnet numérique du bâtiment livré, nous couvrons l'intégralité de la chaîne de valeur de la construction — avec la double lecture architecte et ingénieur." image={img(IMG.slabAerial, 2200)} />
+
+  <section class="section-tight light">
+    <div class="wrap">
+      <nav class="fam-nav" aria-label="Familles d'expertises">
+        {families.map((f, i) => <a href={`#${f.k.toLowerCase()}`} class="chip"><span class="num">0{i + 1}</span>{f.k}</a>)}
+      </nav>
+    </div>
+  </section>
+
+  {families.map((f, fi) => (
+    <section class:list={['section-tight fam', fi % 2 ? 'paper' : 'light']} id={f.k.toLowerCase()}>
+      <div class="wrap">
+        <div class="fam-head">
+          <span class="num big-n">0{fi + 1}</span>
+          <div>
+            <h2 class="display-xl" data-split>{f.k}<span class="plus">.</span></h2>
+            <p class="lead" data-reveal>{f.d}</p>
+          </div>
+        </div>
+        <div class="cards">
+          {SERVICES.filter((s) => s.family === f.k).map((s, i) => (
+            <a href={`/services/${s.slug}`} class="card" data-reveal data-delay={i * 80}>
+              <div class="photo"><img src={img(s.image, 900)} alt="" loading="lazy" class="grade" /></div>
+              <div class="card-body">
+                <span class="micro">{s.n}</span>
+                <h3 class="display-md">{s.title}</h3>
+                <p class="body-mute">{s.short}</p>
+                <ul>{s.deliverables.slice(0, 3).map((d) => <li>{d}</li>)}</ul>
+                <span class="link-arrow"><span>Découvrir</span> →</span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  ))}
+
+  <section class="section paper">
+    <div class="wrap matrix">
+      <p class="eyebrow" data-reveal>Qui fait quoi ?</p>
+      <h2 class="display-lg" data-split>Les métiers de votre chantier,<br />coordonnés par un seul cabinet.</h2>
+      <div class="table-wrap" data-reveal>
+        <table class="table">
+          <thead><tr><th>Phase</th><th>Ce qui se passe</th><th>Corps d'état mobilisés</th><th>Livrable AM+</th></tr></thead>
+          <tbody>
+            <tr><td>Études</td><td>Terrain, programme, faisabilité</td><td>Géomètre, géotechnicien, architecte, ingénieur</td><td>Levé, rapport de sol, esquisse 3D</td></tr>
+            <tr><td>Conception</td><td>Plans, structure, réseaux</td><td>Architecte, BET structure, BET fluides</td><td>APS / APD, notes de calcul, DQE</td></tr>
+            <tr><td>Autorisations</td><td>Foncier & permis</td><td>Architecte agréé, notaire, administration</td><td>Dossier de permis complet</td></tr>
+            <tr><td>Gros œuvre</td><td>Fondations, structure, maçonnerie</td><td>Terrassiers, ferrailleurs, coffreurs, maçons</td><td>PV de réception des aciers, essais béton</td></tr>
+            <tr><td>Clos & couvert</td><td>Toiture, étanchéité, menuiseries ext.</td><td>Charpentiers, couvreurs, étancheurs, menuisiers alu</td><td>Mise hors d'eau / hors d'air</td></tr>
+            <tr><td>Second œuvre</td><td>Réseaux, revêtements, finitions</td><td>Électriciens, plombiers, frigoristes, carreleurs, peintres, plaquistes</td><td>Essais, autocontrôles, photos</td></tr>
+            <tr><td>Extérieurs</td><td>VRD, piscine, jardin, clôture</td><td>Terrassiers, pisciniste, paysagiste, ferronniers</td><td>Plan de récolement</td></tr>
+            <tr><td>Livraison</td><td>Réception & garanties</td><td>Maître d'œuvre, OPC</td><td>DOE + carnet numérique du bâtiment</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="row cta-row" data-reveal>
+        <a href="/devis" class="btn signal">Demander un devis</a>
+        <a href="/contact" class="btn">Poser une question</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .fam-nav { display: flex; gap: 10px; flex-wrap: wrap; }
+  .fam-nav .num { color: var(--signal); }
+  .fam-head { display: grid; grid-template-columns: 160px 1fr; gap: 24px; margin-bottom: 48px; align-items: start; }
+  .big-n { font-size: clamp(60px, 9vw, 130px); font-weight: 700; line-height: .8; color: transparent; -webkit-text-stroke: 1px var(--hair); }
+  .fam-head .lead { margin-top: 12px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; }
+  .card { text-decoration: none; display: flex; flex-direction: column; border: 1px solid var(--hair-soft); border-radius: var(--r-sm); overflow: hidden; background: var(--night-soft); transition: border-color .4s; }
+  .card:hover { border-color: var(--hair); }
+  .card .photo { aspect-ratio: 16/10; border-radius: 0; }
+  .card-body { padding: 22px; display: grid; gap: 10px; }
+  .card-body p { margin: 0; font-size: 14.5px; }
+  .card-body ul { margin: 4px 0 6px; padding: 0; list-style: none; font-size: 13.5px; color: var(--white-mute); display: grid; gap: 4px; }
+  .card-body li::before { content: '+ '; color: var(--signal); }
+  .card:hover .link-arrow { color: var(--signal); }
+  .matrix h2 { margin: 16px 0 40px; }
+  .table-wrap { overflow-x: auto; }
+  .table td:first-child { font-family: var(--f-display); text-transform: uppercase; letter-spacing: 1px; font-size: 17px; white-space: nowrap; }
+  .table td { color: var(--white-mute); vertical-align: top; }
+  .cta-row { margin-top: 40px; }
+  @media (max-width: 700px) { .fam-head { grid-template-columns: 1fr; } }
+</style>

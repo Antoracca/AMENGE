@@ -1,0 +1,115 @@
+---
+import Base from '../../layouts/Base.astro';
+import Compare from '../../components/Compare.astro';
+import { PROJECTS, img } from '../../data/site';
+
+export function getStaticPaths() {
+  return PROJECTS.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+const { p } = Astro.props;
+const i = PROJECTS.findIndex((x) => x.slug === p.slug);
+const next = PROJECTS[(i + 1) % PROJECTS.length];
+---
+
+<Base title={p.title} description={p.summary} image={img(p.cover, 1200)}>
+  <section class="proj-hero">
+    <img src={img(p.cover, 2400)} alt={p.title} class="ph-img" data-parallax="10" />
+    <div class="wrap ph-copy">
+      <nav class="micro crumbs"><a href="/">Accueil</a> / <a href="/realisations">Réalisations</a></nav>
+      <p class="eyebrow" data-reveal>{p.category} · {p.place} · {p.year}</p>
+      <h1 class="display-xxl" data-split>{p.title}</h1>
+    </div>
+  </section>
+
+  <section class="facts-bar">
+    <div class="wrap facts">
+      <div><span class="micro">Surface</span><b class="num">{p.surface}</b></div>
+      <div><span class="micro">Durée</span><b class="num">{p.duration}</b></div>
+      <div><span class="micro">Budget</span><b class="num">{p.budget}</b></div>
+      <div><span class="micro">Missions</span><b>{p.services.join(' · ')}</b></div>
+    </div>
+  </section>
+
+  <section class="section paper">
+    <div class="wrap grid-2 story">
+      <div>
+        <p class="eyebrow" data-reveal>Le projet</p>
+        <p class="big" data-reveal>{p.summary}</p>
+      </div>
+      <div class="stack">
+        <div data-reveal><h2 class="micro">Le défi</h2><p class="lead">{p.challenge}</p></div>
+        <div data-reveal data-delay="120"><h2 class="micro">Notre réponse</h2><p class="lead">{p.solution}</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="wrap-wide">
+      <p class="eyebrow" data-reveal>Du trait au réel</p>
+      <div data-reveal style="margin-top:20px"><Compare src={img(p.cover, 2000)} alt={p.title} /></div>
+    </div>
+  </section>
+
+  <section class="section-tight paper">
+    <div class="wrap-wide gallery">
+      {p.gallery.map((g, k) => (
+        <div class:list={['photo', `g${k}`]} data-reveal data-delay={k * 80}><img src={img(g, 1600)} alt={`${p.title} — vue ${k + 1}`} loading="lazy" /></div>
+      ))}
+    </div>
+  </section>
+
+  {p.quote && (
+    <section class="section light">
+      <figure class="wrap quote">
+        <blockquote class="display-lg" data-split>« {p.quote.text} »</blockquote>
+        <figcaption class="micro" data-reveal>— {p.quote.who}</figcaption>
+      </figure>
+    </section>
+  )}
+
+  <section class="section-tight light">
+    <div class="wrap row cta">
+      <a href="/devis" class="btn signal">Un projet similaire ?</a>
+      <a href="/configurateur" class="btn">Simuler le mien en 3D</a>
+    </div>
+  </section>
+
+  <a href={`/realisations/${next.slug}`} class="next">
+    <img src={img(next.cover, 1800)} alt="" loading="lazy" />
+    <div class="wrap"><span class="micro">Projet suivant</span><span class="display-xl">{next.title} →</span></div>
+  </a>
+</Base>
+
+<style>
+  .proj-hero { position: relative; height: 92vh; min-height: 560px; display: flex; align-items: flex-end; overflow: hidden; padding-bottom: 64px; }
+  .ph-img { position: absolute; inset: -6% 0; width: 100%; height: 112%; object-fit: cover; filter: brightness(.55) saturate(.85); }
+  .proj-hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, #000); }
+  .ph-copy { position: relative; z-index: 2; }
+  .ph-copy h1 { margin-top: 16px; }
+  .crumbs { margin-bottom: 20px; } .crumbs a { text-decoration: none; }
+  .facts-bar { border-block: 1px solid var(--hair-soft); }
+  .facts { display: grid; grid-template-columns: 1fr 1fr 1fr 2fr; }
+  .facts div { padding: 26px 20px 26px 0; display: grid; gap: 6px; }
+  .facts div + div { border-left: 1px solid var(--hair-soft); padding-left: 20px; }
+  .facts b { font-size: 24px; font-weight: 600; }
+  .big { font-size: clamp(24px, 2.4vw, 34px); line-height: 1.35; font-weight: 300; margin: 20px 0 0; }
+  .story .micro { margin: 0 0 10px; }
+  .story .stack { --stack: 36px; }
+  .gallery { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 380px 380px; gap: 20px; }
+  .gallery .g0 { grid-row: span 2; }
+  .gallery .g3 { display: none; }
+  .quote { text-align: center; margin-inline: auto; }
+  .quote blockquote { margin: 0 0 24px; text-transform: none; }
+  .cta { justify-content: center; }
+  .next { position: relative; display: block; height: 60vh; min-height: 380px; overflow: hidden; text-decoration: none; }
+  .next img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.35) grayscale(.6); transition: transform 1.2s var(--ease), filter 1.2s; }
+  .next:hover img { transform: scale(1.05); filter: brightness(.5) grayscale(0); }
+  .next .wrap { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+  @media (max-width: 860px) {
+    .facts { grid-template-columns: 1fr 1fr; }
+    .facts div:nth-child(3) { border-left: 0; padding-left: 0; }
+    .gallery { grid-template-columns: 1fr; grid-template-rows: auto; }
+    .gallery .photo { aspect-ratio: 4/3; }
+    .gallery .g0 { grid-row: auto; }
+  }
+</style>

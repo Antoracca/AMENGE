@@ -1,0 +1,118 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import { SERVICES, PROJECTS, img } from '../../data/site';
+
+export function getStaticPaths() {
+  return SERVICES.map((s) => ({ params: { slug: s.slug }, props: { s } }));
+}
+const { s } = Astro.props;
+const idx = SERVICES.findIndex((x) => x.slug === s.slug);
+const next = SERVICES[(idx + 1) % SERVICES.length];
+const related = PROJECTS.slice(idx % 6, (idx % 6) + 3);
+---
+
+<Base title={s.title} description={s.short} image={img(s.image, 1200)}>
+  <PageHead eyebrow={`Expertise ${s.n} · ${s.family}`} title={s.title} lead={s.short} image={img(s.image, 2200)} crumbs={[{ href: '/services', label: 'Expertises' }]}>
+    <div class="row head-cta" data-reveal data-delay="300">
+      <a href={`/devis?service=${s.slug}`} class="btn signal">Devis pour ce service</a>
+      <a href="/rendez-vous" class="btn">Prendre rendez-vous</a>
+    </div>
+  </PageHead>
+
+  <section class="section paper">
+    <div class="wrap grid-2 intro">
+      <div>
+        <p class="eyebrow" data-reveal>Notre approche</p>
+        <p class="big-intro" data-reveal>{s.intro}</p>
+      </div>
+      <div class="kpis">
+        {s.kpi.map((k, i) => (
+          <div class="kpi" data-reveal data-delay={i * 120}>
+            <div class="stat-num">{k.v}</div>
+            <p class="micro">{k.l}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight light">
+    <div class="wrap">
+      <p class="eyebrow" data-reveal>Livrables</p>
+      <h2 class="display-lg" data-split>Ce que vous recevez.</h2>
+      <ul class="deliv">
+        {s.deliverables.map((d, i) => (
+          <li data-reveal data-delay={i * 60}><span class="num">{String(i + 1).padStart(2, '0')}</span>{d}</li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section paper">
+    <div class="wrap">
+      <p class="eyebrow" data-reveal>Déroulé</p>
+      <h2 class="display-lg" data-split>Comment ça se passe.</h2>
+      <ol class="flow">
+        {s.steps.map((st, i) => (
+          <li data-reveal data-delay={i * 100}>
+            <span class="flow-dot"></span>
+            <span class="micro">Étape {i + 1}</span>
+            <h3 class="display-md">{st.t}</h3>
+            <p class="body-mute">{st.d}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section-tight light">
+    <div class="wrap">
+      <div class="rel-head">
+        <h2 class="display-lg" data-split>Projets associés</h2>
+        <a href="/realisations" class="link-arrow"><span>Toutes les réalisations</span> →</a>
+      </div>
+      <div class="grid-3">
+        {related.map((p, i) => (
+          <a href={`/realisations/${p.slug}`} class="rel" data-reveal data-delay={i * 90}>
+            <div class="photo"><img src={img(p.cover, 900)} alt={p.title} loading="lazy" class="grade" /></div>
+            <span class="micro">{p.category} · {p.place}</span>
+            <h3 class="display-md">{p.title}</h3>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <a href={`/services/${next.slug}`} class="next">
+    <div class="wrap">
+      <span class="micro">Expertise suivante · {next.n}</span>
+      <span class="display-xl">{next.title} →</span>
+    </div>
+  </a>
+</Base>
+
+<style>
+  .head-cta { margin-top: 10px; }
+  .big-intro { font-size: clamp(22px, 2.2vw, 30px); line-height: 1.45; margin: 20px 0 0; font-weight: 300; }
+  .kpis { display: grid; gap: 28px; align-content: center; }
+  .kpi { border-left: 1px solid var(--signal); padding-left: 24px; }
+  .kpi .micro { margin: 10px 0 0; }
+  .deliv { list-style: none; padding: 0; margin: 40px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 1px solid var(--hair-soft); }
+  .deliv li { padding: 26px 20px 26px 0; border-bottom: 1px solid var(--hair-soft); font-size: 19px; display: flex; gap: 16px; align-items: baseline; }
+  .deliv .num { color: var(--signal); font-size: 14px; }
+  .flow { list-style: none; padding: 0; margin: 48px 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; position: relative; }
+  .flow::before { content: ''; position: absolute; left: 0; right: 0; top: 6px; height: 1px; background: var(--hair); }
+  .flow li { position: relative; padding-top: 34px; display: grid; gap: 8px; }
+  .flow-dot { position: absolute; top: 0; left: 0; width: 13px; height: 13px; border-radius: 50%; background: #000; border: 1px solid var(--signal); }
+  .flow p { margin: 0; }
+  .rel-head { display: flex; justify-content: space-between; align-items: end; margin-bottom: 32px; gap: 20px; flex-wrap: wrap; }
+  .rel { text-decoration: none; display: grid; gap: 10px; }
+  .rel .photo { aspect-ratio: 4/3; }
+  .next { display: block; padding-block: clamp(60px, 8vw, 110px); border-top: 1px solid var(--hair-soft); text-decoration: none; transition: background .5s; }
+  .next:hover { background: var(--night-soft); }
+  .next .wrap { display: grid; gap: 12px; }
+  .next:hover .display-xl { color: var(--signal); }
+  @media (max-width: 860px) { .deliv { grid-template-columns: 1fr; } .flow { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .flow { grid-template-columns: 1fr; } .flow::before { display: none; } }
+</style>

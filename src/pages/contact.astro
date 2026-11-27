@@ -1,0 +1,92 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../data/site';
+---
+
+<Base navSolid title="Contact" description="Contactez AM+ Engineering à Abidjan : téléphone, WhatsApp, e-mail, formulaire. Réponse sous 24 h ouvrées.">
+  <section class="contact light">
+    <div class="wrap-wide c-grid">
+      <div class="c-info">
+        <p class="eyebrow">Contact</p>
+        <h1 class="display-xl">Parlons-en<span class="plus">.</span></h1>
+        <p class="lead">Une question, un projet, une urgence sur chantier ? Écrivez-nous, appelez-nous ou passez au cabinet. Réponse sous 24 h ouvrées.</p>
+        <ul class="channels">
+          <li><span class="micro">Téléphone</span><a href={SITE.phoneHref}>{SITE.phone}</a></li>
+          <li><span class="micro">WhatsApp</span><a href={SITE.whatsapp} target="_blank" rel="noopener">{SITE.mobile}</a></li>
+          <li><span class="micro">E-mail</span><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
+          <li><span class="micro">Cabinet</span><span>{SITE.address}<br />{SITE.city} · {SITE.po}</span></li>
+          <li><span class="micro">Horaires</span><span>{SITE.hours}</span></li>
+        </ul>
+        <p class="micro demo">Coordonnées de démonstration, à remplacer.</p>
+      </div>
+
+      <div>
+        <form class="panel c-form" data-contact novalidate>
+          <h2 class="display-md">Écrivez-nous</h2>
+          <div class="grid-2 tight">
+            <div class="field"><label for="c-name">Nom complet *</label><input class="input" id="c-name" name="name" required autocomplete="name" /></div>
+            <div class="field"><label for="c-phone">Téléphone *</label><input class="input" id="c-phone" name="phone" type="tel" required autocomplete="tel" /></div>
+          </div>
+          <div class="field"><label for="c-email">E-mail *</label><input class="input" id="c-email" name="email" type="email" required autocomplete="email" /></div>
+          <div class="field"><label for="c-subject">Sujet</label>
+            <select class="select" id="c-subject" name="subject"><option>Nouveau projet</option><option>Suivi de mon chantier</option><option>Expertise / urgence</option><option>Partenariat / fournisseur</option><option>Recrutement</option><option>Autre</option></select>
+          </div>
+          <div class="field"><label for="c-msg">Message *</label><textarea class="textarea" id="c-msg" name="message" required></textarea></div>
+          <label class="check"><input type="checkbox" name="consent" required /> <span>J'accepte que mes données soient utilisées pour répondre à ma demande (<a href="/confidentialite" class="link">confidentialité</a>). *</span></label>
+          <button class="btn signal" type="submit">Envoyer le message</button>
+          <p class="form-msg" data-msg aria-live="polite"></p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="map-wrap">
+    <div class="map" data-map>
+      <div class="map-ph bp-grid">
+        <div class="pin"><span class="plus">+</span></div>
+        <p class="micro">Cocody Deux-Plateaux, Abidjan</p>
+        <button class="btn small" data-load-map>Afficher la carte interactive</button>
+        <p class="micro note">La carte est fournie par OpenStreetMap et ne se charge qu'à votre demande.</p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .contact { padding: calc(var(--nav-h) + 56px) 0 96px; }
+  .c-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(40px, 6vw, 96px); align-items: start; }
+  .c-info h1 { margin: 14px 0 20px; }
+  .channels { list-style: none; margin: 36px 0 0; padding: 0; display: grid; border-top: 1px solid var(--hair); }
+  .channels li { display: grid; grid-template-columns: 130px 1fr; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--hair-soft); font-size: 17px; }
+  .channels a { text-decoration: none; }
+  .channels a:hover { color: #b07a20; }
+  .demo { margin-top: 14px; text-transform: none; letter-spacing: .2px; }
+  .c-form { display: grid; gap: 18px; }
+  .tight { gap: 16px; }
+  .map-wrap { background: #0b0b0d; }
+  .map { height: 460px; position: relative; }
+  .map iframe { width: 100%; height: 100%; border: 0; filter: grayscale(1) contrast(1.05); }
+  .map-ph { height: 100%; display: grid; place-items: center; align-content: center; gap: 12px; text-align: center; }
+  .pin { width: 56px; height: 56px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--signal); display: grid; place-items: center; }
+  .pin span { transform: rotate(45deg); color: #0b0b0d; font: 700 26px var(--f-display); }
+  .note { text-transform: none; letter-spacing: .2px; }
+  @media (max-width: 900px) { .c-grid { grid-template-columns: 1fr; } .channels li { grid-template-columns: 1fr; gap: 2px; } }
+</style>
+
+<script>
+  import { submitForm, formData, validate } from '../scripts/forms';
+  const form = document.querySelector<HTMLFormElement>('[data-contact]')!;
+  const msg = form.querySelector<HTMLElement>('[data-msg]')!;
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!validate(form)) { msg.className = 'form-msg err'; msg.textContent = 'Merci de compléter les champs obligatoires (*).'; return; }
+    const btn = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    btn.disabled = true; btn.textContent = 'Envoi…';
+    const sub = await submitForm('Contact', formData(form), 'MSG');
+    form.innerHTML = `<div class="success-card"><div class="tick">✓</div><h2 class="display-md">Message envoyé</h2><p class="body-mute">Nous vous répondons sous 24 h ouvrées.</p><p class="ref">${sub.ref}</p></div>`;
+  });
+  document.querySelector('[data-load-map]')!.addEventListener('click', () => {
+    const map = document.querySelector<HTMLElement>('[data-map]')!;
+    map.innerHTML = '<iframe title="Carte — Cocody Deux-Plateaux, Abidjan" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=-4.0080%2C5.3500%2C-3.9800%2C5.3700&amp;layer=mapnik&amp;marker=5.3600%2C-3.9940"></iframe>';
+  });
+</script>

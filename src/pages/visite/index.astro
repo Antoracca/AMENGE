@@ -1,0 +1,411 @@
+---
+import Base from '../../layouts/Base.astro';
+import { TOUR, PLAN_ROOMS } from '../../data/tour';
+---
+
+<Base navSolid title="Visite immersive 360°" description="Visitez une villa en vraies photos à 360° : passez de pièce en pièce, du jour à la nuit, sur ordinateur, téléphone ou casque de réalité virtuelle.">
+  <section class="tour" data-tour>
+    <canvas data-pano aria-label="Visite 360° en photos réelles. Glissez pour regarder autour de vous."></canvas>
+    <div class="p-layer" data-layer></div>
+    <div class="t-split" data-divider hidden><span class="t-handle" data-handle aria-label="Déplacer le rideau"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+    <div class="t-loading" data-loading><span class="spin"></span><span>Chargement de la visite…</span></div>
+
+    <div class="t-top">
+      <div class="t-title">
+        <p class="eyebrow">Visite immersive · photos réelles 360°</p>
+        <h1 class="display-lg" data-room>{TOUR[0].label}</h1>
+      </div>
+      <div class="t-tools">
+        <button class="tool" data-gyro hidden aria-pressed="false" title="Regarder en bougeant le téléphone">
+          <svg viewBox="0 0 24 24" width="18" height="18"><rect x="7" y="2.5" width="10" height="19" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3 9c-1.3 2-1.3 4 0 6M21 9c1.3 2 1.3 4 0 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          <span>Gyroscope</span>
+        </button>
+        <button class="tool" data-vr hidden title="Casque de réalité virtuelle ou support carton">
+          <svg viewBox="0 0 24 24" width="18" height="18"><path d="M3 8.5C3 7.1 4.1 6 5.5 6h13C19.9 6 21 7.1 21 8.5v6c0 1.4-1.1 2.5-2.5 2.5h-3.2l-1.8-2.6a1.8 1.8 0 0 0-3 0L8.7 17H5.5C4.1 17 3 15.9 3 14.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="8" cy="11.5" r="1.6" fill="currentColor"/><circle cx="16" cy="11.5" r="1.6" fill="currentColor"/></svg>
+          <span>Mode VR</span>
+        </button>
+        <button class="tool" data-fs title="Plein écran">
+          <svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span>Plein écran</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="t-light" data-light hidden>
+      <span class="l-ico" aria-hidden="true">☀</span>
+      <input type="range" min="0" max="100" value="0" data-light-range aria-label="Passer de la lumière du jour à celle du soir" />
+      <span class="l-ico" aria-hidden="true">☾</span>
+      <span class="l-label" data-light-label>Jour</span>
+    </div>
+
+    <aside class="t-plan" data-plan>
+      <button class="plan-toggle" data-plan-toggle aria-expanded="true">Plan</button>
+      <svg viewBox="0 0 300 210" class="plan-svg" aria-label="Plan de la villa">
+        <rect x="2" y="2" width="296" height="206" rx="6" class="plan-bg" />
+        {PLAN_ROOMS.map((r) => (
+          <g>
+            <rect x={r.x} y={r.y} width={r.w} height={r.h} class:list={['room', r.kind]} />
+            <text x={r.x + 6} y={r.y + 13} class="room-label">{r.label}</text>
+          </g>
+        ))}
+        <g data-cone-g><path d="M0 0 L-18 -31 A36 36 0 0 1 18 -31 Z" class="cone" data-cone /></g>
+        {TOUR.map((s) => (
+          <g class="node" data-node={s.id} transform={`translate(${s.plan[0] * 3} ${s.plan[1] * 2.1})`} role="button" tabindex="0" aria-label={s.label}>
+            <circle r="9" class="node-hit" />
+            <circle r="5" class="node-dot" />
+          </g>
+        ))}
+      </svg>
+    </aside>
+
+    <nav class="t-strip" aria-label="Pièces">
+      {TOUR.map((s, i) => (
+        <button class:list={['strip-item', { on: i === 0 }]} data-goto={s.id}>
+          <img src={`/pano/${s.file}-thumb.jpg`} alt="" width="120" height="67" loading="lazy" decoding="async" />
+          <span>{s.label}</span>
+        </button>
+      ))}
+    </nav>
+
+    <div class="t-compare">
+      <div class="pad" aria-label="Tourner la vue">
+        <button class="pad-b" data-hold="up" aria-label="Regarder vers le haut"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="pad-b" data-hold="left" aria-label="Tourner à gauche"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="pad-b" data-hold="right" aria-label="Tourner à droite"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="pad-b" data-hold="down" aria-label="Regarder vers le bas"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="pad-b zoom" data-hold="in" aria-label="Zoomer">+</button>
+        <button class="pad-b zoom" data-hold="out" aria-label="Dézoomer">−</button>
+      </div>
+      <div class="cmp-styles" data-cmp-styles hidden>
+        <button class="cmp-style on" data-style="0">Esquisse</button>
+        <button class="cmp-style" data-style="1">Maquette</button>
+      </div>
+      <button class="tool" data-promise aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="18" height="18"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 4v16" stroke="currentColor" stroke-width="1.7"/></svg>
+        <span>Conception / Réalisation</span>
+      </button>
+    </div>
+
+    <div class="t-cmp-legend" data-cmp-legend hidden>
+      <span class="lg-l" data-lg-l>Conception · esquisse</span>
+      <span class="lg-r">Réalisation · photo</span>
+    </div>
+
+    <p class="t-hint micro" data-hint>Glissez avec la souris ou utilisez les flèches du clavier · plein écran pour tourner au pavé tactile</p>
+    <p class="t-credit">Démonstration : photos 360° Poly Haven (CC0), pièces de plusieurs maisons.</p>
+
+    <div class="t-exit-vr" data-exit-vr hidden><button class="tool">Quitter le mode VR</button></div>
+  </section>
+
+  <section class="section light">
+    <div class="wrap">
+      <p class="eyebrow">Ce que vous venez de voir</p>
+      <h2 class="display-lg" data-split>Pas une maquette.<br />La vraie maison.</h2>
+      <div class="grid-3 why">
+        <div data-reveal>
+          <h3 class="display-sm">De vraies photos</h3>
+          <p class="body-mute">Chaque pièce est photographiée à 360° en HDR : plusieurs expositions fusionnées, pour voir à la fois l'intérieur et la vue par la fenêtre. La lumière, les matières et les reflets sont réels.</p>
+        </div>
+        <div data-reveal data-delay="80">
+          <h3 class="display-sm">De jour comme de nuit</h3>
+          <p class="body-mute">Nous prenons chaque point de vue deux fois, trépied immobile : en plein jour, puis éclairage allumé. Le curseur passe de l'un à l'autre en mélangeant les deux lumières.</p>
+        </div>
+        <div data-reveal data-delay="160">
+          <h3 class="display-sm">Partout, même en VR</h3>
+          <p class="body-mute">Sur ordinateur, sur téléphone en bougeant l'appareil, ou dans un casque de réalité virtuelle. Un lien suffit pour faire visiter la maison à la famille, au pays ou à l'étranger.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section paper">
+    <div class="wrap promise">
+      <div>
+        <p class="eyebrow">Conception et réalisation</p>
+        <h2 class="display-lg" data-split>Ce que nous dessinons, nous le livrons.</h2>
+      </div>
+      <div class="body-mute promise-text" data-reveal>
+        <p>Sur chaque projet, nous plaçons l'appareil au même endroit à chaque étape : le rendu validé avant les travaux, le chantier en cours, puis la maison livrée. Le rideau du comparateur vous montre l'écart, ou plutôt son absence.</p>
+        <p class="micro">Dans cette démonstration, les vues « Esquisse » et « Maquette » sont calculées à partir de la photo, faute de rendu d'origine.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight light">
+    <div class="wrap cta-row">
+      <div>
+        <h2 class="display-md">Projet sur plan ?</h2>
+        <p class="body-mute">Votre maison n'existe pas encore : visitez la maquette 3D, changez les sols et les couleurs, passez du jour à la nuit.</p>
+      </div>
+      <div class="cta-btns">
+        <a class="btn" href="/visite/maquette">Visiter la maquette 3D</a>
+        <a class="btn signal" href="/devis">Demander un devis</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .tour { position: relative; height: 100vh; height: 100svh; overflow: hidden; background: #0b0b0d; color: #fff; user-select: none; -webkit-user-select: none; }
+  .tour canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; opacity: 0; transition: opacity .8s; outline: none; }
+  .tour canvas:global(.ready) { opacity: 1; }
+  .tour canvas:global(.grab) { cursor: grabbing; }
+  .p-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+
+  :global(.p-link), :global(.p-poi) { position: absolute; left: 0; top: 0; background: none; border: 0; padding: 0; color: #fff; cursor: pointer; transition: opacity .25s; will-change: transform; }
+  :global(.p-steps) { position: absolute; left: -26px; top: -30px; width: 52px; height: 52px; display: grid; place-items: center; color: rgba(255,255,255,.82); filter: drop-shadow(0 2px 6px rgba(0,0,0,.55)); transform: perspective(240px) rotateX(52deg); transition: color .2s, transform .25s; }
+  :global(.p-link:hover .p-steps), :global(.p-link:focus-visible .p-steps) { color: #fff; transform: perspective(240px) rotateX(46deg) translateY(-4px) scale(1.12); }
+  :global(.p-name) { position: absolute; left: 50%; top: 22px; transform: translateX(-50%); white-space: nowrap; font-family: var(--f-semi); font-size: 11px; letter-spacing: .6px; padding: 4px 9px; border-radius: 12px; background: rgba(8,8,10,.42); color: rgba(255,255,255,.9); backdrop-filter: blur(4px); opacity: .85; transition: opacity .2s, background .2s; }
+  :global(.p-link:hover .p-name) { opacity: 1; background: rgba(8,8,10,.7); }
+  :global(.p-dot) { position: absolute; left: -15px; top: -15px; width: 30px; height: 30px; border-radius: 50%; background: var(--signal); color: #0b0b0d; font: 700 20px/30px var(--f-display); text-align: center; box-shadow: 0 0 0 0 rgba(234,171,81,.7); animation: pp 2.2s infinite; }
+  @keyframes pp { 70% { box-shadow: 0 0 0 14px rgba(234,171,81,0); } 100% { box-shadow: 0 0 0 0 rgba(234,171,81,0); } }
+  :global(.p-card) { position: absolute; left: 24px; top: -12px; width: 250px; padding: 12px 14px; background: rgba(8,8,10,.9); border-radius: 8px; text-align: left; display: none; gap: 4px; backdrop-filter: blur(8px); }
+  :global(.p-card b) { font-family: var(--f-display); text-transform: uppercase; letter-spacing: .5px; font-size: 16px; }
+  :global(.p-card em) { font-style: normal; font-size: 13px; color: #cfcfd6; line-height: 1.5; }
+  :global(.p-poi:hover .p-card), :global(.p-poi.open .p-card) { display: grid; }
+
+  .t-loading { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; font-family: var(--f-semi); letter-spacing: 1.4px; text-transform: uppercase; font-size: 12px; color: #bbb; transition: opacity .5s; pointer-events: none; }
+  .t-loading.done { opacity: 0; }
+  .spin { width: 34px; height: 34px; border-radius: 50%; border: 2px solid rgba(255,255,255,.15); border-top-color: var(--signal); animation: sp 0.9s linear infinite; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+
+  .t-top { position: absolute; top: calc(var(--nav-h) + 18px); left: var(--gutter); right: var(--gutter); display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; pointer-events: none; }
+  .t-top > * { pointer-events: auto; }
+  .t-title { text-shadow: 0 2px 18px rgba(0,0,0,.55); }
+  .t-title h1 { margin-top: 6px; }
+  .t-tools { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .tool { display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 30px; border: 1px solid rgba(255,255,255,.28); background: rgba(8,8,10,.55); backdrop-filter: blur(10px); color: #fff; font-family: var(--f-semi); font-size: 12px; letter-spacing: 1.2px; text-transform: uppercase; cursor: pointer; transition: background .2s, border-color .2s, color .2s; }
+  .tool:hover { border-color: #fff; }
+  .tool[aria-pressed="true"] { background: #fff; color: #0b0b0d; }
+  .tool.gold { border-color: var(--signal); }
+  .tool.gold[aria-pressed="true"] { background: var(--signal); color: #0b0b0d; }
+
+  .t-light { position: absolute; top: calc(var(--nav-h) + 110px); right: var(--gutter); display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 30px; background: rgba(8,8,10,.6); backdrop-filter: blur(10px); border: 1px solid rgba(234,171,81,.6); }
+  .l-ico { font-size: 16px; color: var(--signal); }
+  .l-label { min-width: 52px; font-family: var(--f-semi); font-size: 12px; letter-spacing: 1.2px; text-transform: uppercase; }
+  .t-light input { width: 150px; accent-color: var(--signal); }
+
+  .t-plan { position: absolute; left: var(--gutter); bottom: 22px; width: 160px; padding: 6px; border-radius: 8px; opacity: .78; transition: opacity .2s; background: rgba(8,8,10,.45); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,.12); }
+  .t-plan:hover { opacity: 1; }
+  .plan-toggle { position: absolute; top: -26px; left: 0; background: rgba(8,8,10,.62); border: 1px solid rgba(255,255,255,.12); color: #fff; border-radius: 14px; font-family: var(--f-semi); font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; padding: 4px 10px; cursor: pointer; }
+  .t-plan.closed { width: auto; padding: 0; border: 0; background: none; }
+  .t-plan.closed .plan-svg { display: none; }
+  .t-plan.closed .plan-toggle { position: static; }
+  .plan-svg { display: block; width: 100%; height: auto; }
+  .plan-bg { fill: rgba(255,255,255,.03); stroke: rgba(255,255,255,.18); }
+  .room { fill: rgba(255,255,255,.06); stroke: rgba(255,255,255,.55); stroke-width: 1.2; }
+  .room.out { fill: rgba(120,190,140,.10); stroke: rgba(255,255,255,.22); stroke-dasharray: 3 3; }
+  .room.water { fill: rgba(90,180,220,.28); stroke: rgba(140,210,240,.6); }
+  .room.up { fill: rgba(234,171,81,.08); stroke: rgba(234,171,81,.7); stroke-dasharray: 3 3; }
+  .room-label { fill: rgba(255,255,255,.62); font: 600 8.5px var(--f-semi); letter-spacing: .8px; text-transform: uppercase; }
+  .cone { fill: rgba(234,171,81,.35); stroke: rgba(234,171,81,.8); stroke-width: .8; }
+  .tour.vr .t-top, .tour.vr .t-plan, .tour.vr .t-strip, .tour.vr .t-compare, .tour.vr .t-light, .tour.vr .t-hint, .tour.vr .t-credit, .tour.vr .p-layer { display: none; }
+  .node { cursor: pointer; }
+  .node-hit { fill: transparent; }
+  .node-dot { fill: #fff; stroke: #0b0b0d; stroke-width: 1.5; transition: r .2s; }
+  .node:hover .node-dot { fill: var(--signal); }
+  .node.on .node-dot { fill: var(--signal); r: 6.5; }
+
+  .t-strip { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; gap: 6px; padding: 6px; border-radius: 12px; background: rgba(8,8,10,.62); backdrop-filter: blur(12px); max-width: min(760px, calc(100% - 2 * var(--gutter) - 560px)); overflow-x: auto; scrollbar-width: none; }
+  .t-strip::-webkit-scrollbar { display: none; }
+  .strip-item { flex: 0 0 auto; width: 104px; display: grid; gap: 5px; padding: 4px; border-radius: 8px; border: 1px solid transparent; background: none; color: #ddd; cursor: pointer; text-align: left; }
+  .strip-item img { width: 100%; height: 56px; object-fit: cover; border-radius: 5px; display: block; }
+  .strip-item span { font-family: var(--f-semi); font-size: 10.5px; letter-spacing: .9px; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .strip-item:hover { border-color: rgba(255,255,255,.3); }
+  .strip-item.on { border-color: var(--signal); color: #fff; }
+
+  .t-compare { position: absolute; right: var(--gutter); bottom: 22px; display: grid; justify-items: end; gap: 8px; }
+  .pad { display: grid; grid-template-columns: repeat(3, 30px); grid-template-rows: repeat(3, 30px); gap: 3px; padding: 5px; border-radius: 10px; background: rgba(8,8,10,.45); backdrop-filter: blur(8px); }
+  .pad-b { display: grid; place-items: center; border: 0; border-radius: 6px; background: rgba(255,255,255,.08); color: #fff; cursor: pointer; font: 600 16px/1 var(--f-semi); padding: 0; touch-action: none; }
+  .pad-b:hover { background: rgba(255,255,255,.2); }
+  .pad-b:active { background: rgba(255,255,255,.32); }
+  .pad-b[data-hold="up"] { grid-area: 1 / 2; }
+  .pad-b[data-hold="left"] { grid-area: 2 / 1; }
+  .pad-b[data-hold="right"] { grid-area: 2 / 3; }
+  .pad-b[data-hold="down"] { grid-area: 3 / 2; }
+  .pad-b[data-hold="in"] { grid-area: 1 / 3; }
+  .pad-b[data-hold="out"] { grid-area: 3 / 3; }
+  @media (pointer: coarse) { .pad { display: none; } }
+  .cmp-styles { display: flex; gap: 4px; padding: 4px; border-radius: 20px; background: rgba(8,8,10,.62); backdrop-filter: blur(10px); }
+  .cmp-style { border: 0; background: none; color: #ccc; font-family: var(--f-semi); font-size: 11px; letter-spacing: 1.1px; text-transform: uppercase; padding: 6px 12px; border-radius: 16px; cursor: pointer; }
+  .cmp-style.on { background: #fff; color: #0b0b0d; }
+  .t-split { position: absolute; top: 0; bottom: 0; left: 50%; width: 0; pointer-events: none; }
+  .t-handle { position: absolute; top: 50%; left: -22px; width: 44px; height: 44px; margin-top: -22px; border-radius: 50%; background: var(--signal); color: #0b0b0d; display: grid; place-items: center; cursor: ew-resize; pointer-events: auto; box-shadow: 0 6px 24px rgba(0,0,0,.4); touch-action: none; }
+  .t-cmp-legend { position: absolute; top: 50%; left: 0; right: 0; pointer-events: none; }
+  .t-cmp-legend span { position: absolute; top: 40px; font-family: var(--f-semi); font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; padding: 5px 10px; border-radius: 14px; background: rgba(8,8,10,.7); }
+  .lg-l { right: calc(100% - var(--sx, 50%) + 30px); }
+  .lg-r { left: calc(var(--sx, 50%) + 30px); }
+
+  .t-hint { position: absolute; left: 50%; bottom: 124px; transform: translateX(-50%); white-space: nowrap; padding: 7px 14px; border-radius: 20px; background: rgba(8,8,10,.45); backdrop-filter: blur(6px); color: rgba(255,255,255,.85); text-shadow: 0 1px 10px rgba(0,0,0,.6); transition: opacity .6s; pointer-events: none; }
+  .t-hint.gone { opacity: 0; }
+  .t-credit { position: absolute; right: var(--gutter); bottom: 4px; margin: 0; font-size: 10px; color: rgba(255,255,255,.55); }
+  .t-exit-vr { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 5; }
+
+  .why { margin-top: 40px; }
+  .why h3 { margin-bottom: 10px; }
+  .why p { margin: 0; }
+  .promise { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 96px); align-items: end; }
+  .promise-text p { margin: 0 0 14px; }
+  .promise-text .micro { text-transform: none; letter-spacing: .2px; }
+  .cta-row { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; }
+  .cta-row p { margin: 8px 0 0; max-width: 560px; }
+  .cta-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  @media (max-width: 1200px) {
+    .t-strip { left: auto; right: var(--gutter); transform: none; bottom: 78px; max-width: calc(100% - 2 * var(--gutter) - 270px); }
+  }
+  @media (max-width: 760px) {
+    .t-top { top: calc(var(--nav-h) + 10px); }
+    .t-title h1 { font-size: 30px; }
+    .t-tools .tool span { display: none; }
+    .t-tools .tool { padding: 10px; }
+    .t-title .eyebrow { font-size: 10px; }
+    .t-light { top: calc(var(--nav-h) + 118px); right: 12px; left: 12px; justify-content: center; }
+    .t-light input { flex: 1; }
+    .t-plan { left: 12px; bottom: 122px; width: 140px; }
+    .t-plan.closed { bottom: 122px; }
+    .t-strip { left: 12px; right: 12px; bottom: 12px; max-width: none; }
+    .strip-item { width: 84px; }
+    .strip-item img { height: 44px; }
+    .t-compare { right: 12px; bottom: 122px; }
+    .t-compare .tool span { display: none; }
+    .t-compare .tool { padding: 10px; }
+    .t-hint { display: none; }
+    .t-credit { display: none; }
+    .promise { grid-template-columns: 1fr; }
+  }
+</style>
+
+<script>
+  import { initPano } from '../../scripts/pano';
+  import { TOUR } from '../../data/tour';
+
+  const root = document.querySelector<HTMLElement>('[data-tour]')!;
+  const canvas = root.querySelector<HTMLCanvasElement>('[data-pano]')!;
+  const layer = root.querySelector<HTMLElement>('[data-layer]')!;
+  const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  const roomEl = $('[data-room]');
+  const lightBox = $('[data-light]');
+  const lightRange = $<HTMLInputElement>('[data-light-range]');
+  const lightLabel = $('[data-light-label]');
+  const cone = root.querySelector<SVGGElement>('[data-cone-g]')!;
+  const hint = $('[data-hint]');
+
+  let headingOffset = 0;
+  let planPos: [number, number] = [0, 0];
+  const pano = initPano(canvas, layer, TOUR, {
+    onScene: (s) => {
+      roomEl.textContent = s.label;
+      root.querySelectorAll<HTMLElement>('[data-goto]').forEach((b) => b.classList.toggle('on', b.dataset.goto === s.id));
+      root.querySelectorAll<SVGGElement>('[data-node]').forEach((n) => n.classList.toggle('on', n.dataset.node === s.id));
+      const on = root.querySelector<HTMLElement>(`[data-goto="${s.id}"]`);
+      on?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      lightBox.hidden = !s.alt;
+      if (s.alt) { const [a, b] = s.altLabel ?? ['Jour', 'Soir']; lightLabel.textContent = +lightRange.value > 50 ? b : a; }
+      headingOffset = s.heading - s.yaw0;
+      planPos = [s.plan[0] * 3, s.plan[1] * 2.1];
+    },
+    onView: (yaw) => { cone.setAttribute('transform', `translate(${planPos[0]} ${planPos[1]}) rotate(${yaw + headingOffset})`); },
+    onLoad: () => $('[data-loading]').classList.add('done'),
+  });
+
+  (window as unknown as { __pano: typeof pano }).__pano = pano;
+  root.querySelectorAll<HTMLElement>('[data-goto]').forEach((b) => b.addEventListener('click', () => pano.go(b.dataset.goto!)));
+  root.querySelectorAll<SVGGElement>('[data-node]').forEach((n) => {
+    n.addEventListener('click', () => pano.go(n.dataset.node!));
+    n.addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Enter') pano.go(n.dataset.node!); });
+  });
+  $('[data-plan-toggle]').addEventListener('click', (e) => {
+    const plan = $('[data-plan]');
+    const closed = plan.classList.toggle('closed');
+    (e.currentTarget as HTMLElement).setAttribute('aria-expanded', String(!closed));
+  });
+  if (matchMedia('(max-width: 760px)').matches) $('[data-plan]').classList.add('closed');
+
+  // lumière jour / soir
+  lightRange.addEventListener('input', () => {
+    const t = +lightRange.value / 100;
+    pano.setLight(t);
+    const [a, b] = pano.current().altLabel ?? ['Jour', 'Soir'];
+    lightLabel.textContent = t > 0.5 ? b : a;
+  });
+
+  // indice d'utilisation : disparaît à la première interaction
+  const hideHint = () => hint.classList.add('gone');
+  canvas.addEventListener('pointerdown', hideHint, { once: true });
+
+  // comparateur conception / réalisation
+  const cmpBtn = $('[data-promise]');
+  const split = $('[data-divider]');
+  const handle = $('[data-handle]');
+  const styles = $('[data-cmp-styles]');
+  const legend = $('[data-cmp-legend]');
+  const lgL = $('[data-lg-l]');
+  let sx = 0.5;
+  const setSx = (x: number) => { sx = Math.min(0.96, Math.max(0.04, x)); pano.setSplit(sx); split.style.left = sx * 100 + '%'; legend.style.setProperty('--sx', sx * 100 + '%'); };
+  cmpBtn.addEventListener('click', () => {
+    const on = cmpBtn.getAttribute('aria-pressed') !== 'true';
+    cmpBtn.setAttribute('aria-pressed', String(on));
+    split.hidden = styles.hidden = legend.hidden = !on;
+    pano.setCompare(on);
+    setSx(0.5);
+    hideHint();
+  });
+  root.querySelectorAll<HTMLElement>('[data-style]').forEach((b) => b.addEventListener('click', () => {
+    root.querySelectorAll('[data-style]').forEach((x) => x.classList.toggle('on', x === b));
+    pano.setCompareStyle(+b.dataset.style!);
+    lgL.textContent = b.dataset.style === '0' ? 'Conception · esquisse' : 'Conception · maquette';
+  }));
+  handle.addEventListener('pointerdown', (e) => {
+    handle.setPointerCapture(e.pointerId);
+    const move = (ev: PointerEvent) => { const r = root.getBoundingClientRect(); setSx((ev.clientX - r.left) / r.width); };
+    const upH = () => { handle.removeEventListener('pointermove', move); handle.removeEventListener('pointerup', upH); };
+    handle.addEventListener('pointermove', move);
+    handle.addEventListener('pointerup', upH);
+  });
+
+  // gyroscope : seulement sur appareils tactiles qui l'exposent
+  const gyroBtn = $('[data-gyro]');
+  const touch = matchMedia('(pointer: coarse)').matches && 'DeviceOrientationEvent' in window;
+  if (touch) gyroBtn.hidden = false;
+  gyroBtn.addEventListener('click', async () => { const on = await pano.toggleGyro(); gyroBtn.setAttribute('aria-pressed', String(on)); hideHint(); });
+
+  // VR : casque WebXR si disponible, sinon mode carton sur téléphone
+  const vrBtn = $('[data-vr]');
+  const exitVr = $('[data-exit-vr]');
+  pano.xrSupported().then((xr) => {
+    if (xr) { vrBtn.hidden = false; vrBtn.addEventListener('click', () => pano.enterXR().catch(() => {})); }
+    else if (touch) {
+      vrBtn.hidden = false;
+      vrBtn.addEventListener('click', async () => { await pano.enterCardboard(); root.classList.add('vr'); exitVr.hidden = false; });
+      exitVr.addEventListener('click', () => { pano.exitCardboard(); root.classList.remove('vr'); exitVr.hidden = true; gyroBtn.setAttribute('aria-pressed', 'true'); });
+    }
+  });
+
+  // boutons de rotation : on maintient appuyé pour tourner
+  root.querySelectorAll<HTMLElement>('[data-hold]').forEach((b) => {
+    const dir = b.dataset.hold as 'left' | 'right' | 'up' | 'down' | 'in' | 'out';
+    const stop = () => pano.hold(dir, false);
+    b.addEventListener('pointerdown', (e) => { e.preventDefault(); pano.hold(dir, true); hideHint(); });
+    b.addEventListener('pointerup', stop); b.addEventListener('pointerleave', stop); b.addEventListener('pointercancel', stop);
+  });
+
+  // plein écran
+  $('[data-fs]').addEventListener('click', () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else root.requestFullscreen?.().catch(() => {});
+  });
+  const fsLabel = $('[data-fs] span');
+  document.addEventListener('fullscreenchange', () => {
+    const full = !!document.fullscreenElement;
+    // en plein écran, le défilement fluide de la page ne doit pas capter le pavé tactile
+    root.toggleAttribute('data-lenis-prevent', full);
+    fsLabel.textContent = full ? 'Quitter (Échap)' : 'Plein écran';
+    hint.textContent = full
+      ? 'Deux doigts sur le pavé tactile ou glisser à la souris pour tourner · pincer pour zoomer · Échap pour sortir'
+      : 'Glissez avec la souris ou utilisez les flèches du clavier · plein écran pour tourner au pavé tactile';
+    hint.classList.remove('gone');
+    setTimeout(() => hint.classList.add('gone'), 6000);
+    if (!full && root.classList.contains('vr')) { pano.exitCardboard(); root.classList.remove('vr'); exitVr.hidden = true; }
+  });
+</script>

@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Page introuvable">
+  <section class="nf bp-grid">
+    <div class="wrap">
+      <p class="eyebrow">Erreur 404</p>
+      <h1 class="display-xxl">Ce plan<br />n'existe pas<span class="plus">.</span></h1>
+      <p class="lead">La page que vous cherchez a peut-être été déplacée, ou n'a jamais été construite.</p>
+      <div class="row"><a href="/" class="btn signal">Retour à l'accueil</a><a href="/realisations" class="btn">Nos réalisations</a><a href="/contact" class="btn">Nous contacter</a></div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf { min-height: 100vh; display: flex; align-items: center; padding-top: var(--nav-h); }
+  .nf h1 { margin: 16px 0 24px; }
+  .nf .row { margin-top: 32px; }
+</style>

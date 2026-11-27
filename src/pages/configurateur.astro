@@ -1,0 +1,369 @@
+---
+import Base from '../layouts/Base.astro';
+import { STANDING, CITY_FACTOR } from '../scripts/estimate';
+import { TYPES } from '../scripts/configurator';
+
+// pictogrammes des typologies (trait simple)
+const ICONS: Record<string, string> = {
+  'villa-basse': '<path d="M4 30h40M7 30V19h20v11M27 30V14h14v16M5 19l12-7 12 7M25 14l9-5 9 5"/>',
+  duplex: '<path d="M6 32h36M10 32V16h28v16M10 24h28M7 16l17-9 17 9M18 32v-6h6v6"/>',
+  jumelee: '<path d="M3 32h42M6 32V17h18v15M24 32V17h18v15M4 17l20-9 20 9M24 8v24"/>',
+  bande: '<path d="M2 32h44M4 32V18h10v14M14 32V20h10v12M24 32V18h10v14M34 32V20h10v12M3 18l6-4 6 4M23 18l6-4 6 4"/>',
+  cour: '<path d="M6 38V10h36v28M14 38V18h20v20M6 10l18-6 18 6M21 38v-5h6v5"/><circle cx="24" cy="26" r="3"/>',
+  immeuble: '<path d="M12 40V6h24v34M8 40h32M17 12h4M27 12h4M17 19h4M27 19h4M17 26h4M27 26h4M21 40v-7h6v7"/>',
+};
+---
+
+<Base title="Simulateur 3D" description="Choisissez votre type de construction (villa basse, duplex, jumelés, maisons en bande, cour commune, immeuble), composez-la en 3D sous le soleil d'Abidjan et obtenez une estimation en FCFA.">
+  <section class="sim" id="soleil">
+    <div class="viewport">
+      <canvas data-canvas aria-label="Maquette 3D interactive. Glissez pour tourner, flèches du clavier ou boutons pour orienter la vue."></canvas>
+      <div class="vp-top">
+        <div>
+          <p class="eyebrow">Simulateur 3D · temps réel</p>
+          <h1 class="display-md" data-type-title>Villa duplex</h1>
+        </div>
+        <div class="compass" data-compass title="Nord"><span>N</span><i></i></div>
+      </div>
+      <div class="vp-bottom">
+        <p class="hint micro">Glissez pour tourner · deux doigts sur le pavé tactile · flèches du clavier</p>
+        <div class="pad" aria-label="Orienter la vue">
+          <button class="pad-b" data-hold="up" aria-label="Vue plongeante"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="pad-b" data-hold="left" aria-label="Tourner à gauche"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="pad-b" data-hold="right" aria-label="Tourner à droite"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="pad-b" data-hold="down" aria-label="Vue rasante"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="pad-b zoom" data-hold="in" aria-label="Rapprocher">+</button>
+          <button class="pad-b zoom" data-hold="out" aria-label="Éloigner">−</button>
+        </div>
+      </div>
+    </div>
+
+    <aside class="controls" data-controls>
+      <div class="group">
+        <span class="label">Type de construction</span>
+        <div class="types" data-types>
+          {Object.entries(TYPES).map(([k, t]) => (
+            <button class:list={['type', { on: k === 'duplex' }]} data-type={k} aria-pressed={k === 'duplex' ? 'true' : 'false'}>
+              <svg viewBox="0 0 48 44" width="40" height="36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" set:html={ICONS[k]} />
+              <b>{t.label}</b>
+              <em>{t.sub}</em>
+            </button>
+          ))}
+        </div>
+        <p class="units micro" data-units></p>
+      </div>
+      <div class="group">
+        <div class="g-head"><span class="label">Surface habitable totale</span><b class="num" data-out="surface">250 m²</b></div>
+        <input type="range" class="range" min="80" max="700" step="10" value="250" data-k="surface" aria-label="Surface habitable totale" />
+      </div>
+      <div class="group">
+        <span class="label">Niveaux</span>
+        <div class="seg" data-seg="floors"></div>
+      </div>
+      <div class="group">
+        <span class="label">Toiture</span>
+        <div class="seg" data-seg="roof">
+          <button data-v="terrasse">Toit-terrasse</button><button data-v="deux-pans">2 pans</button><button data-v="quatre-pans" class="on">4 pans</button>
+        </div>
+      </div>
+      <div class="group">
+        <span class="label">Standing</span>
+        <div class="seg seg-4" data-seg="standing">
+          {Object.entries(STANDING).map(([k, v]) => <button data-v={k} class={k === 'haut' ? 'on' : ''} title={v.desc}>{v.label}</button>)}
+        </div>
+      </div>
+      <div class="group">
+        <span class="label">Façade</span>
+        <div class="swatches" data-seg="facade">
+          {[['blanc', '#f2efe9'], ['sable', '#e3d3b6'], ['ocre', '#d49a4a'], ['terre', '#b8693f'], ['anthracite', '#4a4c50']].map(([k, c], i) => <button data-v={k} class={i === 0 ? 'on' : ''} style={`--c:${c}`} aria-label={k}></button>)}
+        </div>
+      </div>
+      <div class="group">
+        <span class="label">Habillage</span>
+        <div class="seg" data-seg="accent"><button data-v="bois" class="on">Brise-soleil bois</button><button data-v="pierre">Pierre</button><button data-v="aucun">Aucun</button></div>
+      </div>
+      <div class="group">
+        <div class="g-head"><span class="label">Orientation</span><b class="num" data-out="orientation">0°</b></div>
+        <input type="range" class="range" min="0" max="355" step="5" value="0" data-k="orientation" aria-label="Orientation du bâtiment" />
+      </div>
+
+      <div class="group sun">
+        <div class="sun-head">
+          <span class="label">☀ Soleil · Abidjan 5,36° N</span>
+          <button class="chip" data-play>▶ Animer la journée</button>
+        </div>
+        <p class="micro sun-info" data-sun-info></p>
+        <div class="sun-row">
+          <label class="label" for="hour">Heure <b data-hour-l></b></label>
+          <input type="range" class="range" id="hour" min="5.5" max="19" step="0.25" value="15.5" data-k="hour" />
+        </div>
+        <div class="sun-row">
+          <label class="label" for="month">Mois <b data-month-l></b></label>
+          <input type="range" class="range" id="month" min="1" max="12" step="1" value="3" data-k="month" />
+        </div>
+      </div>
+
+      <div class="group opts">
+        <label class="check" data-only="immeuble" hidden><input type="checkbox" data-k="shops" /> Commerces au rez-de-chaussée</label>
+        <label class="check"><input type="checkbox" data-k="pool" checked /> Piscine 8×4 m</label>
+        <label class="check"><input type="checkbox" data-k="solar" /> Solaire + batteries</label>
+        <label class="check"><input type="checkbox" data-k="fence" /> Clôture & portail</label>
+      </div>
+      <div class="group">
+        <label class="label" for="city">Localisation</label>
+        <select class="select" id="city" data-k="city">
+          {Object.keys(CITY_FACTOR).map((c) => <option selected={c === 'Abidjan — Cocody'}>{c}</option>)}
+        </select>
+      </div>
+
+      <div class="estimate corner">
+        <span class="micro">Estimation indicative</span>
+        <div class="est-range"><span data-est-low>—</span><i>à</i><span data-est-high>—</span></div>
+        <p class="per-unit micro" data-per-unit hidden></p>
+        <div class="est-meta">
+          <span><b class="num" data-est-m2>—</b><i class="micro">FCFA / m²</i></span>
+          <span><b class="num" data-est-months>—</b><i class="micro">mois de chantier</i></span>
+          <span><b class="num" data-bio>—</b><i class="micro">score bioclimatique</i></span>
+        </div>
+        <div class="lots" data-lots></div>
+        <ul class="tips" data-tips></ul>
+        <div class="est-cta">
+          <a href="/devis" class="btn signal" data-to-devis>Recevoir le devis détaillé</a>
+          <button class="btn small" data-share>Copier le lien de mon projet</button>
+          <button class="btn small" data-shot>Télécharger l'image</button>
+        </div>
+        <p class="micro disclaimer">Fourchette calculée sur des ratios moyens observés à Abidjan, hors terrain et hors VRD. Un devis précis nécessite une visite et un DQE.</p>
+      </div>
+    </aside>
+  </section>
+</Base>
+
+<style>
+  .sim { display: grid; grid-template-columns: 1fr 440px; height: 100vh; height: 100svh; padding-top: var(--nav-h); }
+  .viewport { position: relative; overflow: hidden; border-right: 1px solid var(--hair-soft); }
+  .viewport canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  .viewport canvas:active { cursor: grabbing; }
+  .vp-top { position: absolute; left: 24px; right: 24px; top: 20px; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; }
+  .vp-top h1 { margin-top: 6px; text-shadow: 0 2px 14px rgba(0,0,0,.6); }
+  .compass { width: 48px; height: 48px; border: 1px solid var(--hair); border-radius: 50%; position: relative; display: grid; place-items: center; background: rgba(0,0,0,.4); }
+  .compass span { position: absolute; top: -18px; font-family: var(--f-display); font-size: 12px; }
+  .compass i { width: 2px; height: 20px; background: linear-gradient(var(--signal) 50%, #fff 50%); transition: transform .1s linear; }
+  .vp-bottom { position: absolute; right: 20px; bottom: 20px; display: flex; align-items: flex-end; gap: 14px; pointer-events: none; }
+  .vp-bottom > * { pointer-events: auto; }
+  .hint { margin: 0 0 6px; color: rgba(255,255,255,.6); text-align: right; max-width: 240px; pointer-events: none !important; }
+  .pad { display: grid; grid-template-columns: repeat(3, 30px); grid-template-rows: repeat(3, 30px); gap: 3px; padding: 5px; border-radius: 10px; background: rgba(8,8,10,.55); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,.08); }
+  .pad-b { display: grid; place-items: center; border: 0; border-radius: 6px; background: rgba(255,255,255,.08); color: #fff; cursor: pointer; font: 600 16px/1 var(--f-semi); padding: 0; touch-action: none; }
+  .pad-b:hover { background: rgba(255,255,255,.2); }
+  .pad-b:active { background: rgba(255,255,255,.32); }
+  .pad-b[data-hold="up"] { grid-area: 1 / 2; }
+  .pad-b[data-hold="left"] { grid-area: 2 / 1; }
+  .pad-b[data-hold="right"] { grid-area: 2 / 3; }
+  .pad-b[data-hold="down"] { grid-area: 3 / 2; }
+  .pad-b[data-hold="in"] { grid-area: 1 / 3; }
+  .pad-b[data-hold="out"] { grid-area: 3 / 3; }
+
+  .controls { overflow-y: auto; padding: 22px 24px; display: grid; gap: 22px; align-content: start; background: #030304; }
+  .group { display: grid; gap: 10px; }
+  .g-head { display: flex; justify-content: space-between; align-items: baseline; }
+  .g-head b { font-size: 22px; }
+  .types { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .type { display: grid; justify-items: center; gap: 4px; padding: 10px 6px 9px; border: 1px solid var(--hair); border-radius: 10px; background: none; color: var(--white-mute); cursor: pointer; text-align: center; transition: border-color .2s, background .2s, color .2s; }
+  .type:hover { border-color: rgba(255,255,255,.5); color: #fff; }
+  .type b { font-family: var(--f-semi); font-size: 11px; letter-spacing: .8px; text-transform: uppercase; line-height: 1.2; }
+  .type em { font-style: normal; font-size: 10.5px; line-height: 1.3; color: var(--mute); }
+  .type.on { border-color: var(--signal); background: rgba(234,171,81,.1); color: #fff; }
+  .type.on svg { color: var(--signal); }
+  .units { margin: 0; text-transform: none; letter-spacing: .3px; color: var(--white-mute); }
+  .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: 1px solid var(--hair); border-radius: 30px; padding: 3px; }
+  .seg :global(button) { background: none; border: 0; padding: 10px 6px; border-radius: 30px; font-family: var(--f-semi); font-size: 11.5px; letter-spacing: 1px; text-transform: uppercase; color: var(--white-mute); cursor: pointer; transition: all .3s; }
+  .seg :global(button.on) { background: #fff; color: #000; }
+  .seg-4 button { font-size: 10.5px; letter-spacing: .5px; }
+  .swatches { display: flex; gap: 10px; }
+  .swatches button { width: 38px; height: 38px; border-radius: 50%; background: var(--c); border: 2px solid #000; box-shadow: 0 0 0 1px var(--hair); cursor: pointer; }
+  .swatches button.on { box-shadow: 0 0 0 2px var(--signal); }
+  .sun { padding: 16px; border: 1px solid var(--hair); border-radius: 12px; background: rgba(255,255,255,.02); }
+  .sun-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .sun-info { margin: 0; text-transform: none; letter-spacing: .2px; line-height: 1.6; color: var(--white-mute); }
+  .sun-row { display: grid; gap: 8px; }
+  .sun-row b { color: #fff; margin-left: 6px; }
+  .opts { gap: 12px; }
+  .estimate { border: 1px solid var(--hair); border-radius: var(--r-sm); padding: 22px; display: grid; gap: 16px; background: #000; }
+  .est-range { font-family: var(--f-display); font-weight: 700; font-size: 30px; line-height: 1.05; letter-spacing: .5px; display: flex; flex-wrap: wrap; gap: 0 10px; align-items: baseline; }
+  .est-range i { font-style: normal; font-size: 14px; color: var(--mute); font-family: var(--f-body); }
+  .per-unit { margin: -8px 0 0; text-transform: none; letter-spacing: .2px; color: var(--signal); }
+  .est-meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .est-meta span { display: grid; gap: 2px; }
+  .est-meta b { font-size: 22px; }
+  .est-meta i { font-style: normal; font-size: 9.5px; letter-spacing: 1px; }
+  .lots { display: grid; gap: 7px; }
+  .lot { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; font-size: 12.5px; color: var(--white-mute); }
+  .lot .bar { grid-column: span 2; height: 3px; background: var(--hair-soft); border-radius: 2px; overflow: hidden; }
+  .lot .bar i { display: block; height: 100%; background: #fff; transform-origin: left; transition: transform .6s var(--ease); }
+  .tips { margin: 0; padding: 14px 0 0; border-top: 1px solid var(--hair-soft); list-style: none; display: grid; gap: 8px; font-size: 13px; color: var(--white-mute); }
+  .tips li::before { content: '+ '; color: var(--signal); }
+  .est-cta { display: grid; gap: 8px; }
+  .disclaimer { margin: 0; font-size: 10px; line-height: 1.6; letter-spacing: .4px; text-transform: none; }
+  @media (pointer: coarse) { .pad { display: none; } }
+  @media (max-width: 1000px) {
+    .sim { grid-template-columns: 1fr; height: auto; }
+    .viewport { height: 64svh; border-right: 0; }
+    .controls { overflow: visible; }
+    .hint { display: none; }
+  }
+</style>
+
+<script>
+  import { initConfigurator, bioScore, TYPES, unitsOf, type Config, type HouseType, type Dir } from '../scripts/configurator';
+  import { estimate, mfcfa } from '../scripts/estimate';
+
+  const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+  const FLOOR_LABEL = ['', 'Plain-pied', 'R+1', 'R+2', 'R+3', 'R+4', 'R+5'];
+  const qs = new URLSearchParams(location.search);
+  const t0 = (qs.get('t') as HouseType) in TYPES ? (qs.get('t') as HouseType) : 'duplex';
+  type State = Config & { standing: 'eco' | 'standard' | 'haut' | 'luxe'; city: string };
+  const state: State = {
+    type: t0,
+    surface: +(qs.get('s') || TYPES[t0].surface[2]), floors: +(qs.get('f') || TYPES[t0].floors[0]), roof: (qs.get('r') as Config['roof']) || TYPES[t0].roof, facade: qs.get('fa') || 'blanc',
+    accent: (qs.get('a') as Config['accent']) || 'bois', pool: qs.get('pool') ? qs.get('pool') === '1' : TYPES[t0].pool, solar: qs.get('sol') === '1', fence: qs.get('fe') === '1',
+    shops: qs.get('sh') === '1', orientation: +(qs.get('o') || 0), month: 3, hour: 15.5, standing: (qs.get('st') as State['standing']) || 'haut', city: qs.get('c') || 'Abidjan — Cocody',
+  };
+
+  const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const needle = $('[data-compass] i');
+  const canvas = $<HTMLCanvasElement>('[data-canvas]');
+  const sim = initConfigurator(canvas, { onCamera: (az) => { needle.style.transform = `rotate(${az}deg)`; } });
+
+  const surfaceInput = $<HTMLInputElement>('[data-k="surface"]');
+  const floorsSeg = $('[data-seg="floors"]');
+
+  // adapte les réglages au type choisi (plages de surface, niveaux possibles…)
+  const applyType = (keepValues: boolean) => {
+    const T = TYPES[state.type];
+    surfaceInput.min = String(T.surface[0]);
+    surfaceInput.max = String(T.surface[1]);
+    surfaceInput.step = String(T.surface[1] > 1500 ? 50 : 10);
+    if (!keepValues) {
+      state.surface = T.surface[2];
+      state.floors = state.type === 'jumelee' || state.type === 'bande' ? 2 : T.floors[0] === 3 ? 4 : T.floors[0];
+      state.roof = T.roof;
+      state.pool = T.pool;
+    }
+    state.surface = Math.min(T.surface[1], Math.max(T.surface[0], state.surface));
+    state.floors = Math.min(T.floors[1], Math.max(T.floors[0], state.floors));
+    floorsSeg.innerHTML = '';
+    for (let f = T.floors[0]; f <= T.floors[1]; f++) {
+      const b = document.createElement('button');
+      b.dataset.v = String(f); b.textContent = FLOOR_LABEL[f];
+      floorsSeg.appendChild(b);
+    }
+    document.querySelectorAll<HTMLElement>('[data-only]').forEach((el) => (el.hidden = el.dataset.only !== state.type));
+    if (state.type !== 'immeuble') state.shops = false;
+    document.querySelectorAll<HTMLElement>('[data-type]').forEach((b) => { const on = b.dataset.type === state.type; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+    $('[data-type-title]').textContent = T.label;
+    syncInputs();
+  };
+
+  const syncInputs = () => {
+    document.querySelectorAll<HTMLElement>('[data-seg]').forEach((g) => g.querySelectorAll<HTMLButtonElement>('button').forEach((b) => b.classList.toggle('on', String((state as Record<string, unknown>)[g.dataset.seg!]) === b.dataset.v)));
+    document.querySelectorAll<HTMLInputElement>('[data-k]').forEach((i) => {
+      const v = (state as Record<string, unknown>)[i.dataset.k!];
+      if (i.type === 'checkbox') i.checked = !!v; else i.value = String(v);
+    });
+  };
+
+  const fmtHour = (h: number) => `${Math.floor(h)}h${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
+  const renderSun = (s: ReturnType<typeof sim.sun>) => {
+    $('[data-hour-l]').textContent = fmtHour(state.hour);
+    $('[data-month-l]').textContent = MONTHS[state.month - 1];
+    $('[data-sun-info]').textContent = s.el > 0 ? `Élévation ${Math.round((s.el * 180) / Math.PI)}° · azimut ${Math.round((s.az * 180) / Math.PI)}° · lever ${fmtHour(s.sunrise)} · coucher ${fmtHour(s.sunset)}` : `Nuit · lever à ${fmtHour(s.sunrise)}`;
+  };
+
+  const renderEstimate = () => {
+    const T = TYPES[state.type];
+    const u = unitsOf(state);
+    const e = estimate({ surface: state.surface, floors: state.floors, standing: state.standing, city: state.city, pool: state.pool, solar: state.solar, fence: state.fence, roof: state.roof, typeFactor: T.factor, lift: state.type === 'immeuble' && state.floors >= 5, units: u.n });
+    $('[data-est-low]').textContent = mfcfa(e.low);
+    $('[data-est-high]').textContent = mfcfa(e.high);
+    const pu = $('[data-per-unit]');
+    pu.hidden = u.n < 2;
+    if (u.n > 1) pu.textContent = `Soit environ ${mfcfa(e.total / u.n)} par logement (${u.n} logements)`;
+    $('[data-units]').textContent = u.n > 1 ? `${u.n} logements d’environ ${u.each} m² chacun` : `1 logement de ${state.surface} m²`;
+    $('[data-est-m2]').textContent = Math.round(e.perM2 / 1000) + ' k';
+    $('[data-est-months]').textContent = String(e.months);
+    const bio = bioScore(state);
+    $('[data-bio]').textContent = bio.score + '/100';
+    $('[data-tips]').innerHTML = bio.tips.map((t) => `<li>${t}</li>`).join('');
+    const max = Math.max(...e.lots.map((l) => l.v));
+    $('[data-lots]').innerHTML = e.lots.map((l) => `<div class="lot"><span>${l.k}</span><span>${mfcfa(l.v)}</span><span class="bar"><i style="transform:scaleX(${l.v / max})"></i></span></div>`).join('') + e.extras.map((x) => `<div class="lot"><span>+ ${x.k}</span><span>${mfcfa(x.v)}</span></div>`).join('');
+    $('[data-out="surface"]').textContent = state.surface.toLocaleString('fr-FR') + ' m²';
+    $('[data-out="orientation"]').textContent = state.orientation + '°';
+    const params = new URLSearchParams({ t: state.type, s: String(state.surface), f: String(state.floors), r: state.roof, st: state.standing, fa: state.facade, a: state.accent, o: String(state.orientation), pool: state.pool ? '1' : '0', sol: state.solar ? '1' : '0', fe: state.fence ? '1' : '0', sh: state.shops ? '1' : '0', c: state.city });
+    history.replaceState(null, '', '?' + params.toString());
+    $<HTMLAnchorElement>('[data-to-devis]').href = '/devis?' + params.toString();
+  };
+
+  const full = () => { renderSun(sim.update(state)); renderEstimate(); };
+  applyType(true);
+  full();
+
+  document.querySelectorAll<HTMLElement>('[data-type]').forEach((b) => b.addEventListener('click', () => {
+    if (state.type === b.dataset.type) return;
+    state.type = b.dataset.type as HouseType;
+    applyType(false);
+    full();
+  }));
+  document.querySelectorAll<HTMLElement>('[data-seg]').forEach((g) => {
+    g.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button');
+      if (!b) return;
+      g.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+      const k = g.dataset.seg!;
+      (state as Record<string, unknown>)[k] = k === 'floors' ? +b.dataset.v! : b.dataset.v;
+      full();
+    });
+  });
+  let raf = 0;
+  document.querySelectorAll<HTMLInputElement>('[data-k]').forEach((i) => {
+    i.addEventListener('input', () => {
+      const k = i.dataset.k!;
+      (state as Record<string, unknown>)[k] = i.type === 'checkbox' ? i.checked : i.tagName === 'SELECT' ? i.value : +i.value;
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        if (k === 'hour' || k === 'month') renderSun(sim.sun(state));
+        else if (k === 'city') renderEstimate();
+        else full();
+      });
+    });
+  });
+
+  // pavé de rotation : on maintient appuyé
+  document.querySelectorAll<HTMLElement>('[data-hold]').forEach((b) => {
+    const d = b.dataset.hold as Dir;
+    const stop = () => sim.hold(d, false);
+    b.addEventListener('pointerdown', (e) => { e.preventDefault(); sim.hold(d, true); });
+    b.addEventListener('pointerup', stop); b.addEventListener('pointerleave', stop); b.addEventListener('pointercancel', stop);
+  });
+
+  let playing = 0;
+  $('[data-play]').addEventListener('click', (e) => {
+    const b = e.currentTarget as HTMLButtonElement;
+    if (playing) { cancelAnimationFrame(playing); playing = 0; b.textContent = '▶ Animer la journée'; return; }
+    b.textContent = '❚❚ Pause';
+    const step = () => {
+      state.hour += 0.02; if (state.hour > 19) state.hour = 5.5;
+      $<HTMLInputElement>('#hour').value = String(state.hour);
+      renderSun(sim.sun(state));
+      playing = requestAnimationFrame(step);
+    };
+    step();
+  });
+  $('[data-share]').addEventListener('click', async (e) => {
+    const b = e.currentTarget as HTMLButtonElement;
+    try { await navigator.clipboard.writeText(location.href); b.textContent = 'Lien copié ✓'; } catch { b.textContent = location.href; }
+    setTimeout(() => (b.textContent = 'Copier le lien de mon projet'), 2500);
+  });
+  $('[data-shot]').addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.href = sim.snapshot(); a.download = 'mon-projet-am-engineering.jpg'; a.click();
+  });
+</script>

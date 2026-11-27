@@ -1,0 +1,114 @@
+---
+import Base from '../../layouts/Base.astro';
+import { VIEWS, FLOORS, WALLS } from '../../scripts/visit';
+const wallLabels: Record<string, string> = { blanc: 'Blanc cassé', lin: 'Lin', argile: 'Argile', vert: 'Vert sauge' };
+const wallHex: Record<string, string> = { blanc: '#f1eee8', lin: '#e6dccb', argile: '#c9a68a', vert: '#a9b39c' };
+---
+
+<Base title="Maquette 3D à personnaliser" description="Pour les projets sur plan : entrez dans la maquette 3D d’une villa AM+ Engineering, changez les sols et les couleurs, passez du jour à la nuit.">
+  <section class="visit">
+    <canvas data-visit aria-label="Visite 3D interactive d'un séjour de villa"></canvas>
+    <div class="hots" data-hots></div>
+
+    <div class="v-top">
+      <div>
+        <p class="eyebrow">Maquette 3D · Villa Horizon · <a href="/visite" class="back360">voir la visite en photos réelles</a></p>
+        <h1 class="display-lg">Entrez<span class="plus">.</span></h1>
+      </div>
+      <button class="btn small daynight" data-night aria-pressed="false">☾ Passer à la nuit</button>
+    </div>
+
+    <nav class="views" aria-label="Points de vue">
+      {Object.entries(VIEWS).map(([k, v], i) => <button class:list={['view', { on: i === 0 }]} data-view={k}>{v.label}</button>)}
+    </nav>
+
+    <aside class="studio">
+      <p class="micro">Showroom matériaux</p>
+      <div class="s-group">
+        <span class="s-label">Sol</span>
+        <div class="s-opts">
+          {Object.entries(FLOORS).map(([k, v], i) => <button class:list={['s-opt', { on: i === 0 }]} data-floor={k}>{v.label}</button>)}
+        </div>
+      </div>
+      <div class="s-group">
+        <span class="s-label">Murs</span>
+        <div class="swatches">
+          {Object.keys(WALLS).map((k, i) => <button class:list={['sw', { on: i === 0 }]} data-wall={k} style={`--c:${wallHex[k]}`} title={wallLabels[k]} aria-label={wallLabels[k]}></button>)}
+        </div>
+      </div>
+      <a href="/devis" class="ribbon"><span>Je veux cette maison</span><svg viewBox="0 0 16 16" width="14" height="14"><path d="M1 8h13M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a>
+    </aside>
+
+    <p class="v-hint micro">Glissez pour regarder · molette pour avancer · touchez les <span class="plus">+</span></p>
+  </section>
+
+  <section class="section-tight light">
+    <div class="wrap grid-3 v-info">
+      <div><h2 class="display-md">Avant de construire</h2><p class="body-mute">Chaque projet AM+ est livré avec sa visite 3D dès l'avant-projet. Vous validez volumes, lumière et matériaux en connaissance de cause.</p></div>
+      <div><h2 class="display-md">Pour la diaspora</h2><p class="body-mute">Faites visiter votre future maison à votre famille, où qu'elle soit. Un lien suffit, sur ordinateur comme sur téléphone.</p></div>
+      <div><h2 class="display-md">Pour vendre sur plan</h2><p class="body-mute">Promoteurs : commercialisez vos programmes avant la première pierre grâce aux visites et aux variantes de finitions.</p></div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .visit { position: relative; height: 100vh; height: 100svh; overflow: hidden; background: #cfe3f0; }
+  .visit canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+  .hots { position: absolute; inset: 0; pointer-events: none; }
+  :global(.hot) { position: absolute; left: 0; top: 0; pointer-events: auto; background: none; border: 0; padding: 0; cursor: pointer; }
+  :global(.hot-dot) { position: absolute; left: -16px; top: -16px; width: 32px; height: 32px; border-radius: 50%; background: var(--signal); color: #0b0b0d; font: 700 20px/32px var(--f-display); text-align: center; box-shadow: 0 0 0 0 rgba(234,171,81,.7); animation: hp 2s infinite; }
+  @keyframes hp { 70% { box-shadow: 0 0 0 14px rgba(234,171,81,0); } 100% { box-shadow: 0 0 0 0 rgba(234,171,81,0); } }
+  :global(.hot-card) { position: absolute; left: 24px; top: -10px; width: 230px; padding: 12px 14px; background: rgba(8,8,10,.92); color: #fff; border-radius: 6px; text-align: left; display: none; gap: 4px; }
+  :global(.hot-card b) { font-family: var(--f-display); text-transform: uppercase; letter-spacing: .5px; font-size: 16px; }
+  :global(.hot-card em) { font-style: normal; font-size: 13px; color: #c8c8d0; line-height: 1.5; }
+  :global(.hot:hover .hot-card), :global(.hot.open .hot-card) { display: grid; }
+  .v-top { position: absolute; top: calc(var(--nav-h) + 16px); left: var(--gutter); right: var(--gutter); display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; }
+  .v-top > * { pointer-events: auto; }
+  .v-top .eyebrow, .v-top h1 { color: #0b0b0d; text-shadow: 0 1px 12px rgba(255,255,255,.6); }
+  .visit.night .v-top .eyebrow, .visit.night .v-top h1 { color: #fff; text-shadow: none; }
+  .daynight { background: rgba(8,8,10,.8); }
+  .back360 { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+  .views { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; gap: 6px; padding: 6px; background: rgba(8,8,10,.82); backdrop-filter: blur(10px); border-radius: 40px; max-width: calc(100% - 24px); overflow-x: auto; }
+  .view { background: none; border: 0; color: #d8d8de; padding: 10px 16px; border-radius: 30px; font-family: var(--f-semi); font-size: 12px; letter-spacing: 1.2px; text-transform: uppercase; cursor: pointer; white-space: nowrap; }
+  .view.on { background: var(--signal); color: #0b0b0d; }
+  .studio { position: absolute; right: var(--gutter); top: 50%; transform: translateY(-50%); width: 250px; padding: 18px; background: rgba(8,8,10,.86); backdrop-filter: blur(12px); border-radius: 10px; display: grid; gap: 16px; color: #fff; }
+  .studio .micro { margin: 0; color: #9a9aa2; }
+  .s-group { display: grid; gap: 8px; }
+  .s-label { font-family: var(--f-display); font-size: 16px; text-transform: uppercase; letter-spacing: .6px; }
+  .s-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .s-opt { background: transparent; border: 1px solid #3a3a3f; color: #ddd; border-radius: 6px; padding: 8px; font-size: 12px; cursor: pointer; }
+  .s-opt.on { border-color: var(--signal); color: #fff; background: rgba(234,171,81,.12); }
+  .swatches { display: flex; gap: 8px; }
+  .sw { width: 32px; height: 32px; border-radius: 50%; background: var(--c); border: 2px solid #0b0b0d; box-shadow: 0 0 0 1px #3a3a3f; cursor: pointer; }
+  .sw.on { box-shadow: 0 0 0 2px var(--signal); }
+  .v-hint { position: absolute; left: var(--gutter); bottom: 34px; color: #0b0b0d; }
+  .visit.night .v-hint { color: #aaa; }
+  .v-info h2 { margin-bottom: 10px; }
+  .v-info p { margin: 0; }
+  @media (max-width: 900px) {
+    .studio { top: auto; bottom: 84px; transform: none; left: 12px; right: 12px; width: auto; grid-template-columns: 1fr 1fr; padding: 12px; gap: 10px; }
+    .studio .micro, .studio .ribbon { display: none; }
+    .v-hint { display: none; }
+  }
+</style>
+
+<script>
+  import { initVisit, type ViewKey, type FloorKey, type WallKey } from '../../scripts/visit';
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-visit]')!;
+  const v = initVisit(canvas, document.querySelector<HTMLElement>('[data-hots]')!);
+  const group = (sel: string, attr: string, fn: (k: string) => void) => {
+    const btns = document.querySelectorAll<HTMLElement>(sel);
+    btns.forEach((b) => b.addEventListener('click', () => { btns.forEach((x) => x.classList.toggle('on', x === b)); fn(b.getAttribute(attr)!); }));
+  };
+  group('[data-view]', 'data-view', (k) => v.goTo(k as ViewKey));
+  group('[data-floor]', 'data-floor', (k) => v.setFloor(k as FloorKey));
+  group('[data-wall]', 'data-wall', (k) => v.setWall(k as WallKey));
+  const nb = document.querySelector<HTMLButtonElement>('[data-night]')!;
+  nb.addEventListener('click', () => {
+    const night = nb.getAttribute('aria-pressed') !== 'true';
+    nb.setAttribute('aria-pressed', String(night));
+    nb.textContent = night ? '☀ Revenir au jour' : '☾ Passer à la nuit';
+    document.querySelector('.visit')!.classList.toggle('night', night);
+    v.setNight(night);
+  });
+</script>

@@ -1,0 +1,188 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../data/site';
+---
+
+<Base navSolid title="Prendre rendez-vous" description="Réservez un premier rendez-vous gratuit avec un architecte-ingénieur : au cabinet, en visio ou sur votre terrain à Abidjan.">
+  <section class="rdv light">
+    <div class="wrap-wide">
+      <div class="rdv-head">
+        <div>
+          <p class="eyebrow">Premier rendez-vous offert</p>
+          <h1 class="display-xl">Choisissez<br />votre créneau<span class="plus">.</span></h1>
+        </div>
+        <p class="lead">45 minutes pour comprendre votre projet, votre terrain et votre budget. Sans engagement, avec un architecte-ingénieur du cabinet.</p>
+      </div>
+
+      <form class="rdv-grid" data-rdv novalidate>
+        <div class="col">
+          <span class="label">1 · Type de rendez-vous</span>
+          <div class="modes">
+            <label class="mode"><input type="radio" name="mode" value="Au cabinet" checked /><b>Au cabinet</b><span>Cocody Deux-Plateaux, Abidjan</span></label>
+            <label class="mode"><input type="radio" name="mode" value="En visio" /><b>En visio</b><span>Idéal pour la diaspora</span></label>
+            <label class="mode"><input type="radio" name="mode" value="Sur votre terrain" /><b>Sur votre terrain</b><span>Grand Abidjan</span></label>
+          </div>
+          <span class="label">2 · Objet</span>
+          <select class="select" name="topic">
+            <option>Construction neuve</option><option>Rénovation / extension</option><option>Plans & permis de construire</option><option>Expertise / fissures</option><option>Investissement / promotion</option><option>Autre</option>
+          </select>
+        </div>
+
+        <div class="col">
+          <span class="label">3 · Date</span>
+          <div class="cal panel">
+            <div class="cal-head"><button type="button" class="icon" data-cal-prev aria-label="Mois précédent">‹</button><b data-cal-title></b><button type="button" class="icon" data-cal-next aria-label="Mois suivant">›</button></div>
+            <div class="cal-dow"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+            <div class="cal-days" data-cal-days></div>
+          </div>
+          <span class="label">4 · Heure <em data-tz>(heure d'Abidjan, GMT)</em></span>
+          <div class="slots" data-slots><p class="body-mute">Sélectionnez d'abord une date.</p></div>
+        </div>
+
+        <div class="col">
+          <span class="label">5 · Vos coordonnées</span>
+          <div class="field"><label for="r-name">Nom complet *</label><input class="input" id="r-name" name="name" required autocomplete="name" /></div>
+          <div class="field"><label for="r-phone">Téléphone / WhatsApp *</label><input class="input" id="r-phone" name="phone" type="tel" required autocomplete="tel" /></div>
+          <div class="field"><label for="r-email">E-mail *</label><input class="input" id="r-email" name="email" type="email" required autocomplete="email" /></div>
+          <div class="field"><label for="r-note">Un mot sur votre projet</label><textarea class="textarea" id="r-note" name="note" style="min-height:90px"></textarea></div>
+          <label class="check"><input type="checkbox" name="consent" required /> <span>J'accepte l'utilisation de mes données pour organiser ce rendez-vous. *</span></label>
+          <div class="summary" data-summary>Aucun créneau sélectionné</div>
+          <button class="btn signal" type="submit">Confirmer le rendez-vous</button>
+          <p class="form-msg" data-msg aria-live="polite"></p>
+        </div>
+      </form>
+
+      <div class="panel success-card" data-done hidden>
+        <div class="tick">✓</div>
+        <h2 class="display-lg">C'est noté.</h2>
+        <p class="lead" data-done-text></p>
+        <p class="ref" data-done-ref></p>
+        <div class="row" style="justify-content:center">
+          <button class="btn signal" data-ics>Ajouter à mon agenda</button>
+          <a class="btn" href={SITE.whatsapp} target="_blank" rel="noopener">Nous écrire sur WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .rdv { padding: calc(var(--nav-h) + 48px) 0 100px; min-height: 100vh; }
+  .rdv-head { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: end; margin-bottom: 48px; }
+  .rdv-head h1 { margin-top: 14px; }
+  .rdv-grid { display: grid; grid-template-columns: 1fr 1.1fr 1fr; gap: clamp(24px, 3vw, 48px); align-items: start; }
+  .col { display: grid; gap: 16px; }
+  .label em { font-style: normal; text-transform: none; letter-spacing: 0; color: var(--mute); }
+  .modes { display: grid; gap: 10px; }
+  .mode { position: relative; display: grid; gap: 2px; padding: 16px 18px; border: 1px solid var(--hair); border-radius: var(--r-sm); background: #fff; cursor: pointer; transition: border-color .3s; }
+  .mode input { position: absolute; opacity: 0; }
+  .mode b { font-family: var(--f-display); font-size: 19px; text-transform: uppercase; letter-spacing: .5px; }
+  .mode span { font-size: 13px; color: var(--mute); }
+  .mode:has(input:checked) { border-color: var(--signal); box-shadow: inset 4px 0 0 var(--signal); }
+  .cal { padding: 18px; }
+  .cal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .cal-head b { font-family: var(--f-display); font-size: 20px; text-transform: uppercase; letter-spacing: 1px; }
+  .icon { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--hair); background: #fff; cursor: pointer; font-size: 18px; }
+  .cal-dow, .cal-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+  .cal-dow span { font-size: 11px; color: var(--mute); letter-spacing: 1px; padding-bottom: 6px; }
+  .cal-days button { aspect-ratio: 1; border: 0; border-radius: 50%; background: none; cursor: pointer; font-size: 14px; font-family: var(--f-semi); transition: background .2s; }
+  .cal-days button:hover:not(:disabled) { background: var(--hair-soft); }
+  .cal-days button:disabled { color: #c4c2bc; cursor: default; }
+  .cal-days button.sel { background: var(--white); color: #fff; }
+  .cal-days button.today { box-shadow: inset 0 0 0 1px var(--signal); }
+  .slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .slots p { grid-column: 1 / -1; margin: 0; font-size: 14px; }
+  .slot { padding: 10px 0; border: 1px solid var(--hair); border-radius: 30px; background: #fff; cursor: pointer; font-family: var(--f-semi); font-size: 13px; }
+  .slot.sel { background: var(--signal); border-color: var(--signal); }
+  .slot:disabled { opacity: .35; text-decoration: line-through; cursor: default; }
+  .summary { padding: 14px 16px; border-left: 3px solid var(--signal); background: #fff; font-size: 14px; }
+  @media (max-width: 1100px) { .rdv-grid { grid-template-columns: 1fr 1fr; } .rdv-grid .col:last-child { grid-column: 1 / -1; } }
+  @media (max-width: 700px) { .rdv-head, .rdv-grid { grid-template-columns: 1fr; } .slots { grid-template-columns: repeat(3, 1fr); } }
+</style>
+
+<script>
+  import { submitForm, formData, validate } from '../scripts/forms';
+
+  const MONTHS = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+  const SLOTS = ['08:30', '09:30', '10:30', '11:30', '14:00', '15:00', '16:00', '17:00'];
+  const SAT = ['09:00', '10:00', '11:00', '12:00'];
+  const form = document.querySelector<HTMLFormElement>('[data-rdv]')!;
+  const daysEl = document.querySelector<HTMLElement>('[data-cal-days]')!;
+  const title = document.querySelector<HTMLElement>('[data-cal-title]')!;
+  const slotsEl = document.querySelector<HTMLElement>('[data-slots]')!;
+  const summary = document.querySelector<HTMLElement>('[data-summary]')!;
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const max = new Date(today); max.setDate(max.getDate() + 60);
+  let view = new Date(today.getFullYear(), today.getMonth(), 1);
+  let date: Date | null = null;
+  let time: string | null = null;
+
+  // créneaux « pris » pseudo-aléatoires mais stables pour la démo
+  const taken = (d: Date, s: string) => ((d.getDate() * 7 + d.getMonth() * 3 + s.charCodeAt(1) + s.charCodeAt(3)) % 5) === 0;
+  const fmt = (d: Date) => d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+
+  const renderCal = () => {
+    title.textContent = `${MONTHS[view.getMonth()]} ${view.getFullYear()}`;
+    const first = (view.getDay() + 6) % 7;
+    const n = new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate();
+    let html = '<span></span>'.repeat(first);
+    for (let i = 1; i <= n; i++) {
+      const d = new Date(view.getFullYear(), view.getMonth(), i);
+      const off = d < today || d > max || d.getDay() === 0;
+      const cls = [date && +d === +date ? 'sel' : '', +d === +today ? 'today' : ''].join(' ');
+      html += `<button type="button" data-d="${+d}" class="${cls}" ${off ? 'disabled' : ''}>${i}</button>`;
+    }
+    daysEl.innerHTML = html;
+  };
+  const renderSlots = () => {
+    if (!date) return;
+    const list = date.getDay() === 6 ? SAT : SLOTS;
+    slotsEl.innerHTML = list.map((s) => `<button type="button" class="slot ${time === s ? 'sel' : ''}" data-t="${s}" ${taken(date!, s) ? 'disabled' : ''}>${s}</button>`).join('');
+  };
+  const renderSummary = () => {
+    const mode = (form.elements.namedItem('mode') as RadioNodeList).value;
+    summary.innerHTML = date && time ? `<b>${mode}</b> · ${fmt(date)} à <b>${time}</b>` : 'Aucun créneau sélectionné';
+  };
+  daysEl.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-d]');
+    if (!b || b.disabled) return;
+    date = new Date(+b.dataset.d!); time = null;
+    renderCal(); renderSlots(); renderSummary();
+  });
+  slotsEl.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-t]');
+    if (!b || b.disabled) return;
+    time = b.dataset.t!; renderSlots(); renderSummary();
+  });
+  form.addEventListener('change', renderSummary);
+  document.querySelector('[data-cal-prev]')!.addEventListener('click', () => { const p = new Date(view.getFullYear(), view.getMonth() - 1, 1); if (p >= new Date(today.getFullYear(), today.getMonth(), 1)) { view = p; renderCal(); } });
+  document.querySelector('[data-cal-next]')!.addEventListener('click', () => { const p = new Date(view.getFullYear(), view.getMonth() + 1, 1); if (p <= max) { view = p; renderCal(); } });
+  renderCal();
+
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const icsDate = (d: Date) => `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}00Z`;
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = form.querySelector<HTMLElement>('[data-msg]')!;
+    if (!date || !time) { msg.className = 'form-msg err'; msg.textContent = 'Choisissez une date et une heure.'; return; }
+    if (!validate(form)) { msg.className = 'form-msg err'; msg.textContent = 'Merci de compléter les champs obligatoires (*).'; return; }
+    const data = formData(form);
+    const [h, m] = time.split(':').map(Number);
+    const start = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), h, m)); // Abidjan = GMT
+    const end = new Date(+start + 45 * 60000);
+    const sub = await submitForm('Rendez-vous', { ...data, date: fmt(date), time }, 'RDV');
+    form.hidden = true;
+    const done = document.querySelector<HTMLElement>('[data-done]')!;
+    done.hidden = false;
+    done.querySelector('[data-done-text]')!.textContent = `${data.mode}, ${fmt(date)} à ${time}. Une confirmation vous sera envoyée par ${data.email ? 'e-mail et ' : ''}WhatsApp.`;
+    done.querySelector('[data-done-ref]')!.textContent = sub.ref;
+    done.querySelector('[data-ics]')!.addEventListener('click', () => {
+      const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//AM+ Engineering//RDV//FR', 'BEGIN:VEVENT', `UID:${sub.ref}@am-engineering.ci`, `DTSTAMP:${icsDate(new Date())}`, `DTSTART:${icsDate(start)}`, `DTEND:${icsDate(end)}`, `SUMMARY:Rendez-vous AM+ Engineering (${data.mode})`, `DESCRIPTION:Objet : ${data.topic}. Réf. ${sub.ref}`, `LOCATION:${data.mode === 'Au cabinet' ? 'Rue des Jardins, Cocody Deux-Plateaux, Abidjan' : data.mode}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+      a.download = `rdv-am-engineering-${sub.ref}.ics`;
+      a.click();
+    });
+  });
+</script>

@@ -1,0 +1,284 @@
+---
+import Base from '../layouts/Base.astro';
+import { STANDING, CITY_FACTOR } from '../scripts/estimate';
+import { SERVICES } from '../data/site';
+const types = [
+  { v: 'neuf', t: 'Construction neuve', d: 'Villa, duplex, immeuble' },
+  { v: 'renovation', t: 'Rénovation', d: 'Réhabilitation, mise aux normes' },
+  { v: 'extension', t: 'Extension / surélévation', d: 'Agrandir l’existant' },
+  { v: 'plans', t: 'Plans & permis', d: 'Conception seule' },
+  { v: 'vrd', t: 'VRD & génie civil', d: 'Voirie, réseaux, ouvrages' },
+  { v: 'expertise', t: 'Expertise', d: 'Fissures, avant achat' },
+];
+---
+
+<Base navSolid title="Devis gratuit" description="Décrivez votre projet en 2 minutes : estimation immédiate en FCFA, puis devis détaillé par un ingénieur sous 10 jours.">
+  <section class="devis light">
+    <div class="wrap-wide dv-grid">
+      <div class="dv-main">
+        <p class="eyebrow">Devis gratuit · sans engagement</p>
+        <h1 class="display-xl dv-title">Votre projet<br />en 2 minutes<span class="plus">.</span></h1>
+
+        <ol class="stepper" data-stepper>
+          {['Projet', 'Détails', 'Options', 'Coordonnées'].map((s, i) => <li class={i === 0 ? 'on' : ''}><span>{i + 1}</span>{s}</li>)}
+        </ol>
+
+        <form class="dv-form" data-devis novalidate>
+          <!-- 1 -->
+          <fieldset class="step on" data-step="0">
+            <legend class="display-md">Quel est votre projet ?</legend>
+            <div class="tiles">
+              {types.map((t, i) => (
+                <label class="tile">
+                  <input type="radio" name="type" value={t.v} checked={i === 0} />
+                  <span class="tile-t">{t.t}</span>
+                  <span class="tile-d">{t.d}</span>
+                </label>
+              ))}
+            </div>
+            <div class="field">
+              <label for="service">Expertise principale (facultatif)</label>
+              <select class="select" id="service" name="service">
+                <option value="">Je ne sais pas encore</option>
+                {SERVICES.map((s) => <option value={s.slug}>{s.title}</option>)}
+              </select>
+            </div>
+          </fieldset>
+
+          <!-- 2 -->
+          <fieldset class="step" data-step="1">
+            <legend class="display-md">Parlez-nous du bâtiment</legend>
+            <div class="field">
+              <label>Surface habitable souhaitée : <b data-out-surface>250 m²</b></label>
+              <input type="range" class="range" name="surface" min="40" max="1500" step="10" value="250" />
+            </div>
+            <div class="grid-2 tight">
+              <div class="field">
+                <label for="floors">Niveaux</label>
+                <select class="select" id="floors" name="floors"><option value="1">Plain-pied</option><option value="2" selected>R+1</option><option value="3">R+2</option><option value="4">R+3 et plus</option></select>
+              </div>
+              <div class="field">
+                <label for="standing">Standing</label>
+                <select class="select" id="standing" name="standing">
+                  {Object.entries(STANDING).map(([k, v]) => <option value={k} selected={k === 'standard'}>{v.label}</option>)}
+                </select>
+              </div>
+              <div class="field">
+                <label for="city">Localisation</label>
+                <select class="select" id="city" name="city">{Object.keys(CITY_FACTOR).map((c) => <option>{c}</option>)}</select>
+              </div>
+              <div class="field">
+                <label for="rooms">Chambres</label>
+                <input class="input" id="rooms" name="rooms" type="number" min="0" max="30" value="4" />
+              </div>
+            </div>
+            <div class="field">
+              <span class="label">Votre terrain</span>
+              <div class="chips">
+                {['Terrain acquis avec ACD', 'Terrain acquis (ACD en cours)', 'Pas encore de terrain', 'Bâtiment existant'].map((v, i) => <label class="chip-r"><input type="radio" name="land" value={v} checked={i === 0} /><span>{v}</span></label>)}
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- 3 -->
+          <fieldset class="step" data-step="2">
+            <legend class="display-md">Options, budget & délai</legend>
+            <div class="chips">
+              {[['pool', 'Piscine'], ['solar', 'Solaire'], ['fence', 'Clôture & portail'], ['basement', 'Sous-sol'], ['interior', 'Architecture d’intérieur'], ['domotique', 'Domotique']].map(([k, l]) => <label class="chip-r"><input type="checkbox" name="opt" value={k} /><span>{l}</span></label>)}
+            </div>
+            <div class="grid-2 tight">
+              <div class="field">
+                <label for="budget">Budget envisagé</label>
+                <select class="select" id="budget" name="budget"><option>Moins de 50 M FCFA</option><option>50 à 100 M FCFA</option><option selected>100 à 200 M FCFA</option><option>200 à 400 M FCFA</option><option>Plus de 400 M FCFA</option><option>Je ne sais pas</option></select>
+              </div>
+              <div class="field">
+                <label for="start">Démarrage souhaité</label>
+                <select class="select" id="start" name="start"><option>Dès que possible</option><option selected>Dans 3 à 6 mois</option><option>Dans 6 à 12 mois</option><option>Plus tard / je me renseigne</option></select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="msg">Votre projet en quelques mots</label>
+              <textarea class="textarea" id="msg" name="message" placeholder="Ex. : villa familiale avec suite parentale au rez-de-chaussée, grande terrasse couverte…"></textarea>
+            </div>
+          </fieldset>
+
+          <!-- 4 -->
+          <fieldset class="step" data-step="3">
+            <legend class="display-md">Où vous envoyer le devis ?</legend>
+            <div class="grid-2 tight">
+              <div class="field"><label for="name">Nom complet *</label><input class="input" id="name" name="name" required autocomplete="name" /></div>
+              <div class="field"><label for="phone">Téléphone / WhatsApp *</label><input class="input" id="phone" name="phone" type="tel" required autocomplete="tel" placeholder="+225 07 00 00 00 00" /></div>
+              <div class="field"><label for="email">E-mail *</label><input class="input" id="email" name="email" type="email" required autocomplete="email" /></div>
+              <div class="field"><label for="from">Vous résidez</label><select class="select" id="from" name="from"><option>En Côte d'Ivoire</option><option>En Afrique (hors CI)</option><option>En Europe</option><option>En Amérique du Nord</option><option>Ailleurs</option></select></div>
+            </div>
+            <div class="field">
+              <span class="label">Être contacté de préférence par</span>
+              <div class="chips">{['WhatsApp', 'Appel', 'E-mail', 'Visio'].map((v, i) => <label class="chip-r"><input type="radio" name="contact" value={v} checked={i === 0} /><span>{v}</span></label>)}</div>
+            </div>
+            <label class="check"><input type="checkbox" name="consent" required /> <span>J'accepte que mes données soient utilisées pour traiter ma demande, conformément à la <a href="/confidentialite" class="link">politique de confidentialité</a>. *</span></label>
+            <label class="check"><input type="checkbox" name="news" /> <span>Je souhaite recevoir des conseils et actualités (2 e-mails par mois maximum).</span></label>
+          </fieldset>
+
+          <div class="dv-nav">
+            <button type="button" class="btn" data-prev disabled>Retour</button>
+            <button type="button" class="btn signal" data-next>Continuer <svg class="arrow" viewBox="0 0 16 16"><path d="M1 8h13M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+            <button type="submit" class="btn signal" data-submit hidden>Envoyer ma demande</button>
+          </div>
+          <p class="form-msg" data-msg aria-live="polite"></p>
+        </form>
+
+        <div class="panel success-card" data-success hidden>
+          <div class="tick">✓</div>
+          <h2 class="display-lg">Demande reçue.</h2>
+          <p class="lead">Un ingénieur vous recontacte sous 24 h ouvrées. Votre référence :</p>
+          <p class="ref" data-ref></p>
+          <div class="row" style="justify-content:center">
+            <a class="btn signal" data-wa target="_blank" rel="noopener">Suivre sur WhatsApp</a>
+            <a href="/rendez-vous" class="btn">Prendre rendez-vous</a>
+            <button class="btn" onclick="window.print()">Imprimer le récapitulatif</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="dv-side">
+        <div class="side-card">
+          <p class="micro">Estimation en direct</p>
+          <div class="side-range"><span data-s-low>—</span> <i>à</i> <span data-s-high>—</span></div>
+          <div class="side-meta">
+            <span><b class="num" data-s-m2>—</b><i>k FCFA / m²</i></span>
+            <span><b class="num" data-s-months>—</b><i>mois de chantier</i></span>
+          </div>
+          <div class="side-bars" data-s-lots></div>
+          <p class="side-note">Indicatif, hors terrain. Le devis final repose sur une visite et un devis quantitatif détaillé.</p>
+        </div>
+        <ul class="promise">
+          <li><b>24 h</b> pour un premier appel</li>
+          <li><b>10 jours</b> pour un devis détaillé</li>
+          <li><b>0 FCFA</b> pour la première visite</li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .devis { padding: calc(var(--nav-h) + 48px) 0 96px; min-height: 100vh; }
+  .dv-grid { display: grid; grid-template-columns: 1fr 380px; gap: clamp(32px, 5vw, 80px); align-items: start; }
+  .dv-title { margin: 14px 0 32px; }
+  .stepper { list-style: none; margin: 0 0 36px; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .stepper li { display: flex; align-items: center; gap: 10px; padding-top: 12px; border-top: 2px solid var(--hair); font-family: var(--f-semi); font-size: 12px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--mute); transition: all .4s; }
+  .stepper li span { width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--hair); display: grid; place-items: center; font-size: 11px; }
+  .stepper li.on, .stepper li.done { color: var(--white); border-top-color: var(--signal); }
+  .stepper li.on span, .stepper li.done span { background: var(--signal); border-color: var(--signal); color: #0b0b0d; }
+  .dv-form { display: grid; gap: 24px; }
+  .step { border: 0; padding: 0; margin: 0; display: none; gap: 22px; }
+  .step.on { display: grid; animation: stepIn .5s var(--ease); }
+  @keyframes stepIn { from { opacity: 0; transform: translateX(20px); } }
+  legend { padding: 0; margin-bottom: 4px; }
+  .tight { gap: 18px; }
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .tile { position: relative; display: grid; gap: 6px; padding: 20px; border: 1px solid var(--hair); border-radius: var(--r-sm); background: #fff; cursor: pointer; transition: border-color .3s, box-shadow .3s; }
+  .tile input { position: absolute; opacity: 0; }
+  .tile-t { font-family: var(--f-display); font-weight: 700; font-size: 20px; text-transform: uppercase; letter-spacing: .5px; }
+  .tile-d { font-size: 13.5px; color: var(--mute); }
+  .tile:has(input:checked) { border-color: var(--signal); box-shadow: inset 0 0 0 1px var(--signal); }
+  .tile:has(input:checked)::after { content: '✓'; position: absolute; top: 12px; right: 14px; width: 22px; height: 22px; border-radius: 50%; background: var(--signal); display: grid; place-items: center; font-size: 12px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip-r input { position: absolute; opacity: 0; pointer-events: none; }
+  .chip-r span { display: inline-block; padding: 10px 16px; border: 1px solid var(--hair); border-radius: 30px; font-size: 14px; cursor: pointer; background: #fff; transition: all .25s; }
+  .chip-r input:checked + span { background: var(--white); color: #fff; border-color: var(--white); }
+  .chip-r input:focus-visible + span { outline: 2px solid var(--signal); outline-offset: 2px; }
+  .field b { color: var(--white); }
+  .dv-nav { display: flex; justify-content: space-between; gap: 12px; padding-top: 12px; border-top: 1px solid var(--hair-soft); }
+  .dv-side { position: sticky; top: calc(var(--nav-h) + 24px); display: grid; gap: 16px; }
+  .side-card { background: #0b0b0d; color: #fff; border-radius: var(--r-sm); padding: 26px; display: grid; gap: 16px; }
+  .side-card .micro { color: #9a9aa2; margin: 0; }
+  .side-range { font-family: var(--f-display); font-weight: 700; font-size: 32px; line-height: 1.05; }
+  .side-range i { font-family: var(--f-body); font-style: normal; font-size: 14px; color: #9a9aa2; font-weight: 400; }
+  .side-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .side-meta span { display: grid; }
+  .side-meta b { font-size: 26px; color: var(--signal); }
+  .side-meta i { font-style: normal; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: #9a9aa2; }
+  .side-bars { display: grid; gap: 6px; }
+  .sb { display: grid; grid-template-columns: 1fr auto; font-size: 12px; color: #c8c8d0; gap: 3px 8px; }
+  .sb i { grid-column: span 2; height: 3px; background: #222; border-radius: 2px; overflow: hidden; }
+  .sb i::before { content: ''; display: block; height: 100%; width: var(--w); background: var(--signal); transition: width .5s var(--ease); }
+  .side-note { margin: 0; font-size: 11.5px; color: #8a8a92; line-height: 1.5; }
+  .promise { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; background: var(--hair-soft); border: 1px solid var(--hair-soft); border-radius: var(--r-sm); overflow: hidden; }
+  .promise li { background: #fff; padding: 14px 18px; font-size: 14px; color: var(--white-mute); }
+  .promise b { color: var(--white); font-family: var(--f-display); font-size: 18px; margin-right: 6px; }
+  @media (max-width: 1000px) { .dv-grid { grid-template-columns: 1fr; } .dv-side { position: static; } .tiles { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .stepper li { font-size: 0; gap: 0; } .tiles { grid-template-columns: 1fr; } }
+  @media print { :global(.nav), :global(.footer), :global(.consent), .dv-side { display: none !important; } }
+</style>
+
+<script>
+  import { estimate, mfcfa } from '../scripts/estimate';
+  import { submitForm, formData, validate, whatsappLink } from '../scripts/forms';
+
+  const form = document.querySelector<HTMLFormElement>('[data-devis]')!;
+  const steps = [...form.querySelectorAll<HTMLElement>('[data-step]')];
+  const stepper = [...document.querySelectorAll<HTMLElement>('[data-stepper] li')];
+  const prev = form.querySelector<HTMLButtonElement>('[data-prev]')!;
+  const next = form.querySelector<HTMLButtonElement>('[data-next]')!;
+  const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+  const msg = form.querySelector<HTMLElement>('[data-msg]')!;
+  let cur = 0;
+
+  // pré-remplissage depuis le simulateur 3D ou une page expertise
+  const q = new URLSearchParams(location.search);
+  const set = (name: string, v: string | null) => { if (v == null) return; const el = form.elements.namedItem(name) as HTMLInputElement | null; if (el) el.value = v; };
+  set('surface', q.get('s')); set('floors', q.get('f')); set('standing', q.get('st')); set('city', q.get('c')); set('service', q.get('service'));
+  if (q.get('pool') === '1') (form.querySelector('[name=opt][value=pool]') as HTMLInputElement).checked = true;
+  if (q.get('sol') === '1') (form.querySelector('[name=opt][value=solar]') as HTMLInputElement).checked = true;
+  if (q.get('fe') === '1') (form.querySelector('[name=opt][value=fence]') as HTMLInputElement).checked = true;
+
+  const show = (i: number) => {
+    cur = i;
+    steps.forEach((s, k) => s.classList.toggle('on', k === i));
+    stepper.forEach((s, k) => { s.classList.toggle('on', k === i); s.classList.toggle('done', k < i); });
+    prev.disabled = i === 0;
+    next.hidden = i === steps.length - 1;
+    submit.hidden = i !== steps.length - 1;
+    msg.textContent = '';
+    form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  next.addEventListener('click', () => show(Math.min(steps.length - 1, cur + 1)));
+  prev.addEventListener('click', () => show(Math.max(0, cur - 1)));
+
+  const $ = (s: string) => document.querySelector<HTMLElement>(s)!;
+  const update = () => {
+    const d = formData(form);
+    const opts = ([] as string[]).concat(d.opt || []);
+    $('[data-out-surface]').textContent = d.surface + ' m²';
+    const type = d.type as string;
+    const factor = type === 'renovation' ? 0.55 : type === 'extension' ? 0.9 : type === 'plans' ? 0.08 : 1;
+    const e = estimate({ surface: +d.surface, floors: Math.min(3, +d.floors), standing: d.standing, city: d.city, pool: opts.includes('pool'), solar: opts.includes('solar'), fence: opts.includes('fence'), basement: opts.includes('basement') });
+    if (type === 'vrd' || type === 'expertise') {
+      $('[data-s-low]').textContent = 'Sur étude'; $('[data-s-high]').textContent = '';
+      $('[data-s-m2]').textContent = '—'; $('[data-s-months]').textContent = '—'; $('[data-s-lots]').innerHTML = '';
+      return;
+    }
+    $('[data-s-low]').textContent = mfcfa(e.low * factor);
+    $('[data-s-high]').textContent = mfcfa(e.high * factor);
+    $('[data-s-m2]').textContent = String(Math.round((e.perM2 * factor) / 1000));
+    $('[data-s-months]').textContent = type === 'plans' ? '1–2' : String(Math.round(e.months * (type === 'renovation' ? 0.6 : 1)));
+    const max = Math.max(...e.lots.map((l) => l.v));
+    $('[data-s-lots]').innerHTML = type === 'plans' ? '' : e.lots.slice(0, 6).map((l) => `<div class="sb"><span>${l.k}</span><span>${mfcfa(l.v * factor)}</span><i style="--w:${(l.v / max) * 100}%"></i></div>`).join('');
+  };
+  form.addEventListener('input', update);
+  update();
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!validate(form)) { msg.className = 'form-msg err'; msg.textContent = 'Merci de compléter les champs obligatoires (*).'; return; }
+    submit.disabled = true; submit.textContent = 'Envoi…';
+    const data = formData(form);
+    const sub = await submitForm('Devis', data, 'DEV');
+    form.hidden = true;
+    document.querySelector('[data-stepper]')!.setAttribute('hidden', '');
+    $('[data-success]').hidden = false;
+    $('[data-ref]').textContent = sub.ref;
+    (document.querySelector('[data-wa]') as HTMLAnchorElement).href = whatsappLink(`Bonjour AM+ Engineering, je viens de faire une demande de devis (réf. ${sub.ref}) pour un projet de ${data.surface} m².`);
+  });
+</script>

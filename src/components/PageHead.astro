@@ -1,0 +1,27 @@
+---
+interface Props { eyebrow: string; title: string; lead?: string; image?: string; short?: boolean; crumbs?: { href: string; label: string }[] }
+const { eyebrow, title, lead, image, short = false, crumbs = [] } = Astro.props;
+---
+
+<section class:list={['page-head', { short }]}>
+  {image ? <div class="bg"><img src={image} alt="" data-parallax="10" /></div> : <div class="bg bp-grid"></div>}
+  <div class="wrap">
+    {crumbs.length > 0 && (
+      <nav class="crumbs micro" aria-label="Fil d'Ariane">
+        <a href="/">Accueil</a>
+        {crumbs.map((c) => <><span>/</span><a href={c.href}>{c.label}</a></>)}
+      </nav>
+    )}
+    <p class="eyebrow" data-reveal>{eyebrow}</p>
+    <h1 class="display-xxl ph-title" data-split set:html={title} />
+    {lead && <p class="lead" data-reveal data-delay="200">{lead}</p>}
+    <slot />
+  </div>
+</section>
+
+<style>
+  .ph-title { margin: 18px 0 26px; font-size: clamp(44px, min(8vw, 13vh), 120px); }
+  .crumbs { display: flex; gap: 10px; margin-bottom: 26px; }
+  .crumbs a { text-decoration: none; }
+  .crumbs a:hover { color: #fff; }
+</style>

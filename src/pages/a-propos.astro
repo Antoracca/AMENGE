@@ -1,0 +1,134 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { PROCESS, STATS, IMG, img } from '../data/site';
+const values = [
+  { t: 'Justesse', d: 'Le bon dimensionnement, ni plus ni moins. Chaque franc doit servir le bâtiment.' },
+  { t: 'Transparence', d: 'Devis détaillé, situations vérifiées, photos chaque semaine. Rien n’est caché.' },
+  { t: 'Climat', d: 'Concevoir pour la chaleur, l’humidité et les pluies ivoiriennes, pas contre elles.' },
+  { t: 'Transmission', d: 'Former les jeunes compagnons et ingénieurs sur chacun de nos chantiers.' },
+];
+const timeline = [
+  { y: '2016', t: 'Création du cabinet', d: 'Premiers projets de villas à Cocody et Bingerville.' },
+  { y: '2018', t: 'Pôle structure', d: 'Ouverture de l’activité d’ingénierie structure et d’expertise.' },
+  { y: '2020', t: 'Clés en main', d: 'Lancement de l’offre de construction clés en main, prix ferme.' },
+  { y: '2022', t: 'Suivi en ligne', d: 'Espace client et suivi à distance pour la diaspora.' },
+  { y: '2024', t: 'Équipements publics', d: 'Écoles, centres de santé, voiries et réseaux.' },
+  { y: '2026', t: 'Laboratoire AM+', d: 'Simulateur 3D, héliodon, planificateur des pluies.' },
+];
+const team = [
+  { i: 'AM', n: 'Fondateur', r: 'Architecte & ingénieur d’État en génie civil' },
+  { i: 'KY', n: 'Chef de projet', r: 'Ingénieur travaux, conduite de chantier' },
+  { i: 'AD', n: 'Architecte', r: 'Conception & architecture d’intérieur' },
+  { i: 'SK', n: 'Ingénieure structure', r: 'Calcul béton armé & charpente' },
+  { i: 'BT', n: 'Métreur', r: 'Quantités, DQE & estimation' },
+  { i: 'NO', n: 'Chargée clientèle', r: 'Accompagnement & diaspora' },
+];
+---
+
+<Base title="Le cabinet" description="AM+ Engineering : un cabinet d'architecture et d'ingénierie BTP fondé à Abidjan par un professionnel doublement diplômé, architecte et ingénieur d'État.">
+  <PageHead eyebrow="Le cabinet" title="Deux métiers.<br/>Un seul regard." lead="AM+ Engineering est né d'une conviction : l'architecture et l'ingénierie ne doivent jamais se contredire. Un bâtiment réussi est à la fois beau, juste et solide." image={img(IMG.whiteArchi, 2200)} />
+
+  <section class="section light">
+    <div class="wrap founder">
+      <div class="photo f-img" data-reveal><img src={img(IMG.architectPlans, 1200)} alt="Plans d'architecte en cours de conception" loading="lazy" /></div>
+      <div class="f-copy">
+        <p class="eyebrow" data-reveal>Le fondateur</p>
+        <h2 class="display-lg" data-split>Architecte<br />et ingénieur d'État.</h2>
+        <p class="lead" data-reveal>Doublement diplômé, en architecture et en génie civil, le fondateur d'AM+ Engineering a construit sa pratique sur un constat de terrain : trop de projets perdent leur âme, ou leur budget, dans l'aller-retour entre l'architecte et le bureau d'études.</p>
+        <p class="body-mute" data-reveal>Chez AM+, la même personne pense l'espace et vérifie la structure. Les décisions se prennent plus vite, les solutions sont plus élégantes et le chantier se déroule sans mauvaise surprise.</p>
+        <blockquote class="f-quote" data-reveal>« Un bon bâtiment, c'est d'abord un bâtiment qu'on n'a jamais eu besoin de réparer. »</blockquote>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight paper">
+    <div class="wrap">
+      <div class="grid-4">
+        {STATS.map((s, i) => <div data-reveal data-delay={i * 100}><div class="stat-num"><span data-count={s.v}>0</span><sup>{s.s}</sup></div><p class="micro">{s.l}</p></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section light">
+    <div class="wrap">
+      <p class="eyebrow" data-reveal>Nos valeurs</p>
+      <h2 class="display-xl" data-split>Ce qui nous guide.</h2>
+      <div class="values">
+        {values.map((v, i) => <div class="value" data-reveal data-delay={i * 90}><h3 class="display-md">{v.t}<span class="plus">.</span></h3><p class="body-mute">{v.d}</p></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section paper" id="methode">
+    <div class="wrap">
+      <p class="eyebrow" data-reveal>Méthode</p>
+      <h2 class="display-xl" data-split>Six temps,<br />un interlocuteur.</h2>
+      <ol class="method">
+        {PROCESS.map((s, i) => <li data-reveal data-delay={i * 70}><h3 class="display-md">{s.t}</h3><p class="body-mute">{s.d}</p></li>)}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section light">
+    <div class="wrap">
+      <p class="eyebrow" data-reveal>Parcours</p>
+      <h2 class="display-xl" data-split>Dix ans de chantiers.</h2>
+      <ol class="tline">
+        {timeline.map((t, i) => <li data-reveal data-delay={i * 80}><span class="year num">{t.y}</span><div><h3>{t.t}</h3><p class="body-mute">{t.d}</p></div></li>)}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section paper">
+    <div class="wrap">
+      <p class="eyebrow" data-reveal>L'équipe</p>
+      <h2 class="display-xl" data-split>Ceux qui bâtissent.</h2>
+      <div class="team">
+        {team.map((m, i) => <div class="member" data-reveal data-delay={(i % 3) * 90}><span class="avatar">{m.i}</span><div><b>{m.n}</b><span class="body-mute">{m.r}</span></div></div>)}
+      </div>
+      <p class="micro note">Équipe présentée à titre d'exemple, à compléter avec les vrais profils.</p>
+    </div>
+  </section>
+
+  <section class="section-tight light">
+    <div class="wrap zone">
+      <div>
+        <p class="eyebrow">Zone d'intervention</p>
+        <h2 class="display-lg">Toute la Côte d'Ivoire.</h2>
+        <p class="body-mute">Grand Abidjan, Grand-Bassam, Assinie, Yamoussoukro, Bouaké, San-Pédro, Korhogo… et un accompagnement 100 % à distance pour les clients de la diaspora.</p>
+      </div>
+      <div class="row"><a href="/rendez-vous" class="btn signal">Rencontrer l'équipe</a><a href="/realisations" class="btn">Voir nos projets</a></div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .founder { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(32px, 6vw, 96px); align-items: center; }
+  .f-img { aspect-ratio: 4/5; border-radius: var(--r-sm); }
+  .f-copy h2 { margin: 14px 0 24px; }
+  .f-copy p { margin: 0 0 18px; }
+  .f-quote { margin: 28px 0 0; padding-left: 20px; border-left: 3px solid var(--signal); font-family: var(--f-display); font-size: clamp(22px, 2.2vw, 30px); text-transform: uppercase; letter-spacing: .5px; line-height: 1.2; }
+  .stat-num + .micro { margin-top: 10px; }
+  .values { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; margin-top: 48px; }
+  .value { border-top: 2px solid var(--white); padding-top: 18px; }
+  .value p { margin: 10px 0 0; }
+  .method { list-style: none; margin: 48px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; counter-reset: s; }
+  .method li { padding: 24px; background: var(--night-soft); border-radius: var(--r-sm); border: 1px solid var(--hair-soft); }
+  .method p { margin: 10px 0 0; }
+  .tline { list-style: none; margin: 48px 0 0; padding: 0; display: grid; }
+  .tline li { display: grid; grid-template-columns: 140px 1fr; gap: 24px; padding: 22px 0; border-bottom: 1px solid var(--hair-soft); align-items: baseline; }
+  .year { font-size: 40px; font-weight: 700; color: #b07a20; }
+  .tline h3 { margin: 0 0 4px; font-size: 20px; font-weight: 500; }
+  .tline p { margin: 0; }
+  .team { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 40px; }
+  .member { display: flex; gap: 16px; align-items: center; padding: 18px; background: var(--night-soft); border: 1px solid var(--hair-soft); border-radius: var(--r-sm); }
+  .member div { display: grid; }
+  .avatar { width: 56px; height: 56px; border-radius: 50%; background: #0b0b0d; color: var(--signal); display: grid; place-items: center; font: 700 20px var(--f-display); letter-spacing: 1px; flex: 0 0 auto; }
+  .note { margin-top: 16px; text-transform: none; letter-spacing: .2px; }
+  .zone { display: flex; justify-content: space-between; align-items: end; gap: 32px; flex-wrap: wrap; }
+  .zone h2 { margin: 12px 0; }
+  .zone p { max-width: 60ch; margin: 0; }
+  @media (max-width: 960px) { .founder { grid-template-columns: 1fr; } .values, .method, .team { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 600px) { .values, .method, .team { grid-template-columns: 1fr; } .tline li { grid-template-columns: 1fr; gap: 4px; } }
+</style>

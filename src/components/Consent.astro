@@ -1,0 +1,64 @@
+---
+// Bandeau de consentement granulaire — conforme à l'esprit de la loi ivoirienne
+// n° 2013-450 relative à la protection des données à caractère personnel (ARTCI).
+---
+
+<div class="consent" data-consent hidden role="dialog" aria-live="polite" aria-label="Préférences de confidentialité">
+  <div class="c-main">
+    <p class="eyebrow">Confidentialité</p>
+    <p class="c-text">Nous utilisons des traceurs pour faire fonctionner le site, mesurer son audience et améliorer votre expérience. Vous choisissez. <a href="/confidentialite" class="link">En savoir plus</a></p>
+    <div class="c-prefs" data-prefs hidden>
+      <label class="check"><input type="checkbox" checked disabled /> <span><strong>Essentiels</strong> — navigation, sécurité, formulaires. Toujours actifs.</span></label>
+      <label class="check"><input type="checkbox" data-c="analytics" /> <span><strong>Mesure d'audience</strong> — statistiques anonymisées.</span></label>
+      <label class="check"><input type="checkbox" data-c="personalization" /> <span><strong>Personnalisation</strong> — mémoriser vos simulations 3D.</span></label>
+      <label class="check"><input type="checkbox" data-c="marketing" /> <span><strong>Marketing</strong> — contenus et vidéos tiers.</span></label>
+    </div>
+  </div>
+  <div class="c-actions">
+    <button class="btn small" data-c-refuse>Tout refuser</button>
+    <button class="btn small" data-c-custom>Personnaliser</button>
+    <button class="btn small signal" data-c-accept>Tout accepter</button>
+  </div>
+</div>
+
+<style>
+  .consent { position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 120; max-width: 980px; margin-inline: auto; background: rgba(10,10,10,.94); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid var(--hair); border-radius: var(--r-sm); padding: 22px 24px; display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: end; animation: up .8s var(--ease) both; }
+  @keyframes up { from { transform: translateY(30px); opacity: 0; } }
+  .c-text { margin: 6px 0 0; font-size: 14px; color: var(--white-mute); line-height: 1.6; }
+  .c-prefs { display: grid; gap: 12px; margin-top: 16px; }
+  .c-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+  @media (max-width: 760px) { .consent { grid-template-columns: 1fr; } .c-actions { justify-content: stretch; } .c-actions .btn { flex: 1; } }
+</style>
+
+<script>
+  const KEY = 'ame-consent-v1';
+  const box = document.querySelector<HTMLElement>('[data-consent]')!;
+  const prefs = box.querySelector<HTMLElement>('[data-prefs]')!;
+  const save = (v: Record<string, boolean>) => {
+    try { localStorage.setItem(KEY, JSON.stringify({ ...v, date: new Date().toISOString() })); } catch {}
+    (window as any).__consent = v;
+    window.dispatchEvent(new CustomEvent('consent', { detail: v }));
+    box.hidden = true;
+  };
+  let stored: any = null;
+  try { stored = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch {}
+  (window as any).__consent = stored || { analytics: false, personalization: false, marketing: false };
+  if (!stored) setTimeout(() => (box.hidden = false), 2200);
+  const all = (v: boolean) => ({ analytics: v, personalization: v, marketing: v });
+  box.querySelector('[data-c-accept]')!.addEventListener('click', () => save(all(true)));
+  box.querySelector('[data-c-refuse]')!.addEventListener('click', () => save(all(false)));
+  const custom = box.querySelector<HTMLButtonElement>('[data-c-custom]')!;
+  custom.addEventListener('click', () => {
+    if (prefs.hidden) { prefs.hidden = false; custom.textContent = 'Enregistrer mes choix'; return; }
+    const v: Record<string, boolean> = {};
+    prefs.querySelectorAll<HTMLInputElement>('[data-c]').forEach((i) => (v[i.dataset.c!] = i.checked));
+    save(v);
+  });
+  document.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('[data-open-consent]')) {
+      const cur = (window as any).__consent || {};
+      prefs.querySelectorAll<HTMLInputElement>('[data-c]').forEach((i) => (i.checked = !!cur[i.dataset.c!]));
+      prefs.hidden = false; custom.textContent = 'Enregistrer mes choix'; box.hidden = false;
+    }
+  });
+</script>

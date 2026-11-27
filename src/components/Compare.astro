@@ -1,0 +1,47 @@
+---
+// Comparateur « Du trait au réel » : la même photo devient esquisse (crayon)
+// ou maquette 3D (rendu « argile ») par traitement CSS, et se compare au réel.
+interface Props { src: string; alt: string; class?: string }
+const { src, alt, class: cls = '' } = Astro.props;
+---
+
+<div class:list={['compare', cls]} data-compare data-state="sketch">
+  <img class="real" src={src} alt={alt} loading="lazy" />
+  <div class="top" data-compare-top>
+    <div class="sketch">
+      <img src={src} alt="" aria-hidden="true" loading="lazy" />
+      <img class="dodge" src={src} alt="" aria-hidden="true" loading="lazy" />
+    </div>
+    <img class="clay" src={src} alt="" aria-hidden="true" loading="lazy" />
+    <div class="bp-grid overlay"></div>
+    <span class="tag tl" data-tag-sketch>Esquisse</span>
+    <span class="tag tl" data-tag-clay>Maquette 3D</span>
+  </div>
+  <span class="tag tr">Réalisé</span>
+  <div class="handle" data-compare-handle><span>⟷</span></div>
+  <div class="modes" role="group" aria-label="Mode de comparaison">
+    <button class="chip" data-mode="sketch" aria-pressed="true">Esquisse</button>
+    <button class="chip" data-mode="clay" aria-pressed="false">Maquette 3D</button>
+  </div>
+</div>
+
+<style>
+  .compare { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--r-xs); cursor: ew-resize; touch-action: pan-y; user-select: none; background: #000; }
+  .compare img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  .real { filter: saturate(.92) contrast(1.05); }
+  .top { position: absolute; inset: 0; clip-path: inset(0 50% 0 0); }
+  .sketch { position: absolute; inset: 0; isolation: isolate; filter: invert(1) contrast(1.9) brightness(1.05); }
+  .sketch img { filter: grayscale(1) contrast(1.15); }
+  .sketch img.dodge { filter: grayscale(1) invert(1) blur(2.2px); mix-blend-mode: color-dodge; }
+  .clay { filter: grayscale(1) brightness(1.32) contrast(.78) sepia(.12); opacity: 0; transition: opacity .6s; }
+  .overlay { position: absolute; inset: 0; mix-blend-mode: screen; opacity: .9; transition: opacity .6s; }
+  .compare[data-state='clay'] .clay { opacity: 1; }
+  .compare[data-state='clay'] .overlay { opacity: 0; }
+  .compare[data-state='clay'] [data-tag-sketch], .compare[data-state='sketch'] [data-tag-clay] { display: none; }
+  .tag { position: absolute; top: 18px; font-family: var(--f-semi); font-size: 11px; letter-spacing: 2px; text-transform: uppercase; padding: 6px 12px; border: 1px solid rgba(255,255,255,.5); border-radius: 20px; background: rgba(0,0,0,.35); backdrop-filter: blur(6px); }
+  .tl { left: 18px; } .tr { right: 18px; }
+  .handle { position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: #fff; transform: translateX(-.5px); }
+  .handle span { position: absolute; top: 50%; left: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; background: #fff; color: #000; display: grid; place-items: center; font-size: 18px; }
+  .modes { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; gap: 8px; background: rgba(0,0,0,.5); backdrop-filter: blur(8px); padding: 6px; border-radius: 30px; }
+  @media (max-width: 600px) { .compare { aspect-ratio: 4 / 5; } }
+</style>

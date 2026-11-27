@@ -1,0 +1,651 @@
+---
+import Base from '../layouts/Base.astro';
+import Compare from '../components/Compare.astro';
+import { SERVICES, PROJECTS, TESTIMONIALS, PROCESS, STATS, FAQ, IMG, img } from '../data/site';
+import { PHASES } from '../scripts/construction';
+
+const families = ['Concevoir', 'Calculer', 'Construire', 'Valoriser'] as const;
+const innovations = [
+  { n: 'A', t: 'Simulateur 3D', d: 'Composez votre maison — niveaux, toit, standing, piscine — et voyez le prix évoluer en temps réel.', href: '/configurateur', tag: 'Temps réel' },
+  { n: 'B', t: 'Héliodon d’Abidjan', d: "Faites tourner le soleil au-dessus de votre maison, heure par heure, mois par mois, à la latitude exacte d'Abidjan.", href: '/configurateur#soleil', tag: 'Exclusif' },
+  { n: 'C', t: 'Visite immersive', d: 'Visitez la maison en vraies photos à 360°, de pièce en pièce, de jour comme de nuit, jusque dans un casque VR.', href: '/visite', tag: '360°' },
+  { n: 'D', t: 'Planificateur des pluies', d: "Votre planning de chantier recalculé selon les saisons des pluies ivoiriennes. Fini les fondations sous l'averse.", href: '/outils#planning', tag: 'Climat CI' },
+  { n: 'E', t: 'Suivi de chantier live', d: 'Avancement, photos, budget consommé, documents : votre chantier dans la poche, même depuis Paris ou Montréal.', href: '/suivi', tag: 'Diaspora' },
+  { n: 'F', t: 'Calculateur matériaux', d: 'Sacs de ciment, agglos, aciers, sable, gravier : les quantités de votre ouvrage en 10 secondes.', href: '/outils#materiaux', tag: 'Outil' },
+  { n: 'G', t: 'Devis en 2 minutes', d: 'Un parcours guidé, une fourchette de prix immédiate, puis un devis détaillé chiffré par un ingénieur sous 10 jours.', href: '/devis', tag: 'Rapide' },
+  { n: 'H', t: 'Carnet numérique', d: "À la livraison, le « carnet de santé » de votre bâtiment : plans, garanties, entretiens, jumeau numérique.", href: '/suivi#carnet', tag: 'Après-livraison' },
+];
+---
+
+<Base bodyClass="home">
+  <!-- ================================================================== -->
+  <!-- CHANTIER 3D AU SCROLL                                              -->
+  <!-- ================================================================== -->
+  <section class="build" data-build aria-label="Construction d'une villa en 3D au fil du défilement">
+    <div class="stage">
+      <canvas class="scene" data-scene aria-hidden="true"></canvas>
+      <!-- Dernière étape : la maquette 3D devient une photo réaliste (rendu IA à partir de la maquette) -->
+      <div class="real" data-real aria-hidden="true">
+        <img src="/img/villa-rendu-ia.jpg" srcset="/img/villa-rendu-ia-960.jpg 960w, /img/villa-rendu-ia.jpg 1920w" sizes="100vw" alt="" loading="lazy" decoding="async" />
+        <span class="real-edge"></span>
+      </div>
+      <div class="vignette"></div>
+
+      <div class="hero" data-hero>
+        <div class="wrap-wide">
+          <p class="eyebrow hero-eyebrow">Architecture & Ingénierie BTP · Abidjan, Côte d'Ivoire</p>
+          <h1 class="display-xxl hero-title">
+            <span class="hl"><span>Concevoir.</span></span>
+            <span class="hl"><span>Calculer.</span></span>
+            <span class="hl"><span>Construire<em class="plus">+</em></span></span>
+          </h1>
+          <div class="hero-foot">
+            <p class="lead">Un architecte et un ingénieur d'État réunis dans une seule signature. Du premier trait à la remise des clés, regardez votre maison se construire.</p>
+            <a href="/devis" class="btn" data-magnetic>Démarrer mon projet <svg class="arrow" viewBox="0 0 16 16"><path d="M1 8h13M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
+          </div>
+        </div>
+        <div class="scroll-hint"><span class="micro">Défilez pour construire</span><i></i></div>
+      </div>
+
+      <div class="phase" data-phase aria-live="polite">
+        <h2 class="display-lg" data-ph-title></h2>
+        <p class="lead" data-ph-text></p>
+      </div>
+
+      <aside class="hud" data-hud aria-hidden="true">
+        <div class="tag big"><span>Avancement</span><b class="num"><span data-m="pct">0</span>%</b></div>
+        <div class="tag"><span>Jour</span><b class="num">J+<span data-m="day">0</span></b></div>
+        <div class="tag"><span>Béton coulé</span><b class="num"><span data-m="beton">0</span> m³</b></div>
+        <div class="tag"><span>Agglos posés</span><b class="num" data-m="agglo">0</b></div>
+        <div class="tag"><span>Aciers HA</span><b class="num"><span data-m="acier">0</span> t</b></div>
+        <div class="tag"><span>Équipe</span><b class="num"><span data-m="team">0</span> pers.</b></div>
+      </aside>
+
+      <div class="final" data-final>
+        <p class="eyebrow">Villa R+1 · 312 m² · 11 mois · premier matin</p>
+        <h2 class="display-xl">À votre tour<span class="plus">.</span></h2>
+        <a href="/configurateur" class="btn signal" data-magnetic>Simuler ma maison en 3D <svg class="arrow" viewBox="0 0 16 16"><path d="M1 8h13M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
+        <p class="final-hint micro" data-final-hint>↔ Glissez pour faire le tour de la maison · cliquez dessus pour la personnaliser</p>
+        <div class="real-switch" data-real-switch hidden>
+          <button type="button" class="on" data-show="real">Rendu réaliste</button>
+          <button type="button" data-show="3d">Maquette 3D</button>
+        </div>
+      </div>
+      <p class="real-label micro" data-real-label>Rendu photoréaliste généré par IA à partir de la maquette 3D</p>
+    </div>
+  </section>
+
+  <!-- ================================================================== -->
+  <div class="marquee paper" aria-hidden="true">
+    <div class="marquee-track">
+      {[...Array(2)].map(() => SERVICES.map((s) => <span>{s.title}</span>))}
+    </div>
+  </div>
+
+  <!-- MANIFESTE ========================================================= -->
+  <section class="section light manifesto">
+    <div class="wrap">
+      <div class="manifesto-grid">
+        <div class="manifesto-copy">
+          <p class="eyebrow" data-reveal>Le cabinet</p>
+          <h2 class="display-xl manifesto-title" data-split>Un architecte.<br />Un ingénieur.<br />Une seule signature<span class="plus">+</span></h2>
+          <p class="lead" data-reveal>Chez la plupart des constructeurs, l'architecte dessine et l'ingénieur corrige. Chez AM+Engineering, les deux regards travaillent sur la même table, dès la première esquisse. Résultat : des projets plus audacieux, des structures plus justes, des budgets plus fiables.</p>
+          <p class="body-mute" data-reveal data-delay="120">Fondé à Abidjan par un professionnel doublement diplômé, architecte et ingénieur d'État en génie civil, le cabinet accompagne particuliers, investisseurs de la diaspora, entreprises et collectivités partout en Côte d'Ivoire.</p>
+          <a href="/a-propos" class="link-arrow" data-reveal data-delay="200"><span>Découvrir le cabinet</span> →</a>
+        </div>
+        <figure class="manifesto-media" data-reveal data-delay="150">
+          <div class="photo m-main"><img src={img(IMG.architectPlans, 1200)} alt="Architecte travaillant sur des plans" loading="lazy" data-parallax="8" /></div>
+          <div class="photo m-inset"><img src={img(IMG.rebarWorkers, 700)} alt="Contrôle des ferraillages sur chantier" loading="lazy" /></div>
+          <figcaption class="m-tag"><span>Double diplôme</span>Architecte & Ingénieur d'État</figcaption>
+        </figure>
+      </div>
+      <div class="grid-4 stats">
+        {STATS.map((s, i) => (
+          <div class="stat" data-reveal data-delay={i * 100}>
+            <div class="stat-num"><span data-count={s.v}>0</span><sup>{s.s}</sup></div>
+            <p class="micro">{s.l}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- DU TRAIT AU REEL ================================================= -->
+  <section class="section-tight soft trait">
+    <div class="wrap-wide">
+      <div class="trait-head">
+        <div>
+          <p class="eyebrow" data-reveal>Du trait au réel</p>
+          <h2 class="display-lg" data-split>Ce que nous dessinons,<br />nous le construisons.</h2>
+        </div>
+        <p class="body-mute" data-reveal>Glissez la ligne : à gauche l'esquisse ou la maquette 3D, à droite le bâtiment livré. Le même projet, sans écart entre la promesse et la réalité.</p>
+      </div>
+      <div data-reveal><Compare src={img(IMG.villaPool, 2000)} alt="Villa contemporaine avec piscine réalisée" /></div>
+    </div>
+  </section>
+
+  <!-- EXPERTISES ======================================================== -->
+  <section class="section paper expertises">
+    <div class="wrap">
+      <div class="ex-head">
+        <p class="eyebrow" data-reveal>16 expertises · 1 interlocuteur</p>
+        <h2 class="display-xl" data-split>Tout le BTP,<br />de A à +.</h2>
+      </div>
+      <div class="families" data-families>
+        {families.map((fam, fi) => (
+          <div class="family" data-reveal data-delay={fi * 80}>
+            <div class="fam-head"><h3 class="display-md">{fam}</h3></div>
+            <ul>
+              {SERVICES.filter((s) => s.family === fam).map((s) => (
+                <li class="acc" data-acc>
+                  <button class="acc-head" type="button" aria-expanded="false">
+                    <span class="t">{s.title}</span>
+                    <span class="acc-ico" aria-hidden="true"></span>
+                  </button>
+                  <div class="acc-body">
+                    <div class="acc-inner">
+                      <p>{s.short}</p>
+                      <div class="photo acc-img"><img src={img(s.image, 900)} alt={s.title} loading="lazy" /></div>
+                      <a href={`/services/${s.slug}`} class="ribbon"><span>Découvrir l'expertise</span><svg viewBox="0 0 16 16" width="14" height="14"><path d="M1 8h13M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <div class="center"><a href="/services" class="btn">Toutes nos expertises</a></div>
+    </div>
+  </section>
+
+  <!-- INNOVATIONS ======================================================= -->
+  <section class="section light bp-grid innov">
+    <div class="wrap">
+      <div class="innov-head">
+        <p class="eyebrow" data-reveal>Le laboratoire AM+</p>
+        <h2 class="display-xl" data-split>Ce que personne<br />ne vous montre.</h2>
+        <p class="lead" data-reveal>Nous avons conçu des outils qui n'existaient pas dans le BTP ivoirien. Pour que vous décidiez en voyant, pas en espérant.</p>
+      </div>
+      <div class="innov-grid">
+        {innovations.map((it, i) => (
+          <a href={it.href} class="innov-card corner" data-reveal data-delay={(i % 4) * 90}>
+            <div class="ic-top"><span class="ic-n num">{it.n}</span><span class="chip">{it.tag}</span></div>
+            <h3 class="display-md">{it.t}</h3>
+            <p class="body-mute">{it.d}</p>
+            <span class="ic-go link-arrow"><span>Essayer</span> →</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- REALISATIONS (scroll horizontal) ================================= -->
+  <section class="works" data-works>
+    <div class="works-pin">
+      <div class="works-head wrap-wide">
+        <div>
+          <p class="eyebrow">Réalisations</p>
+          <h2 class="display-xl">Ils nous ont<br />confié leurs murs.</h2>
+        </div>
+        <a href="/realisations" class="btn hide-mobile">Toutes les réalisations</a>
+      </div>
+      <div class="works-track" data-works-track>
+        {PROJECTS.slice(0, 7).map((p, i) => (
+          <a href={`/realisations/${p.slug}`} class="work">
+            <div class="photo work-img"><img src={img(p.cover, 1400)} alt={p.title} loading="lazy" class="grade" /></div>
+            <div class="work-meta">
+              <span class="micro">{String(i + 1).padStart(2, '0')} · {p.category} · {p.year}</span>
+              <h3 class="display-md">{p.title}</h3>
+              <span class="body-mute">{p.place} — {p.surface}</span>
+            </div>
+          </a>
+        ))}
+        <a href="/realisations" class="work work-more">
+          <span class="display-lg">Voir<br />tout<span class="plus">+</span></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- METHODE =========================================================== -->
+  <section class="section paper process" id="methode">
+    <div class="wrap">
+      <p class="eyebrow" data-reveal>Méthode</p>
+      <h2 class="display-xl" data-split>Six temps.<br />Zéro zone grise.</h2>
+      <ol class="steps">
+        {PROCESS.map((s, i) => (
+          <li data-reveal data-delay={i * 70}>
+            <span class="step-n num">{s.n}</span>
+            <h3 class="display-md">{s.t}</h3>
+            <p class="body-mute">{s.d}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- PHOTO BAND ======================================================== -->
+  <section class="band">
+    <div class="band-img"><img src={img(IMG.worker, 2200)} alt="Compagnon sur chantier, casque et gants" data-parallax="16" loading="lazy" /></div>
+    <div class="wrap band-copy">
+      <p class="eyebrow" data-reveal>Sur le terrain</p>
+      <h2 class="display-xl" data-split>Chaque ferraillage<br />est vérifié<br />avant le béton.</h2>
+      <a href="/services/ingenierie-structure" class="btn" data-reveal>Notre exigence structure</a>
+    </div>
+  </section>
+
+  <!-- TEMOIGNAGES ======================================================= -->
+  <section class="section light voices">
+    <div class="wrap">
+      <div class="voices-head">
+        <div>
+          <p class="eyebrow" data-reveal>Retours clients</p>
+          <h2 class="display-xl" data-split>Ils en parlent<br />mieux que nous.</h2>
+        </div>
+        <div class="score" data-reveal>
+          <div class="stat-num"><span data-count="4.9">0</span><sup>/5</sup></div>
+          <div class="stars" aria-label="4,9 sur 5">★★★★★</div>
+          <p class="micro">Satisfaction moyenne · 126 avis*</p>
+          <a href="/avis" class="link-arrow"><span>Donner mon avis</span> →</a>
+        </div>
+      </div>
+      <div class="voices-grid">
+        {TESTIMONIALS.map((t, i) => (
+          <figure class="voice panel" data-reveal data-delay={(i % 3) * 90}>
+            <div class="stars small">{'★'.repeat(t.score)}<span>{'★'.repeat(5 - t.score)}</span></div>
+            <blockquote>« {t.text} »</blockquote>
+            <figcaption><strong>{t.who}</strong><span class="micro">{t.role}</span></figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ ================================================================ -->
+  <section class="section paper faq">
+    <div class="wrap grid-2">
+      <div>
+        <p class="eyebrow" data-reveal>Questions fréquentes</p>
+        <h2 class="display-lg" data-split>Vous vous<br />demandez sûrement…</h2>
+        <p class="body-mute" data-reveal>Une autre question ? Un ingénieur vous répond sous 24 h ouvrées.</p>
+        <a href="/contact" class="btn" data-reveal>Poser ma question</a>
+      </div>
+      <div class="faq-list">
+        {FAQ.map((f, i) => (
+          <details data-reveal data-delay={i * 60} open={i === 0}>
+            <summary><span>{f.q}</span><i></i></summary>
+            <p class="body-mute">{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* ---------- Chantier 3D ---------- */
+  .build { position: relative; height: 1800vh; }
+  .real { position: absolute; inset: 0; clip-path: inset(0 0 0 100%); pointer-events: none; will-change: clip-path; }
+  .real img { width: 100%; height: 100%; object-fit: cover; object-position: 55% 60%; display: block; transform: scale(1.06); transition: transform 1.6s var(--ease); }
+  .real.full img { transform: scale(1); }
+  .real.full { pointer-events: auto; }
+  .real::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.62) 0%, rgba(0,0,0,.28) 32%, transparent 55%), linear-gradient(0deg, rgba(0,0,0,.45) 0%, transparent 30%); }
+  .real-edge { position: absolute; top: 0; bottom: 0; left: var(--edge, 100%); width: 2px; margin-left: -1px; background: var(--signal); box-shadow: 0 0 24px 4px rgba(234,171,81,.6); opacity: var(--edge-o, 0); }
+  .real-label { position: absolute; right: var(--gutter); bottom: 22px; margin: 0; color: rgba(255,255,255,.8); text-shadow: 0 1px 10px rgba(0,0,0,.7); opacity: 0; transition: opacity .6s; pointer-events: none; }
+  .real-label.on { opacity: 1; }
+  .real-switch { display: inline-flex; gap: 4px; padding: 4px; border-radius: 24px; background: rgba(8,8,10,.55); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.18); }
+  .real-switch button { border: 0; background: none; color: #ddd; font-family: var(--f-semi); font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; padding: 7px 14px; border-radius: 18px; cursor: pointer; }
+  .real-switch button.on { background: #fff; color: #0b0b0d; }
+  .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+  .scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 60% 45%, transparent 45%, rgba(0,0,0,.65) 100%), linear-gradient(90deg, rgba(0,0,0,.55) 0%, transparent 45%); }
+
+  .hero { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: clamp(90px, 13vh, 140px); pointer-events: none; }
+  .hero a, .hero button { pointer-events: auto; }
+  .hero-eyebrow { margin-bottom: 22px; }
+  .hero-title { font-size: clamp(48px, min(10.5vw, 15.5vh), 168px); line-height: .86; }
+  .hl { display: block; overflow: hidden; }
+  .hl > span { display: inline-block; transform: translateY(105%); transition: transform 1.3s var(--ease); }
+  .hl:nth-child(2) > span { transition-delay: .1s; } .hl:nth-child(3) > span { transition-delay: .2s; }
+  :global(body.loaded) .hl > span, :global(body:not(:has(.loader))) .hl > span { transform: none; }
+  .hl em { font-style: normal; }
+  .hero-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; margin-top: 36px; flex-wrap: wrap; }
+  .hero-foot .lead { max-width: 46ch; }
+  .scroll-hint { position: absolute; right: var(--gutter); top: calc(var(--nav-h) + 48px); display: flex; flex-direction: column; align-items: center; gap: 14px; writing-mode: vertical-rl; }
+  .scroll-hint i { width: 1px; height: 56px; background: linear-gradient(var(--signal), transparent); animation: drip 2s infinite; transform-origin: top; }
+  @keyframes drip { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
+
+  .phase { position: absolute; left: var(--gutter); bottom: clamp(40px, 8vh, 96px); max-width: min(440px, 36vw); opacity: 0; transform: translateY(20px); transition: opacity .6s var(--ease), transform .6s var(--ease); pointer-events: none; }
+  .phase.on { opacity: 1; transform: none; }
+  .phase h2 { margin: 0 0 12px; font-size: clamp(28px, min(3.4vw, 6vh), 52px); }
+  .phase .lead { font-size: clamp(14.5px, 1.1vw, 16.5px); line-height: 1.6; }
+  .phase.swap { opacity: 0; transform: translateY(12px); }
+
+  .hud { position: absolute; right: var(--gutter); top: calc(var(--nav-h) + 20px); display: flex; flex-direction: column; align-items: flex-end; gap: 8px; opacity: 0; transition: opacity .6s; }
+  .hud.on { opacity: 1; }
+  .tag { display: inline-flex; align-items: baseline; gap: 12px; background: var(--signal); color: #0b0b0d; padding: 6px 12px 5px; border-radius: 3px; }
+  .tag span { font-family: var(--f-semi); font-weight: 600; font-size: 11px; letter-spacing: 1.4px; text-transform: uppercase; }
+  .tag b { font-family: var(--f-display); font-weight: 700; font-size: 19px; letter-spacing: .4px; }
+  .tag.big { padding: 8px 14px 6px; }
+  .tag.big b { font-size: clamp(28px, 4vh, 40px); line-height: 1; }
+
+  .final { position: absolute; left: var(--gutter); bottom: clamp(110px, 18vh, 180px); display: grid; gap: 18px; justify-items: start; opacity: 0; transform: translateY(30px); transition: opacity .8s var(--ease), transform .8s var(--ease); pointer-events: none; }
+  .final.on { opacity: 1; transform: none; pointer-events: auto; }
+  .final-hint { margin: 4px 0 0; color: rgba(255,255,255,.75); text-shadow: 0 1px 10px rgba(0,0,0,.6); }
+
+  @media (max-height: 720px) and (min-width: 901px) {
+    .hud { gap: 5px; top: calc(var(--nav-h) + 12px); }
+    .tag { padding: 4px 10px 3px; }
+    .tag b { font-size: 16px; }
+  }
+  @media (max-width: 900px) {
+    .hud { left: var(--gutter); right: var(--gutter); top: auto; bottom: 20px; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .tag { padding: 4px 8px 3px; gap: 8px; }
+    .tag span { font-size: 9.5px; letter-spacing: 1px; }
+    .tag b, .tag.big b { font-size: 15px; }
+    .phase { bottom: auto; top: calc(var(--nav-h) + 16px); right: var(--gutter); max-width: none; }
+    .phase .lead { font-size: 14.5px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .scroll-hint { display: none; }
+    .vignette { background: linear-gradient(180deg, rgba(0,0,0,.7) 0%, transparent 35%, transparent 60%, rgba(0,0,0,.7) 100%); }
+  }
+
+  /* ---------- Manifeste ---------- */
+  .manifesto-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: clamp(40px, 6vw, 96px); align-items: start; }
+  .manifesto-title { margin: 20px 0 32px; }
+  .manifesto-copy p { margin: 0 0 20px; }
+  .manifesto-copy .lead { max-width: 54ch; }
+  .manifesto-media { position: relative; margin: 0; padding: 0 0 60px 0; }
+  .m-main { aspect-ratio: 4 / 5; border-radius: var(--r-sm); }
+  .m-main img { height: 115%; }
+  .m-inset { position: absolute; left: -16%; bottom: 0; width: 46%; aspect-ratio: 1; border-radius: var(--r-sm); border: 8px solid var(--paper); }
+  .m-tag { position: absolute; top: 28px; right: -14px; background: var(--signal); color: #0b0b0d; padding: 10px 16px; font-family: var(--f-display); font-weight: 700; font-size: 17px; letter-spacing: .6px; text-transform: uppercase; display: grid; line-height: 1.15; border-radius: 3px; }
+  .m-tag span { font-family: var(--f-semi); font-size: 10.5px; letter-spacing: 1.6px; font-weight: 600; opacity: .75; }
+  @media (max-width: 860px) {
+    .manifesto-grid { grid-template-columns: 1fr; }
+    .manifesto-media { max-width: 520px; margin-left: auto; }
+    .m-inset { left: -6%; }
+    .m-tag { right: 10px; }
+  }
+  .stats { margin-top: clamp(64px, 9vw, 120px); padding-top: 40px; border-top: 1px solid var(--hair-soft); }
+  .stat .micro { margin: 12px 0 0; }
+
+  /* ---------- Trait ---------- */
+  .trait-head { display: grid; grid-template-columns: 1.3fr 1fr; gap: 40px; align-items: end; margin-bottom: 40px; }
+  .trait-head h2 { margin-top: 16px; }
+  .trait-head p { margin: 0; max-width: 46ch; }
+  @media (max-width: 860px) { .trait-head { grid-template-columns: 1fr; } }
+
+  /* ---------- Expertises ---------- */
+  .ex-head { margin-bottom: 56px; }
+  .ex-head h2 { margin-top: 16px; }
+  .families { display: grid; grid-template-columns: 1fr 1fr; gap: 56px 48px; }
+  .fam-head { padding-bottom: 14px; border-bottom: 1px solid var(--white); }
+  .family ul { list-style: none; margin: 0; padding: 0; }
+  .acc { border-bottom: 1px solid var(--hair-soft); }
+  .acc-head { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 0; background: none; border: 0; cursor: pointer; text-align: left; color: inherit; }
+  .acc .t { font-family: var(--f-display); font-weight: 600; font-size: 22px; text-transform: uppercase; letter-spacing: .8px; transition: color .3s, transform .4s var(--ease); }
+  .acc-ico { width: 14px; height: 14px; position: relative; flex: 0 0 auto; }
+  .acc-ico::before, .acc-ico::after { content: ''; position: absolute; left: 0; top: 6.25px; width: 14px; height: 1.5px; background: var(--signal); transition: transform .4s var(--ease); }
+  .acc-ico::after { transform: rotate(90deg); }
+  .acc.open .acc-ico::after { transform: rotate(0); }
+  .acc.open .t { transform: translateX(6px); }
+  .acc-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .55s var(--ease); }
+  .acc.open .acc-body { grid-template-rows: 1fr; }
+  .acc-inner { overflow: hidden; min-height: 0; display: grid; gap: 14px; }
+  .acc-inner > :last-child { margin-bottom: 22px; }
+  .acc-inner p { margin: 0; color: var(--mute); font-size: 15px; line-height: 1.6; max-width: 52ch; }
+  .acc-img { aspect-ratio: 16 / 7; border-radius: var(--r-sm); }
+  .ribbon { position: relative; justify-self: start; display: inline-flex; align-items: center; gap: 10px; padding: 12px 36px 12px 18px; background: var(--signal); color: #0b0b0d; text-decoration: none; font-family: var(--f-semi); font-weight: 700; font-size: 12px; letter-spacing: 1.6px; text-transform: uppercase; clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 50%, 100% 100%, 0 100%); overflow: hidden; isolation: isolate; transition: padding .4s var(--ease), background .3s; }
+  .ribbon::after { content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 45%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.85), transparent); transform: skewX(-20deg); animation: shine 2.4s ease-in-out infinite; z-index: -1; }
+  .ribbon:hover { padding-left: 24px; background: #f2bd6a; }
+  .ribbon svg { transition: transform .4s var(--ease); }
+  .ribbon:hover svg { transform: translateX(4px); }
+  @keyframes shine { 0% { left: -60%; } 60%, 100% { left: 130%; } }
+  .center { display: flex; justify-content: center; margin-top: 64px; }
+  @media (max-width: 860px) { .families { grid-template-columns: 1fr; } }
+
+  /* ---------- Innovations ---------- */
+  .innov-head { max-width: 760px; margin-bottom: 64px; }
+  .innov-head h2 { margin: 16px 0 24px; }
+  .innov-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--hair-soft); border: 1px solid var(--hair-soft); }
+  .innov-card { background: var(--night-soft); padding: 28px 24px 26px; display: flex; flex-direction: column; gap: 14px; min-height: 330px; text-decoration: none; transition: background .5s var(--ease); }
+  .innov-card:hover { background: #faf9f6; }
+  .innov-card h3 { margin-top: auto; }
+  .innov-card p { margin: 0; font-size: 14.5px; line-height: 1.6; }
+  .ic-top { display: flex; justify-content: space-between; align-items: center; }
+  .ic-n { font-size: 46px; font-weight: 700; color: transparent; -webkit-text-stroke: 1px var(--white); line-height: 1; }
+  .innov-card:hover .ic-n { -webkit-text-stroke-color: var(--signal); }
+  .ic-go { margin-top: 6px; opacity: .6; transition: opacity .3s; }
+  .innov-card:hover .ic-go { opacity: 1; color: var(--signal); }
+  .innov-card .chip { pointer-events: none; font-size: 10px; padding: 5px 10px; }
+  @media (max-width: 1080px) { .innov-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .innov-grid { grid-template-columns: 1fr; } .innov-card { min-height: 0; } }
+
+  /* ---------- Works ---------- */
+  .works { position: relative; }
+  .works-pin { height: 100vh; height: 100svh; display: flex; flex-direction: column; justify-content: center; gap: clamp(18px, 4vh, 40px); overflow: hidden; padding-top: var(--nav-h); box-sizing: border-box; }
+  .works-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; }
+  .works-head h2 { margin-top: 10px; font-size: clamp(30px, min(5vw, 7.5vh), 80px); }
+  .works-track { display: flex; gap: 28px; padding-left: var(--gutter); will-change: transform; }
+  .work { flex: 0 0 auto; width: min(560px, 78vw, calc((100svh - var(--nav-h) - 360px) * 1.333)); min-width: 280px; text-decoration: none; }
+  .work-img { aspect-ratio: 4 / 3; }
+  .work-meta { display: grid; gap: 6px; padding-top: 18px; }
+  .work-more { display: grid; place-items: center; width: min(320px, 60vw); border: 1px solid var(--hair); border-radius: var(--r-xs); align-self: stretch; transition: border-color .4s; }
+  .work-more:hover { border-color: var(--signal); }
+  @media (max-width: 760px) {
+    .works-pin { height: auto; padding-block: 90px; }
+    .works-track { overflow-x: auto; scroll-snap-type: x mandatory; padding-right: var(--gutter); }
+    .work { scroll-snap-align: start; }
+  }
+
+  /* ---------- Process ---------- */
+  .process h2 { margin: 16px 0 64px; }
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--hair-soft); }
+  .steps li { padding: 32px 28px 40px 0; border-bottom: 1px solid var(--hair-soft); position: relative; }
+  .steps li:not(:nth-child(3n)) { border-right: 1px solid var(--hair-soft); margin-right: 0; }
+  .steps li:not(:nth-child(3n+1)) { padding-left: 28px; }
+  .step-n { font-size: 15px; color: var(--signal); letter-spacing: 2px; }
+  .steps h3 { margin: 16px 0 12px; }
+  .steps p { margin: 0; }
+  @media (max-width: 860px) { .steps { grid-template-columns: 1fr; } .steps li { border-right: 0 !important; padding-left: 0 !important; } }
+
+  /* ---------- Band ---------- */
+  .band { position: relative; min-height: 100vh; display: flex; align-items: center; overflow: hidden; }
+  .band-img { position: absolute; inset: -10% 0; }
+  .band-img img { width: 100%; height: 100%; object-fit: cover; filter: brightness(.5) contrast(1.1) saturate(.8); }
+  .band-copy { position: relative; display: grid; gap: 28px; justify-items: start; }
+
+  /* ---------- Voices ---------- */
+  .voices-head { display: flex; justify-content: space-between; align-items: end; gap: 40px; flex-wrap: wrap; margin-bottom: 56px; }
+  .voices-head h2 { margin-top: 16px; }
+  .score { display: grid; gap: 8px; justify-items: start; }
+  .stars { color: var(--signal); letter-spacing: 4px; font-size: 18px; }
+  .stars span { color: var(--hair); }
+  .stars.small { font-size: 14px; }
+  .voices-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .voice { margin: 0; display: flex; flex-direction: column; gap: 18px; }
+  .voice blockquote { margin: 0; font-size: 18px; line-height: 1.55; flex: 1; }
+  .voice figcaption { display: grid; gap: 2px; }
+  @media (max-width: 960px) { .voices-grid { grid-template-columns: 1fr; } }
+
+  /* ---------- FAQ ---------- */
+  .faq h2 { margin: 16px 0 20px; }
+  .faq .btn { margin-top: 12px; }
+  .faq-list details { border-bottom: 1px solid var(--hair-soft); }
+  .faq-list summary { list-style: none; display: flex; justify-content: space-between; gap: 20px; padding: 22px 0; cursor: pointer; font-size: 18px; }
+  .faq-list summary::-webkit-details-marker { display: none; }
+  .faq-list summary i { width: 14px; height: 14px; position: relative; flex: 0 0 auto; margin-top: 6px; }
+  .faq-list summary i::before, .faq-list summary i::after { content: ''; position: absolute; background: var(--signal); left: 0; top: 6.5px; width: 14px; height: 1.5px; transition: transform .4s var(--ease); }
+  .faq-list summary i::after { transform: rotate(90deg); }
+  .faq-list details[open] summary i::after { transform: rotate(0); }
+  .faq-list details p { margin: 0 0 24px; line-height: 1.7; }
+</style>
+
+<script>
+  import { initConstruction, PHASES } from '../scripts/construction';
+  import { gsap, ScrollTrigger } from '../scripts/ui';
+
+  // ---------- Chantier 3D ----------
+  const build = document.querySelector<HTMLElement>('[data-build]')!;
+  const canvas = build.querySelector<HTMLCanvasElement>('[data-scene]')!;
+  const hero = build.querySelector<HTMLElement>('[data-hero]')!;
+  const phaseEl = build.querySelector<HTMLElement>('[data-phase]')!;
+  const hud = build.querySelector<HTMLElement>('[data-hud]')!;
+  const finalEl = build.querySelector<HTMLElement>('[data-final]')!;
+  const $ = (k: string) => build.querySelector<HTMLElement>(`[data-m="${k}"]`)!;
+  const M = { pct: $('pct'), day: $('day'), beton: $('beton'), agglo: $('agglo'), acier: $('acier'), team: $('team') };
+  const ph = { t: build.querySelector<HTMLElement>('[data-ph-title]')!, x: build.querySelector<HTMLElement>('[data-ph-text]')! };
+
+  const seg = (p: number, a: number, b: number) => Math.min(1, Math.max(0, (p - a) / (b - a)));
+  let curPhase = -1;
+  const setPhase = (i: number) => {
+    if (i === curPhase) return;
+    curPhase = i;
+    phaseEl.classList.add('swap');
+    setTimeout(() => {
+      const P = PHASES[curPhase];
+      ph.t.textContent = P.title; ph.x.textContent = P.text;
+      phaseEl.classList.remove('swap');
+    }, 260);
+  };
+
+  let onEndRef: ((p: number) => void) | null = null;
+  const fmt = (n: number, d = 0) => n.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const onFrame = (p: number, o = p) => {
+    const heroOut = seg(p, 0.004, 0.035);
+    hero.style.opacity = String(1 - heroOut);
+    hero.style.transform = `translateY(${-heroOut * 60}px)`;
+    hero.style.visibility = heroOut >= 1 ? 'hidden' : 'visible';
+    const active = p > 0.03 && p < 0.965;
+    phaseEl.classList.toggle('on', active);
+    hud.classList.toggle('on', p > 0.03 && p < 0.9);
+    finalEl.classList.toggle('on', p >= 0.965);
+    onEndRef?.(p);
+    let idx = PHASES.findIndex((P) => p >= P.t0 && p < P.t1);
+    if (idx < 0) idx = PHASES.length - 1;
+    if (active) setPhase(idx);
+    const done = Math.min(1, o / 0.99);
+    M.pct.textContent = String(Math.round(done * 100));
+    M.day.textContent = String(Math.round(done * 330));
+    M.beton.textContent = fmt(seg(o, 0.235, 0.5) * 168.4, 1);
+    M.agglo.textContent = fmt(Math.round(seg(o, 0.5, 0.615) * 7840));
+    M.acier.textContent = fmt(seg(o, 0.21, 0.5) * 11.6, 1);
+    M.team.textContent = String(o < 0.03 ? 0 : o < 0.2 ? 4 : o < 0.5 ? 16 : o < 0.74 ? 12 : o < 0.86 ? 18 : o < 0.95 ? 9 : 0);
+  };
+
+  let scene: ReturnType<typeof initConstruction> | null = null;
+  try {
+    scene = initConstruction(canvas, onFrame);
+    (window as any).__build = scene;
+  } catch (e) {
+    console.warn('WebGL indisponible', e);
+    (window as any).__sceneReady = true;
+    window.dispatchEvent(new Event('scene-ready'));
+    canvas.style.background = 'center/cover no-repeat url(https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=1800&q=70)';
+  }
+  // Dernière étape, pilotée par le défilement : une fois « À votre tour » atteint,
+  // continuer à défiler fait glisser un rideau doré de la maquette 3D vers le rendu
+  // photoréaliste (généré par IA à partir de la maquette). La section ne se libère
+  // qu'après une courte pause sur la photo.
+  //   0 → BUILD_END        : chantier 3D (inchangé)
+  //   REVEAL_A → REVEAL_B  : rideau 3D → photo
+  //   REVEAL_B → 1         : la photo reste affichée avant la section suivante
+  const BUILD_END = 1500 / 1800;
+  const REVEAL_A = BUILD_END + 0.025, REVEAL_B = 0.955;
+  const real = build.querySelector<HTMLElement>('[data-real]')!;
+  const realLabel = build.querySelector<HTMLElement>('[data-real-label]')!;
+  const realSwitch = build.querySelector<HTMLElement>('[data-real-switch]')!;
+  const finalHint = build.querySelector<HTMLElement>('[data-final-hint]')!;
+  const realImg = real.querySelector('img')!;
+  let reveal = 0;
+  let forced3d = false;
+  const applyReveal = () => {
+    const k = forced3d ? 0 : reveal;
+    const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    real.style.clipPath = `inset(0 0 0 ${(1 - e) * 100}%)`;
+    real.style.setProperty('--edge', `${(1 - e) * 100}%`);
+    real.style.setProperty('--edge-o', k > 0.005 && k < 0.995 ? '1' : '0');
+    const full = k >= 0.995;
+    real.classList.toggle('full', full);
+    realLabel.classList.toggle('on', full);
+    finalHint.hidden = k > 0.02;
+    realSwitch.hidden = reveal < 0.995;
+  };
+  const setSwitch = (which: string) => realSwitch.querySelectorAll<HTMLButtonElement>('[data-show]').forEach((x) => x.classList.toggle('on', x.dataset.show === which));
+  realSwitch.querySelectorAll<HTMLButtonElement>('[data-show]').forEach((b) => b.addEventListener('click', () => {
+    forced3d = b.dataset.show === '3d';
+    setSwitch(b.dataset.show!);
+    applyReveal();
+    finalHint.hidden = !forced3d;
+  }));
+  ScrollTrigger.create({
+    trigger: build, start: 'top top', end: 'bottom bottom',
+    onUpdate: (self) => {
+      const pr = self.progress;
+      scene?.setProgress(Math.min(1, pr / BUILD_END));
+      if (pr > 0.6 && realImg.loading === 'lazy') realImg.loading = 'eager'; // préchargement
+      const r = Math.min(1, Math.max(0, (pr - REVEAL_A) / (REVEAL_B - REVEAL_A)));
+      if (r < 0.995 && forced3d) { forced3d = false; setSwitch('real'); }
+      reveal = r;
+      applyReveal();
+    },
+  });
+  const onEnd = (_p: number) => {};
+  onEndRef = onEnd;
+  onFrame(0);
+
+  // ---------- Expertises : accordéons (survol sur ordinateur, toucher sur mobile) ----------
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  document.querySelectorAll<HTMLElement>('[data-acc]').forEach((acc) => {
+    const head = acc.querySelector<HTMLButtonElement>('.acc-head')!;
+    const list = acc.parentElement!;
+    let t = 0;
+    const open = (v: boolean) => {
+      if (v) list.querySelectorAll<HTMLElement>('[data-acc].open').forEach((o) => { if (o !== acc) { o.classList.remove('open'); o.querySelector('.acc-head')!.setAttribute('aria-expanded', 'false'); } });
+      acc.classList.toggle('open', v);
+      head.setAttribute('aria-expanded', String(v));
+    };
+    head.addEventListener('click', () => open(!acc.classList.contains('open')));
+    if (fine) {
+      acc.addEventListener('pointerenter', () => { clearTimeout(t); t = window.setTimeout(() => open(true), 140); });
+    }
+  });
+  document.querySelectorAll<HTMLElement>('[data-families] ul').forEach((ul) => ul.querySelector<HTMLElement>('[data-acc]')?.classList.add('open'));
+
+  // ---------- Réalisations : défilement horizontal épinglé ----------
+  const works = document.querySelector<HTMLElement>('[data-works]')!;
+  const track = document.querySelector<HTMLElement>('[data-works-track]')!;
+  const mm = gsap.matchMedia();
+  mm.add('(min-width: 761px)', () => {
+    const cards = track.querySelectorAll<HTMLElement>('.work');
+    const dist = () => Math.max(0, track.scrollWidth - innerWidth + 80);
+    // 1) Entrée : les photos arrivent de la droite et se posent pendant que la section monte
+    const enter = gsap.fromTo(cards, { xPercent: 60, opacity: 0 }, {
+      xPercent: 0, opacity: 1, ease: 'power2.out', stagger: 0.08,
+      scrollTrigger: { trigger: works, start: 'top 90%', end: 'top top', scrub: 0.6, invalidateOnRefresh: true },
+    });
+    // 2) Défilement horizontal épinglé, à vitesse 1:1 avec le scroll
+    const tw = gsap.to(track, {
+      x: () => -dist(), ease: 'none',
+      scrollTrigger: { trigger: works, start: 'top top', end: () => '+=' + dist(), pin: true, pinSpacing: true, anticipatePin: 1, scrub: 0.6, invalidateOnRefresh: true },
+    });
+    return () => { enter.scrollTrigger?.kill(); enter.kill(); tw.scrollTrigger?.kill(); tw.kill(); };
+  });
+
+  // Toute variation de hauteur au-dessus (accordéons, images, polices) décale les sections :
+  // on recalcule alors les positions des animations au scroll, sinon l'épinglage démarre
+  // trop tôt et laisse un vide noir à la fin.
+  let refreshT = 0;
+  let lastH = document.body.scrollHeight;
+  new ResizeObserver(() => {
+    const h = document.body.scrollHeight;
+    if (Math.abs(h - lastH) < 2) return;
+    lastH = h;
+    clearTimeout(refreshT);
+    refreshT = window.setTimeout(() => ScrollTrigger.refresh(), 250);
+  }).observe(document.body);
+  addEventListener('load', () => ScrollTrigger.refresh());
+  document.fonts?.ready.then(() => ScrollTrigger.refresh());
+  (window as any).__ST = ScrollTrigger;
+</script>

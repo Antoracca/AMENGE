@@ -1,0 +1,76 @@
+---
+import '@fontsource/barlow/300.css';
+import '@fontsource/barlow/400.css';
+import '@fontsource/barlow/500.css';
+import '@fontsource/barlow-semi-condensed/500.css';
+import '@fontsource/barlow-semi-condensed/600.css';
+import '@fontsource/barlow-semi-condensed/700.css';
+import '@fontsource/barlow-condensed/600.css';
+import '@fontsource/barlow-condensed/700.css';
+import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import Consent from '../components/Consent.astro';
+import { SITE } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+
+  bodyClass?: string;
+  navSolid?: boolean;
+}
+const { title, description = SITE.description, image, bodyClass = "", navSolid = false } = Astro.props;
+const fullTitle = title ? `${title} — AM+Engineering` : 'AM+Engineering — Architecture & Ingénierie BTP · Abidjan';
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'GeneralContractor',
+  name: 'AM+Engineering',
+  description: SITE.description,
+  url: Astro.site?.toString(),
+  telephone: SITE.phone,
+  email: SITE.email,
+  address: { '@type': 'PostalAddress', streetAddress: SITE.address, addressLocality: 'Abidjan', addressCountry: 'CI' },
+  areaServed: "Côte d'Ivoire",
+  priceRange: 'FCFA',
+};
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#000000" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    {image && <meta property="og:image" content={image} />}
+    <meta property="og:locale" content="fr_CI" />
+    <link rel="preconnect" href="https://images.unsplash.com" />
+    <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+  </head>
+  <body class={bodyClass} data-nav-solid={navSolid ? "" : undefined}>
+    <a href="#main" class="skip">Aller au contenu</a>
+    <Nav />
+    <main id="main"><slot /></main>
+    <Footer />
+    <Consent />
+
+    <script>
+      import '../scripts/ui';
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  .skip { position: fixed; left: 12px; top: -60px; z-index: 200; background: #fff; color: #000; padding: 10px 16px; border-radius: 4px; }
+  .skip:focus { top: 12px; }
+</style>
