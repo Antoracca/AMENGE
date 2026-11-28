@@ -21,8 +21,8 @@ export const PHASES = [
   { id: 'toiture', t0: 0.519, t1: 0.62, title: 'Charpente & toiture', text: "La grue dépose les fermes une à une, puis les pannes et la couverture. Débords de toit généreux : ombre l'après-midi, abri sous l'averse." },
   { id: 'facade', t0: 0.62, t1: 0.72, title: 'Façades & menuiseries', text: "Enduits, menuiseries aluminium, grandes baies vitrées et brise-soleil en bois : la maison est hors d'eau, hors d'air, et elle prend son caractère." },
   { id: 'coupe', t0: 0.72, t1: 0.8, title: 'Sous la peau', text: "Ce que vous ne verrez plus jamais : compteurs, eau froide et chaude, évacuations, électricité. Chaque réseau est tracé en 3D et contrôlé avant d'être enfoui dans les murs." },
-  { id: 'livraison', t0: 0.8, t1: 0.9, title: 'Remise des clés', text: "Piscine, jardin tropical, éclairage : la nuit tombe, la maison s'allume. La voiture remonte l'allée. Vous êtes chez vous." },
-  { id: 'aube', t0: 0.9, t1: 1.0, title: 'Le premier matin', text: "Le soleil se lève sur Abidjan. Une maison pensée pour sa lumière : fraîche le matin, ombragée l'après-midi." },
+  { id: 'livraison', t0: 0.8, t1: 0.9, title: 'Remise des clés', text: "Piscine, jardin, éclairage : la nuit tombe, la maison s'allume et le quartier prend vie. La voiture remonte l'allée, l'architecte vous attend avec les clés." },
+  { id: 'aube', t0: 0.9, t1: 1.0, title: 'Le premier matin', text: "Le soleil se lève sur votre nouvelle rue. Une maison pensée pour sa lumière : fraîche le matin, ombragée l'après-midi." },
 ];
 
 export const toOld = (P: number) => {
@@ -787,12 +787,12 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
   }
   mixer.visible = false;
   scene.add(mixer);
-  const MIX_A = new THREE.Vector3(-36, 0, 15), MIX_B = new THREE.Vector3(-12, 0, 7.8);
+  const MIX_A = new THREE.Vector3(-38, 0, 16.5), MIX_B = new THREE.Vector3(-15.5, 0, 10.2);
 
   // ---- Ouvriers et encadrement : silhouettes articulées, géométries et matériaux partagés ----
   // Rôles : walk / carry (se déplacent), hammer (frappe), shovel (pellette), point (donne des consignes),
   // plan (architecte qui lit le plan), tablet (conducteur de travaux), idle.
-  type Role = 'walk' | 'carry' | 'hammer' | 'shovel' | 'point' | 'plan' | 'tablet' | 'idle';
+  type Role = 'walk' | 'carry' | 'hammer' | 'shovel' | 'point' | 'plan' | 'tablet' | 'idle' | 'kneel' | 'lay' | 'signal' | 'inspect' | 'scripted' | 'keys';
   const WG = {
     leg: new THREE.CylinderGeometry(0.075, 0.062, 0.82, 8).translate(0, -0.41, 0),
     boot: new THREE.BoxGeometry(0.13, 0.08, 0.25).translate(0, -0.82, 0.04),
@@ -818,9 +818,9 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
   };
   const bandMat = new THREE.MeshBasicMaterial({ color: 0xe8e8e8, toneMapped: false });
   const paperMat = new THREE.MeshStandardMaterial({ color: 0xf2f4f6, roughness: 0.9, side: THREE.DoubleSide });
-  type Worker = { root: THREE.Group; body: THREE.Group; legL: THREE.Group; legR: THREE.Group; armL: THREE.Group; armR: THREE.Group; role: Role; a: number; b: number; path?: THREE.Vector3[]; s: number; speed: number; ry: number; base: THREE.Vector3; seed: number; look?: THREE.Vector3 };
+  type Worker = { root: THREE.Group; body: THREE.Group; legL: THREE.Group; legR: THREE.Group; armL: THREE.Group; armR: THREE.Group; role: Role; a: number; b: number; path?: THREE.Vector3[]; s: number; speed: number; ry: number; base: THREE.Vector3; seed: number; look?: THREE.Vector3; bend: number; win?: [number, number]; scale: number };
   const workers: Worker[] = [];
-  const mkWorker = (o: { vest?: number; helmet?: number; shirt?: number; pants?: number; skin?: number; prop?: 'plan' | 'tablet' | 'hammer' | 'shovel' | 'block' }) => {
+  const mkWorker = (o: { vest?: number; helmet?: number; shirt?: number; pants?: number; skin?: number; hair?: boolean; prop?: 'plan' | 'tablet' | 'hammer' | 'shovel' | 'block' }) => {
     const root = new THREE.Group();
     const hip = 0.86;
     const pants = WM(o.pants ?? 0x23314a, 0.85), boot = WM(0x2a1c12, 0.9), skin = WM(o.skin ?? 0x5a3a26, 0.8);
@@ -833,7 +833,8 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
     if (!o.shirt) mesh(WG.band, bandMat, body, 0, 0.14);
     mesh(WG.head, skin, body, 0, 0.64);
     const hatM = WM(o.helmet ?? 0xf6c90e, 0.35);
-    mesh(WG.hat, hatM, body, 0, 0.69); mesh(WG.brim, hatM, body, 0, 0.695);
+    if (o.hair) { const h = mesh(WG.hat, hatM, body, 0, 0.665); h.scale.set(0.82, 0.62, 0.82); }
+    else { mesh(WG.hat, hatM, body, 0, 0.69); mesh(WG.brim, hatM, body, 0, 0.695); }
     const arm = (s: number) => { const p = new THREE.Group(); p.position.set(s * 0.255, 0.44, 0); p.rotation.z = s * 0.12; mesh(WG.arm, top, p); mesh(WG.hand, skin, p); body.add(p); return p; };
     const armL = arm(-1), armR = arm(1);
     if (o.prop === 'plan') { const pl = mesh(WG.plan, paperMat, armR, -0.24, -0.62, 0.05); pl.rotation.set(-1.2, 0, 0); }
@@ -846,38 +847,61 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
     return { root, body, legL, legR, armL, armR };
   };
   const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
-  const addWorker = (role: Role, a: number, b: number, pos: THREE.Vector3 | THREE.Vector3[], o: Parameters<typeof mkWorker>[0] = {}, ry = 0, look?: THREE.Vector3) => {
+  const addWorker = (role: Role, a: number, b: number, pos: THREE.Vector3 | THREE.Vector3[], o: Parameters<typeof mkWorker>[0] = {}, ry = 0, look?: THREE.Vector3, bend = 0.35, win?: [number, number], scale = 1) => {
     const parts = mkWorker(o);
     const path = Array.isArray(pos) ? pos : undefined;
     const base = path ? path[0].clone() : (pos as THREE.Vector3).clone();
     parts.root.position.copy(base);
     parts.root.rotation.y = ry;
-    workers.push({ ...parts, role, a, b, path, s: Math.random(), speed: role === 'carry' ? 0.9 : 1.15, ry, base, seed: Math.random() * 10, look });
+    workers.push({ ...parts, role, a, b, path, s: Math.random(), speed: role === 'carry' ? 0.9 : role === 'inspect' ? 0.7 : 1.15, ry, base, seed: Math.random() * 10, look, bend, win, scale });
   };
   const HOUSE = V(0, 1.6, 0);
   const ARCHI = { vest: 0xf4f4f2, shirt: 0xf4f4f2, helmet: 0xffffff, pants: 0x2c3540 };
   const CHEF = { vest: 0x1f4f8f, shirt: 0x1f4f8f, helmet: 0x1e6fd9, pants: 0x2b2b2b };
-  // encadrement à l'extérieur, du terrassement à la livraison
-  addWorker('plan', 0.1, 0.845, V(10.6, 0, 9.6), { ...ARCHI, prop: 'plan' }, 0, HOUSE);
-  addWorker('point', 0.14, 0.845, V(11.7, 0, 8.7), { ...CHEF }, 0, HOUSE);
-  addWorker('tablet', 0.2, 0.84, V(13.4, 0, -1.2), { vest: 0xffd23a, helmet: 0xffffff, prop: 'tablet' }, 0, HOUSE);
-  // terrassement et fondations
-  addWorker('shovel', 0.17, 0.4, V(8.3, 0, 3.0), { prop: 'shovel' }, -1.5);
-  addWorker('hammer', 0.2, 0.46, V(-7.7, 0, -5.7), { prop: 'hammer' }, 0.6);
-  addWorker('hammer', 0.19, 0.47, V(3.4, 0, 6.1), { vest: 0xffd23a, prop: 'hammer' }, 3.0);
-  addWorker('carry', 0.18, 0.5, [V(-9.4, 0, 6.6), V(-9.4, 0, -6.4), V(9.2, 0, -6.4), V(9.2, 0, 6.6)], { prop: 'block' });
-  addWorker('carry', 0.21, 0.35, [V(-11.5, 0, 7.4), V(-6.2, 0, 5.6)], { vest: 0xffd23a });
-  // structure, dalles et maçonnerie
-  addWorker('hammer', 0.3, 0.62, V(-4.2, FL0, 2.2), { prop: 'hammer' }, 0.6);
-  addWorker('walk', 0.3, 0.6, [V(-5.8, FL0, -3.6), V(5.8, FL0, -3.6), V(5.8, FL0, 3.6), V(-5.8, FL0, 3.6)], {});
-  addWorker('hammer', 0.5, 0.62, V(-6.3, FL0, -0.8), { vest: 0xffd23a, prop: 'block' }, Math.PI / 2);
-  addWorker('hammer', 0.5, 0.62, V(6.3, FL0, 1.2), { prop: 'block' }, -Math.PI / 2);
-  addWorker('hammer', 0.43, 0.62, V(4.6, FL1, 2.1), { prop: 'hammer' }, -2.2);
-  addWorker('carry', 0.43, 0.62, [V(5.4, FL1, -3.4), V(-5.4, FL1, -3.4)], { vest: 0xffd23a, prop: 'block' });
-  // toiture
-  addWorker('hammer', 0.62, 0.72, V(-5.2, ROOF, -3.1), { prop: 'hammer' }, 0.9);
-  addWorker('hammer', 0.63, 0.72, V(0.4, ROOF, 3.3), { vest: 0xffd23a, prop: 'hammer' }, -2.4);
-  addWorker('walk', 0.62, 0.72, [V(-5.4, ROOF, 0.4), V(1.4, ROOF, 0.4)], {}); // reste sur la dalle de l'étage
+  const VY = 0xffd23a; // gilet jaune
+  const RY = { px: Math.PI / 2, nx: -Math.PI / 2, pz: 0, nz: Math.PI }; // regarder vers +x, -x, +z, -z
+  // Chaque geste vise un vrai élément : semelle, poteau, mur, ferme. Fenêtres (a, b) sur la chronologie du chantier.
+  // — encadrement, du terrassement à la livraison
+  addWorker('plan', 0.1, 0.845, V(11.2, 0, 10.4), { ...ARCHI, prop: 'plan' }, 0, HOUSE);
+  addWorker('point', 0.14, 0.845, V(12.3, 0, 9.4), { ...CHEF }, 0, HOUSE);
+  addWorker('tablet', 0.2, 0.84, V(13.6, 0, -0.6), { vest: VY, helmet: 0xffffff, prop: 'tablet' }, 0, HOUSE);
+  // — terrassement : on creuse les fouilles des semelles
+  addWorker('shovel', 0.18, 0.25, V(7.75, 0, 5.55), { prop: 'shovel' }, -2.35);
+  addWorker('shovel', 0.18, 0.25, V(-2.33, 0, -5.8), { vest: VY, prop: 'shovel' }, RY.pz);
+  // — ferraillage des semelles (à genoux devant les cages d'armatures)
+  addWorker('kneel', 0.205, 0.27, V(-7.78, 0, -5), {}, RY.px);
+  addWorker('kneel', 0.205, 0.27, V(2.33, 0, 5.78), { vest: VY }, RY.nz);
+  addWorker('kneel', 0.21, 0.27, V(-2.33, 0, 0.78), {}, RY.nz);
+  // — coulage : on étale le béton dans les semelles et les longrines
+  addWorker('shovel', 0.235, 0.33, V(-7, 0, 5.78), { prop: 'shovel' }, RY.nz);
+  addWorker('shovel', 0.26, 0.33, V(2.33, 0, -0.75), { vest: VY, prop: 'shovel' }, RY.pz);
+  // — manœuvres : allers-retours entre le stock et le chantier (le parcours évite la toupie)
+  addWorker('carry', 0.19, 0.5, [V(-8.6, 0, 5.4), V(-8.6, 0, -6.1), V(8.8, 0, -6.1), V(8.8, 0, 5.4)], { prop: 'block' });
+  addWorker('carry', 0.2, 0.34, [V(-10.5, 0, 1.8), V(-7.9, 0, 0)], { vest: VY });
+  // — structure : coffrage et ferraillage des poteaux, contrôle
+  addWorker('hammer', 0.335, 0.4, V(-2.33, FL0, 0.62), { prop: 'hammer' }, RY.nz, undefined, 0.05);
+  addWorker('hammer', 0.335, 0.4, V(2.33, FL0, -4.38), { vest: VY, prop: 'hammer' }, RY.nz, undefined, 0.05);
+  addWorker('hammer', 0.42, 0.48, V(-7, FL1, -0.62), { prop: 'hammer' }, RY.pz, undefined, 0.05);
+  addWorker('inspect', 0.33, 0.5, [V(-9.6, 0, 7.4), V(-9.6, 0, -7.2), V(9.6, 0, -7.2), V(9.6, 0, 7.4)], { vest: 0xf4f4f2, helmet: 0xff6a00, shirt: 0xf4f4f2, prop: 'tablet' });
+  addWorker('walk', 0.4, 0.5, [V(-5.6, FL0, -3.4), V(5.6, FL0, -3.4), V(5.6, FL0, 3.4), V(-5.6, FL0, 3.4)], {});
+  // — signaleur au pied de la grue, tant qu'elle travaille
+  addWorker('signal', 0.31, 0.74, V(-10.2, 0, -5.4), { vest: 0x7ee04a, helmet: 0xffffff }, 0, HOUSE);
+  // — maçonnerie : chaque maçon pose ses agglos face à son mur
+  addWorker('lay', 0.5, 0.565, V(-6.35, FL0, -1.2), { prop: 'block' }, RY.nx);
+  addWorker('lay', 0.5, 0.565, V(6.35, FL0, 1.4), { vest: VY, prop: 'block' }, RY.px);
+  addWorker('lay', 0.5, 0.565, V(-3.4, FL0, -4.35), { prop: 'block' }, RY.nz);
+  addWorker('carry', 0.5, 0.6, [V(-4.8, FL0, 2.6), V(4.8, FL0, 2.6)], { vest: VY, prop: 'block' });
+  addWorker('lay', 0.545, 0.615, V(-6.35, FL1, 2.2), { prop: 'block' }, RY.nx);
+  addWorker('lay', 0.545, 0.615, V(-0.8, FL1, -4.35), { vest: VY, prop: 'block' }, RY.nz);
+  // — charpente : les charpentiers fixent les fermes à leur pied
+  addWorker('hammer', 0.63, 0.72, V(-4.95, ROOF, -4.5), { prop: 'hammer' }, RY.px, undefined, 0.55);
+  addWorker('hammer', 0.64, 0.72, V(-0.76, ROOF, 4.5), { vest: VY, prop: 'hammer' }, RY.nx, undefined, 0.55);
+  addWorker('walk', 0.62, 0.7, [V(-5.4, ROOF, 0.4), V(1.4, ROOF, 0.4)], {});
+  // — livraison : la famille descend de la voiture, l'architecte l'attend avec les clés
+  addWorker('scripted', 0.0, 2, [V(9.9, 0, 6.1), V(7.6, 0, 7.4), V(6.9, FL0, 6.7), V(3.0, FL0, 6.4)], { vest: 0x2f6f8f, shirt: 0x2f6f8f, helmet: 0x1a1a1a, hair: true }, 0, undefined, 0, [0.889, 0.93]);
+  addWorker('scripted', 0.0, 2, [V(10.3, 0, 5.2), V(8.0, 0, 6.8), V(7.2, FL0, 6.2), V(3.6, FL0, 5.9)], { vest: 0xc2463a, shirt: 0xc2463a, helmet: 0x1a1a1a, hair: true }, 0, undefined, 0, [0.892, 0.935], 1);
+  addWorker('scripted', 0.0, 2, [V(10.0, 0, 5.6), V(7.8, 0, 7.1), V(7.0, FL0, 6.5), V(3.3, FL0, 6.9)], { vest: 0xeaab51, shirt: 0xeaab51, helmet: 0x1a1a1a, hair: true }, 0, undefined, 0, [0.895, 0.94], 0.62);
+  addWorker('keys', 0.0, 2, V(1.7, FL0, 6.25), { ...ARCHI, helmet: 0x1a1a1a, hair: true }, Math.PI / 2 + 0.2, undefined, 0, [0.886, 2]);
 
   // ---- Installation de chantier : bungalow, panneau réglementaire, stocks de matériaux ----
   const siteGear = new THREE.Group();
@@ -1145,6 +1169,85 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
   netLabels.visible = false;
   scene.add(netLabels);
 
+  // ---- Fin : le quartier prend vie (villas voisines qui s'élèvent, rue, lampadaires) ----
+  const nbGlow = new THREE.MeshBasicMaterial({ color: 0xffc983, transparent: true, opacity: 0, toneMapped: false });
+  type Ring = { walls: THREE.BufferGeometry[]; roofs: THREE.BufferGeometry[]; wins: THREE.BufferGeometry[]; a: number; b: number };
+  const rings: Ring[] = [{ walls: [], roofs: [], wins: [], a: 0.8, b: 0.835 }, { walls: [], roofs: [], wins: [], a: 0.815, b: 0.855 }, { walls: [], roofs: [], wins: [], a: 0.83, b: 0.875 }];
+  const WALLC = [0xf1ece2, 0xe8d8bf, 0xdcc6a6, 0xf4efe6, 0xd3d9db, 0xe9dfd0];
+  const ROOFC = [0x3b3f45, 0x8a4b32, 0x55595f, 0x7a4630];
+  const tint = (g: THREE.BufferGeometry, hex: number) => {
+    const c = new THREE.Color(hex), n = g.attributes.position.count, arr = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) arr.set([c.r, c.g, c.b], i * 3);
+    g.setAttribute('color', new THREE.BufferAttribute(arr, 3));
+    return g;
+  };
+  const place = (g: THREE.BufferGeometry, x: number, y: number, z: number, ry: number) => { g.rotateY(ry); g.translate(x, y, z); return g; };
+  const neighbour = (ring: number, x: number, z: number, ry: number, w: number, d: number, floors: number, k: number) => {
+    const R = rings[ring], H = 3.1 * floors;
+    R.walls.push(tint(place(new THREE.BoxGeometry(w, H, d).toNonIndexed(), x, 0.3 + H / 2, z, ry), WALLC[k % WALLC.length]));
+    R.walls.push(tint(place(new THREE.BoxGeometry(w + 0.8, 0.3, d + 0.8).toNonIndexed(), x, 0.15, z, ry), 0xcfc7b8));
+    const roof = new THREE.ConeGeometry(Math.SQRT1_2, 1, 4, 1).toNonIndexed();
+    roof.rotateY(Math.PI / 4); roof.scale(w + 1.4, 2.2, d + 1.4);
+    R.roofs.push(tint(place(roof, x, 0.3 + H + 1.1, z, ry), ROOFC[k % ROOFC.length]));
+    for (let f = 0; f < floors; f++) for (let i = 0; i < Math.max(2, Math.floor(w / 2.6)); i++) {
+      const n = Math.max(2, Math.floor(w / 2.6));
+      const gx = -w / 2 + (w / n) * (i + 0.5);
+      for (const sz of [1, -1]) R.wins.push(place(new THREE.BoxGeometry((w / n) * 0.5, 1.3, 0.06).toNonIndexed().translate(gx, 0, sz * (d / 2 + 0.03)), x, 0.3 + f * 3.1 + 1.6, z, ry));
+    }
+  };
+  neighbour(0, -24, -2, 0.12, 10, 9, 2, 0); neighbour(0, 24.5, -4, -0.1, 11, 9, 2, 1); neighbour(0, -4, -26, 0, 12, 9, 2, 2);
+  neighbour(1, -26, -22, 0.3, 10, 8, 1, 3); neighbour(1, 15, -27, -0.18, 10, 9, 2, 4); neighbour(1, 31, -21, -0.35, 9, 8, 1, 5);
+  neighbour(2, -45, -6, 0.2, 11, 9, 2, 1); neighbour(2, -40, -32, 0.45, 10, 9, 2, 0); neighbour(2, 6, -46, 0.05, 12, 10, 2, 3); neighbour(2, 38, -40, -0.4, 10, 9, 1, 2); neighbour(2, 45, 2, -0.15, 11, 9, 2, 4);
+  const nbMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 });
+  const nbRoofMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.2 });
+  const ringObjs = rings.map((R) => {
+    const wr = reveal(nbMat, UP), rr = reveal(nbRoofMat, UP), gr = reveal(nbGlow, UP);
+    const g = new THREE.Group();
+    const walls = new THREE.Mesh(mergeGeometries(R.walls), wr.mat); walls.castShadow = walls.receiveShadow = true;
+    const roofs = new THREE.Mesh(mergeGeometries(R.roofs), rr.mat); roofs.castShadow = true;
+    const wins = new THREE.Mesh(mergeGeometries(R.wins), gr.mat);
+    g.add(walls, roofs, wins); g.visible = false; scene.add(g);
+    return { g, glow: gr.mat as unknown as THREE.MeshBasicMaterial, set: (c: number) => { wr.set(c); rr.set(c); gr.set(c); }, a: R.a, b: R.b };
+  });
+  // rue, marquage et lampadaires
+  const street = new THREE.Group();
+  {
+    const road = new THREE.Mesh(new THREE.PlaneGeometry(130, 6.2), new THREE.MeshStandardMaterial({ color: 0x4a4d52, roughness: 0.95 }));
+    road.rotation.x = -Math.PI / 2; road.position.set(0, 0.012, 15.6); road.receiveShadow = true; street.add(road);
+    const dashes: THREE.BufferGeometry[] = [];
+    for (let x = -62; x < 62; x += 4) dashes.push(new THREE.PlaneGeometry(2, 0.14).rotateX(-Math.PI / 2).translate(x, 0.016, 15.6));
+    street.add(new THREE.Mesh(mergeGeometries(dashes), new THREE.MeshBasicMaterial({ color: 0xf2f0ea })));
+    const poles: THREE.BufferGeometry[] = [], heads: THREE.BufferGeometry[] = [];
+    for (let x = -48; x <= 48; x += 12) {
+      if (x > -9 && x < 20) continue; // pas de mât devant la maison ni dans la piscine
+      poles.push(new THREE.CylinderGeometry(0.07, 0.09, 5.6, 6).translate(x, 2.8, 12.4), new THREE.BoxGeometry(0.08, 0.08, 1.2).translate(x, 5.55, 12.95));
+      heads.push(new THREE.BoxGeometry(0.5, 0.1, 0.28).translate(x, 5.48, 13.5));
+    }
+    const pm = new THREE.Mesh(mergeGeometries(poles), new THREE.MeshStandardMaterial({ color: 0x3c4047, metalness: 0.5, roughness: 0.4 })); pm.castShadow = true;
+    street.add(pm, new THREE.Mesh(mergeGeometries(heads), nbGlow));
+  }
+  street.visible = false;
+  scene.add(street);
+
+  // ---- Charge suspendue au crochet de la grue (banches, armatures) ----
+  const craneLoad = new THREE.Group();
+  {
+    const bundle = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.24, 0.55), MAT.wood); bundle.castShadow = true; craneLoad.add(bundle);
+    for (const s of [-1, 1]) craneLoad.add(new THREE.Mesh(barGeo(new THREE.Vector3(0, 0.95, 0), new THREE.Vector3(s * 1.15, 0.12, 0), 0.025), new THREE.MeshBasicMaterial({ color: 0x2a2a2a })));
+  }
+  craneLoad.visible = false;
+  slew.add(craneLoad);
+  let loadOn = false;
+  const STORE = new THREE.Vector3(-11.4, 0, -2.2);
+  const LIFT_GF = [new THREE.Vector3(-2.33, FL0, 0), new THREE.Vector3(2.33, FL0, -5), new THREE.Vector3(7, FL0, 0)];
+  const LIFT_FF = [new THREE.Vector3(-4.6, FL1, -2.5), new THREE.Vector3(0, FL1, 2.5), new THREE.Vector3(-7, FL1, 0)];
+  const aimCrane = (p: THREE.Vector3, hookY: number) => {
+    const dx = p.x - CRANE_POS.x, dz = p.z - CRANE_POS.z;
+    slewTarget = Math.atan2(-dz, dx);
+    trolleyTarget = Math.min(21.5, Math.max(4, Math.hypot(dx, dz)));
+    hookYTarget = hookY;
+  };
+
   // ---- Allée & voiture ----
   const gravel = new THREE.MeshStandardMaterial({ color: 0x3a3733, roughness: 1, transparent: true, opacity: 0 });
   for (const [x, z, w, d] of [[12.6, 13, 7.4, 3.4], [10.8, 7.6, 3.2, 10.8]] as const) {
@@ -1229,11 +1332,23 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
       slewTarget = Math.atan2(-dz, dx);
       trolleyTarget = Math.min(21.5, Math.hypot(dx, dz));
       hookYTarget = t.position.y + RISE + 0.6;
+      loadOn = false;
+    } else if (o > 0.31 && o < 0.6) {
+      // levages : on accroche au stock, on monte, on pivote vers un poteau, on pose, on repart à vide
+      const cyc = ((o - 0.31) / 0.29) * 6, n = Math.floor(cyc), f = cyc - n;
+      const list = o < 0.42 ? LIFT_GF : LIFT_FF;
+      const T = list[n % list.length];
+      if (f < 0.12) aimCrane(STORE, 1.5);
+      else if (f < 0.45) aimCrane(T, 11);
+      else if (f < 0.66) aimCrane(T, T.y + 1.4);
+      else aimCrane(STORE, 11);
+      loadOn = f < 0.62;
     } else {
-      const k = seg(o, 0.3, 0.75);
-      slewTarget = 0.35 + Math.sin(k * Math.PI * 3) * 0.6;
-      trolleyTarget = 10 + Math.sin(k * Math.PI * 5) * 5;
-      hookYTarget = k < 0.5 ? 6 : 9;
+      const k = seg(o, 0.6, 0.75);
+      slewTarget = 0.35 + Math.sin(k * Math.PI * 2) * 0.5;
+      trolleyTarget = 12;
+      hookYTarget = 10;
+      loadOn = false;
     }
 
     // toupie : arrive, coule, repart
@@ -1245,8 +1360,14 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
 
     // ouvriers
     for (const w of workers) {
+      if (w.win) { // famille et remise des clés : pilotées par le défilement
+        const on = P >= w.win[0] && P < w.win[1] + 1 && dawnEndOK(P);
+        w.root.visible = on; w.root.scale.setScalar(w.scale);
+        if (w.path) w.s = seg(P, w.win[0], w.win[1]);
+        continue;
+      }
       const k = easeOut(seg(o, w.a, w.a + 0.012)) * (1 - seg(o, w.b - 0.012, w.b));
-      w.root.scale.setScalar(k + 0.001);
+      w.root.scale.setScalar(k * w.scale + 0.001);
       w.root.visible = k > 0.01;
     }
     siteGear.visible = o > 0.1 && o < 0.86 && P < 0.722; // retiré avant la radiographie et l'aménagement
@@ -1280,6 +1401,14 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
     netLabels.visible = lk > 0.01;
     for (const s of netLabels.children as THREE.Sprite[]) (s.material as THREE.SpriteMaterial).opacity = lk;
 
+    // quartier : les villas voisines s'élèvent, la rue et les lampadaires apparaissent
+    for (const r of ringObjs) {
+      const k = ease(seg(P, r.a, r.b));
+      r.g.visible = k > 0.001;
+      r.set(lerp(-0.2, 9.5, k));
+    }
+    street.visible = P > 0.8;
+
     // allée & voiture
     gravel.opacity = seg(o, 0.87, 0.92);
     const cd = easeOut(seg(P, 0.84, 0.888));
@@ -1300,6 +1429,8 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
     MAT.ground.color.copy(SKY.groundDay).lerp(SKY.groundNight, Math.max(night * (1 - dawn), rainK * 0.35)).lerp(SKY.groundDawn, dawn);
     skyU.glow.value = dawn;
     starMat.opacity = 0.9 * night * (1 - dawn);
+    nbGlow.opacity = Math.max(0.15, night) * (1 - dawn * 0.85) * (P > 0.8 ? 1 : 0);
+    for (const r of ringObjs) r.glow.opacity = nbGlow.opacity;
     stars.visible = starMat.opacity > 0.01;
     const sunY = lerp(-14, 26, dawn);
     sunDisk.position.copy(SUN_H).multiplyScalar(150).setY(sunY);
@@ -1337,14 +1468,42 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
 
   // gestes des ouvriers : marche, port de charge, frappe, pellette, consignes, lecture de plan
   const tmpV = new THREE.Vector3();
+  const dawnEndOK = (_P: number) => true;
+  // position le long d'un parcours (0..1), aller simple
+  const along = (pts: THREE.Vector3[], u: number, out: THREE.Vector3) => {
+    const lens = pts.slice(1).map((p, i) => p.distanceTo(pts[i]));
+    let d = u * lens.reduce((x, y) => x + y, 0), i = 0;
+    while (i < lens.length - 1 && d > lens[i]) { d -= lens[i]; i++; }
+    out.copy(pts[i]).lerp(pts[i + 1], lens[i] ? Math.min(1, d / lens[i]) : 0);
+    return { from: pts[i], to: pts[i + 1] };
+  };
   const animateWorkers = (t: number, dt: number) => {
     for (const w of workers) {
       if (!w.root.visible) continue;
       const ph = t + w.seed;
       let swing = 0;
-      w.body.rotation.x = 0;
-      w.armL.rotation.x = 0; w.armR.rotation.x = 0;
-      if ((w.role === 'walk' || w.role === 'carry') && w.path) {
+      w.body.rotation.x = 0; w.body.position.y = 0.86;
+      w.armL.rotation.x = 0; w.armR.rotation.x = 0; w.armL.rotation.z = -0.12; w.armR.rotation.z = 0.12;
+      w.legL.position.y = w.legR.position.y = 0.86;
+      if (w.role === 'scripted' && w.path) {
+        // famille : avance selon le défilement, jambes en mouvement tant qu'elle marche
+        const { from, to } = along(w.path, w.s, tmpV);
+        w.root.position.copy(tmpV);
+        if (w.s < 0.999) {
+          w.root.rotation.y = Math.atan2(to.x - from.x, to.z - from.z);
+          swing = Math.sin(ph * 7.5) * 0.5;
+          w.armL.rotation.x = swing * 0.7; w.armR.rotation.x = -swing * 0.7;
+        } else {
+          w.root.rotation.y += (Math.atan2(1.7 - w.root.position.x, 6.25 - w.root.position.z) - w.root.rotation.y) * Math.min(1, dt * 3);
+        }
+      } else if (w.role === 'keys') {
+        // l'architecte tend les clés quand la famille arrive
+        w.armR.rotation.x = -1.25 + Math.sin(ph * 1.5) * 0.05;
+        w.armL.rotation.x = Math.sin(ph * 0.8) * 0.1;
+      } else if ((w.role === 'walk' || w.role === 'carry' || w.role === 'inspect') && w.path) {
+        // pause si un véhicule passe à moins de 3 m
+        const near = (mixer.visible && w.root.position.distanceTo(mixer.position) < 5.5) || (car.visible && w.root.position.distanceTo(car.position) < 4);
+        if (near) { w.s = (w.s - (dt * w.speed) / 40 + 1) % 1; }
         // déplacement le long d'un parcours (aller-retour si 2 points, boucle sinon)
         const pts = w.path, loop = pts.length > 2;
         const segs = loop ? pts.length : 1;
@@ -1367,12 +1526,32 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
         swing = Math.sin(ph * 7.5) * 0.55;
         w.root.position.y = tmpV.y + Math.abs(Math.cos(ph * 7.5)) * 0.03;
         if (w.role === 'carry') { w.armL.rotation.x = -1.1; w.armR.rotation.x = -1.1; w.body.rotation.x = 0.08; }
+        else if (w.role === 'inspect') { w.armR.rotation.x = -1.0; w.armL.rotation.x = swing * 0.5; }
         else { w.armL.rotation.x = swing * 0.8; w.armR.rotation.x = -swing * 0.8; }
+        if (near) swing = 0;
       } else if (w.role === 'hammer') {
-        w.body.rotation.x = 0.35;
+        // frappe sur l'élément devant lui (bend : 0 = à hauteur de poitrine, 0.55 = au sol)
+        w.body.rotation.x = w.bend;
         const k = Math.sin(ph * 6.2);
-        w.armR.rotation.x = -1.5 + Math.max(0, k) * 1.2 - 0.3;
-        w.armL.rotation.x = -0.9;
+        w.armR.rotation.x = -1.9 + Math.max(0, k) * 1.25 + w.bend * 0.6;
+        w.armL.rotation.x = -1.05 + w.bend * 0.4;
+      } else if (w.role === 'kneel') {
+        // à genoux : ligature des armatures, mains qui s'activent
+        w.root.position.y = w.base.y;
+        w.legL.position.y = w.legR.position.y = 0.42;
+        w.legL.rotation.x = -1.45; w.legR.rotation.x = 0.1;
+        w.body.position.y = 0.5; w.body.rotation.x = 0.55;
+        w.armR.rotation.x = -1.05 + Math.sin(ph * 9) * 0.12; w.armL.rotation.x = -1.0 + Math.cos(ph * 9) * 0.12;
+        continue;
+      } else if (w.role === 'lay') {
+        // maçon : prend l'agglo à ses pieds, le pose sur le mur devant lui
+        const c = (Math.sin(ph * 1.8) + 1) / 2;
+        w.body.rotation.x = 0.7 * (1 - c) + 0.05;
+        w.armR.rotation.x = -0.4 - c * 1.1; w.armL.rotation.x = -0.4 - c * 1.1;
+      } else if (w.role === 'signal') {
+        // signaleur : guide le grutier, bras levés en alternance
+        w.armL.rotation.x = -2.6 + Math.sin(ph * 2.4) * 0.35; w.armR.rotation.x = -0.3 + Math.max(0, Math.sin(ph * 1.2)) * -1.4;
+        if (w.look) w.root.rotation.y = Math.atan2(w.look.x - w.root.position.x, w.look.z - w.root.position.z) + Math.sin(ph * 0.3) * 0.5;
       } else if (w.role === 'shovel') {
         const k = (Math.sin(ph * 2.6) + 1) / 2;
         w.body.rotation.x = 0.15 + k * 0.45;
@@ -1443,6 +1622,8 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
       const len = Math.max(0.1, -localHook - 0.4);
       cable.scale.y = len;
       cable.position.set(trolley.position.x, -0.35 - len / 2, 0);
+      craneLoad.position.set(trolley.position.x, localHook - 1.3, 0);
+      craneLoad.visible = loadOn;
     }
     // toupie qui tourne
     if (mixer.visible) drum.rotateY(dt * 2.2);
