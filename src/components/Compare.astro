@@ -1,6 +1,7 @@
 ---
-// Comparateur « Du trait au réel » : la même photo devient esquisse (crayon)
-// ou maquette 3D (rendu « argile ») par traitement CSS, et se compare au réel.
+// Comparateur « Du trait au réel » : la même photo devient un plan d'architecte façon AutoCAD /
+// ArchiCAD (traits bleu nuit sur fond clair quadrillé, calculés à partir de la photo) ou une
+// maquette 3D (rendu « argile »), et se compare au réel avec un rideau.
 interface Props { src: string; alt: string; class?: string }
 const { src, alt, class: cls = '' } = Astro.props;
 ---
@@ -8,13 +9,10 @@ const { src, alt, class: cls = '' } = Astro.props;
 <div class:list={['compare', cls]} data-compare data-state="sketch">
   <img class="real" src={src} alt={alt} loading="lazy" />
   <div class="top" data-compare-top>
-    <div class="sketch">
-      <img src={src} alt="" aria-hidden="true" loading="lazy" />
-      <img class="dodge" src={src} alt="" aria-hidden="true" loading="lazy" />
-    </div>
+    <canvas class="cad" data-cad data-src={src} aria-hidden="true"></canvas>
+    <img class="cad-fallback" src={src} alt="" aria-hidden="true" loading="lazy" />
     <img class="clay" src={src} alt="" aria-hidden="true" loading="lazy" />
-    <div class="bp-grid overlay"></div>
-    <span class="tag tl" data-tag-sketch>Esquisse</span>
+    <span class="tag tl light" data-tag-sketch>Esquisse · plan</span>
     <span class="tag tl" data-tag-clay>Maquette 3D</span>
   </div>
   <span class="tag tr">Réalisé</span>
@@ -26,22 +24,100 @@ const { src, alt, class: cls = '' } = Astro.props;
 </div>
 
 <style>
-  .compare { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--r-xs); cursor: ew-resize; touch-action: pan-y; user-select: none; background: #000; }
-  .compare img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  .compare { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--r-xs); cursor: ew-resize; touch-action: pan-y; user-select: none; background: #f6f8fb; }
+  .compare img, .compare canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
   .real { filter: saturate(.92) contrast(1.05); }
-  .top { position: absolute; inset: 0; clip-path: inset(0 50% 0 0); }
-  .sketch { position: absolute; inset: 0; isolation: isolate; filter: invert(1) contrast(1.9) brightness(1.05); }
-  .sketch img { filter: grayscale(1) contrast(1.15); }
-  .sketch img.dodge { filter: grayscale(1) invert(1) blur(2.2px); mix-blend-mode: color-dodge; }
+  .top { position: absolute; inset: 0; clip-path: inset(0 50% 0 0); background: #f6f8fb; }
+  .cad { opacity: 0; transition: opacity .6s; }
+  .compare.cad-ready .cad { opacity: 1; }
+  /* repli si le calcul du plan est impossible : photo très claire en niveaux de gris */
+  .cad-fallback { filter: grayscale(1) brightness(1.35) contrast(1.6); opacity: .9; }
+  .compare.cad-ready .cad-fallback { display: none; }
   .clay { filter: grayscale(1) brightness(1.32) contrast(.78) sepia(.12); opacity: 0; transition: opacity .6s; }
-  .overlay { position: absolute; inset: 0; mix-blend-mode: screen; opacity: .9; transition: opacity .6s; }
   .compare[data-state='clay'] .clay { opacity: 1; }
-  .compare[data-state='clay'] .overlay { opacity: 0; }
+  .compare[data-state='clay'] .cad { opacity: 0; }
   .compare[data-state='clay'] [data-tag-sketch], .compare[data-state='sketch'] [data-tag-clay] { display: none; }
-  .tag { position: absolute; top: 18px; font-family: var(--f-semi); font-size: 11px; letter-spacing: 2px; text-transform: uppercase; padding: 6px 12px; border: 1px solid rgba(255,255,255,.5); border-radius: 20px; background: rgba(0,0,0,.35); backdrop-filter: blur(6px); }
+  .tag { position: absolute; top: 18px; font-family: var(--f-semi); font-size: 11px; letter-spacing: 2px; text-transform: uppercase; padding: 6px 12px; border: 1px solid rgba(255,255,255,.5); border-radius: 20px; background: rgba(0,0,0,.35); color: #fff; backdrop-filter: blur(6px); }
+  .tag.light { background: rgba(255,255,255,.85); color: #13233b; border-color: rgba(19,35,59,.25); }
   .tl { left: 18px; } .tr { right: 18px; }
-  .handle { position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: #fff; transform: translateX(-.5px); }
-  .handle span { position: absolute; top: 50%; left: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; background: #fff; color: #000; display: grid; place-items: center; font-size: 18px; }
+  .handle { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: var(--signal); transform: translateX(-1px); }
+  .handle span { position: absolute; top: 50%; left: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; background: var(--signal); color: #13233b; display: grid; place-items: center; font-size: 18px; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
   .modes { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; gap: 8px; background: rgba(0,0,0,.5); backdrop-filter: blur(8px); padding: 6px; border-radius: 30px; }
   @media (max-width: 600px) { .compare { aspect-ratio: 4 / 5; } }
 </style>
+
+<script>
+  // Plan façon logiciel de CAO : contours détectés sur la photo (filtre de Sobel), traits bleu nuit
+  // d'épaisseur variable, hachures légères dans les ombres, papier blanc quadrillé bleu.
+  const draw = (canvas: HTMLCanvasElement, img: HTMLImageElement) => {
+    const W = Math.min(1400, img.naturalWidth), H = Math.round((img.naturalHeight / img.naturalWidth) * W);
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+    ctx.drawImage(img, 0, 0, W, H);
+    const src = ctx.getImageData(0, 0, W, H).data; // lève une erreur si l'image n'autorise pas la lecture
+    const N = W * H, lum = new Float32Array(N), blur = new Float32Array(N), mag = new Float32Array(N);
+    for (let i = 0; i < N; i++) lum[i] = (0.2126 * src[i * 4] + 0.7152 * src[i * 4 + 1] + 0.0722 * src[i * 4 + 2]) / 255;
+    // léger flou 3×3 pour ne garder que les arêtes franches
+    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+      const i = y * W + x;
+      blur[i] = (lum[i] * 4 + lum[i - 1] + lum[i + 1] + lum[i - W] + lum[i + W]) / 8;
+    }
+    let maxM = 0;
+    const hist = new Uint32Array(256);
+    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+      const i = y * W + x;
+      const gx = blur[i - W + 1] + 2 * blur[i + 1] + blur[i + W + 1] - blur[i - W - 1] - 2 * blur[i - 1] - blur[i + W - 1];
+      const gy = blur[i + W - 1] + 2 * blur[i + W] + blur[i + W + 1] - blur[i - W - 1] - 2 * blur[i - W] - blur[i - W + 1];
+      const m = Math.sqrt(gx * gx + gy * gy);
+      mag[i] = m; if (m > maxM) maxM = m;
+    }
+    for (let i = 0; i < N; i++) hist[Math.min(255, Math.floor((mag[i] / (maxM || 1)) * 255))]++;
+    // seuils adaptés à chaque photo : on garde ~12 % des pixels comme traits
+    let acc = 0, t1 = 255; for (let k = 255; k >= 0; k--) { acc += hist[k]; if (acc > N * 0.12) { t1 = k; break; } }
+    const lo = (t1 / 255) * maxM, hi = lo * 2.4;
+    const out = ctx.createImageData(W, H), o = out.data;
+    const ink = [19, 35, 59];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = y * W + x;
+      // papier + quadrillage (petit pas 24 px, grand pas 120 px)
+      let r = 247, g = 249, b = 252;
+      if (x % 120 === 0 || y % 120 === 0) { r = 196; g = 214; b = 234; }
+      else if (x % 24 === 0 || y % 24 === 0) { r = 226; g = 235; b = 245; }
+      // ombres légères + hachures à 45° dans les zones sombres (lecture des volumes)
+      const l = blur[i] || lum[i];
+      const shade = 1 - 0.1 * (1 - l);
+      r *= shade; g *= shade; b *= shade;
+      if (l < 0.33 && (x + y) % 7 === 0) { r = r * 0.7 + ink[0] * 0.3; g = g * 0.7 + ink[1] * 0.3; b = b * 0.7 + ink[2] * 0.3; }
+      // trait
+      const e = Math.min(1, Math.max(0, (mag[i] - lo) / (hi - lo)));
+      const a = e * 0.92;
+      o[i * 4] = r * (1 - a) + ink[0] * a;
+      o[i * 4 + 1] = g * (1 - a) + ink[1] * a;
+      o[i * 4 + 2] = b * (1 - a) + ink[2] * a;
+      o[i * 4 + 3] = 255;
+    }
+    ctx.putImageData(out, 0, 0);
+    // cartouche d'architecte en bas à droite
+    const cw = Math.round(W * 0.26), ch = Math.round(cw * 0.32), cx = W - cw - Math.round(W * 0.03), cy = H - ch - Math.round(H * 0.05);
+    ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.fillRect(cx, cy, cw, ch);
+    ctx.strokeStyle = '#13233b'; ctx.lineWidth = Math.max(1, W / 700); ctx.strokeRect(cx, cy, cw, ch);
+    ctx.beginPath(); ctx.moveTo(cx, cy + ch * 0.5); ctx.lineTo(cx + cw, cy + ch * 0.5); ctx.moveTo(cx + cw * 0.62, cy + ch * 0.5); ctx.lineTo(cx + cw * 0.62, cy + ch); ctx.stroke();
+    ctx.fillStyle = '#13233b';
+    ctx.font = `700 ${Math.round(ch * 0.28)}px "Barlow Condensed", Arial`; ctx.fillText('AM ENGINEERING', cx + cw * 0.05, cy + ch * 0.36);
+    ctx.font = `500 ${Math.round(ch * 0.17)}px "Barlow", Arial`;
+    ctx.fillText('Façade principale · Esquisse', cx + cw * 0.05, cy + ch * 0.8);
+    ctx.fillText('Éch. 1/100', cx + cw * 0.67, cy + ch * 0.8);
+  };
+  document.querySelectorAll<HTMLCanvasElement>('[data-cad]').forEach((canvas) => {
+    const root = canvas.closest<HTMLElement>('[data-compare]')!;
+    const run = () => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.decoding = 'async';
+      img.onload = () => { try { draw(canvas, img); root.classList.add('cad-ready'); } catch { /* image non lisible : repli CSS */ } };
+      img.src = canvas.dataset.src!;
+    };
+    // calcul seulement à l'approche de la section
+    new IntersectionObserver((entries, obs) => { if (entries[0].isIntersecting) { obs.disconnect(); ('requestIdleCallback' in window ? requestIdleCallback : setTimeout)(run as () => void); } }, { rootMargin: '600px' }).observe(root);
+  });
+</script>

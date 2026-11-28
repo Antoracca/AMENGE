@@ -35,12 +35,12 @@ const innovations = [
         <div class="wrap-wide">
           <p class="eyebrow hero-eyebrow">Architecture & Ingénierie BTP</p>
           <h1 class="display-xxl hero-title">
-            <span class="hl"><span>Concevoir.</span></span>
-            <span class="hl"><span>Calculer.</span></span>
-            <span class="hl"><span>Construire<em class="plus">+</em></span></span>
+            <span class="hl"><span>Votre maison,</span></span>
+            <span class="hl"><span>on la bâtit</span></span>
+            <span class="hl"><span>ensemble<em class="plus">.</em></span></span>
           </h1>
           <div class="hero-foot">
-            <p class="lead">Un architecte et un ingénieur d'État réunis dans une seule signature. Du premier trait à la remise des clés, regardez votre maison se construire.</p>
+            <p class="lead">Un architecte et un ingénieur à vos côtés, du premier croquis à la remise des clés. Faites défiler : elle prend forme sous vos yeux.</p>
             <a href="/devis" class="btn" data-magnetic>Démarrer mon projet <svg class="arrow" viewBox="0 0 16 16"><path d="M1 8h13M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
           </div>
         </div>
@@ -324,7 +324,7 @@ const innovations = [
   .build.dark .hero-eyebrow { color: inherit; }
   .hero-title { color: #13233b; }
   .hero-title :global(.plus), .hero-title em { color: var(--signal); }
-  .hero-title { font-size: clamp(48px, min(10.5vw, 15.5vh), 168px); line-height: .86; }
+  .hero-title { font-size: clamp(44px, min(8.6vw, 13.5vh), 138px); line-height: .88; }
   .hl { display: block; overflow: hidden; }
   .hl > span { display: inline-block; transform: translateY(105%); transition: transform 1.3s var(--ease); }
   .hl:nth-child(2) > span { transition-delay: .1s; } .hl:nth-child(3) > span { transition-delay: .2s; }
@@ -370,10 +370,26 @@ const innovations = [
     .tag { padding: 4px 8px 3px; gap: 8px; }
     .tag span { font-size: 9.5px; letter-spacing: 1px; }
     .tag b, .tag.big b { font-size: 15px; }
-    .phase { bottom: auto; top: calc(var(--nav-h) + 16px); right: var(--gutter); max-width: none; }
-    .phase .lead { font-size: 14.5px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
     .scroll-hint { display: none; }
-    .vignette { background: linear-gradient(180deg, rgba(0,0,0,.7) 0%, transparent 35%, transparent 60%, rgba(0,0,0,.7) 100%); }
+  }
+  @media (max-width: 760px) {
+    /* bandeau de texte en haut, séparé de la maquette */
+    .vignette { background: linear-gradient(180deg, #f4ecdf 0%, #f4ecdf calc(var(--nav-h) + 40px), rgba(244,236,223,.75) 40%, rgba(244,236,223,0) 52%); }
+    .vignette::after { background: linear-gradient(180deg, rgba(8,14,26,.92) 0%, rgba(8,14,26,.75) 36%, rgba(8,14,26,0) 50%); }
+    .hero { justify-content: flex-start; padding-top: calc(var(--nav-h) + 14px); padding-bottom: 0; }
+    .hero-eyebrow { margin-bottom: 10px; font-size: 11px; }
+    .hero-title { font-size: clamp(38px, 11.5vw, 54px); line-height: .9; }
+    .hero-foot { margin-top: 14px; gap: 14px; }
+    .hero-foot .lead { font-size: 15px; line-height: 1.5; }
+    .hero-foot .btn { min-height: 42px; padding: 12px 18px; font-size: 12px; }
+    .phase { top: calc(var(--nav-h) + 12px); bottom: auto; left: var(--gutter); right: var(--gutter); max-width: none; }
+    .phase h2 { font-size: 26px; margin-bottom: 6px; }
+    .phase .lead { font-size: 14px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .final { top: calc(var(--nav-h) + 12px); bottom: auto; gap: 12px; }
+    .final h2 { font-size: 38px; }
+    .final-hint { display: none; }
+    .real-label { left: var(--gutter); right: var(--gutter); bottom: 14px; text-align: center; }
+    .hud { bottom: 14px; gap: 5px; }
   }
 
   /* ---------- Manifeste ---------- */

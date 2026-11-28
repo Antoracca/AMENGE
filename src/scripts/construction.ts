@@ -201,7 +201,7 @@ function wallBlocks(w: Wall, out: { m: THREE.Matrix4; y: number; u: number }[]) 
 export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number, o: number) => void) {
   const small = innerWidth < 760;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', alpha: false });
-  const maxDpr = Math.min(devicePixelRatio, 1.5);
+  const maxDpr = Math.min(devicePixelRatio, small ? 1.25 : 1.5); // téléphone : écran 3x, 1,25 suffit et allège beaucoup
   renderer.setPixelRatio(maxDpr);
   renderer.shadowMap.enabled = !small;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -945,7 +945,7 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
   scene.add(siteGear);
 
   // ---- Averse tropicale ----
-  const RAIN_N = 2600;
+  const RAIN_N = innerWidth < 760 ? 1100 : 2600;
   const rainPos = new Float32Array(RAIN_N * 6);
   const rainSeed = new Float32Array(RAIN_N * 3);
   for (let i = 0; i < RAIN_N; i++) {
@@ -1923,7 +1923,9 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
     camera.lookAt(look);
     const w = canvas.clientWidth, h = canvas.clientHeight;
     const shift = camera.aspect > 1.1 ? lerp(0.16, 0.07, seg(current, 0.02, 0.1)) * (1 - seg(current, 0.95, 1) * 0.5) : 0;
-    camera.setViewOffset(w, h, -w * shift, 0, w, h);
+    // portrait : la maquette descend dans la moitié basse, sous le bandeau de texte
+    const vshift = camera.aspect < 0.8 ? -h * 0.15 : 0;
+    camera.setViewOffset(w, h, -w * shift, vshift, w, h);
     if (Math.abs(current - lastApplied) > 0.00002 || lastApplied < 0) {
       const o = toOld(current);
       apply(o);
