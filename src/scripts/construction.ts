@@ -205,13 +205,14 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
   renderer.shadowMap.enabled = !small;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 1.0;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.localClippingEnabled = true;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x000000);
-  scene.fog = new THREE.Fog(0x000000, 38, 115);
+  // palette : ciel clair → horizon ivoire, sol sable, traits bleu nuit, accents or (couleurs du logo)
+  scene.background = new THREE.Color(0xf4ecdf);
+  scene.fog = new THREE.Fog(0xf4ecdf, 46, 150);
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   (scene as any).environmentIntensity = 0.35;
@@ -219,7 +220,7 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
   const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 400);
 
   // ---------- Lumières ----------
-  const hemi = new THREE.HemisphereLight(0xdfe8ff, 0x1a1410, 0.55);
+  const hemi = new THREE.HemisphereLight(0xeaf2fb, 0xd8cab0, 0.8);
   scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xfff0dc, 2.6);
   sun.position.set(20, 28, 14);
@@ -243,7 +244,7 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
   // ---------- Matériaux ----------
   const concreteTex = noiseTexture(150, 26, 256, 3);
   const MAT = {
-    ground: new THREE.MeshStandardMaterial({ color: 0x0d0d0f, roughness: 1 }),
+    ground: new THREE.MeshStandardMaterial({ color: 0xe6ddcb, roughness: 1 }),
     earth: new THREE.MeshStandardMaterial({ color: 0x3a2516, roughness: 1, transparent: true, opacity: 0 }),
     concrete: new THREE.MeshStandardMaterial({ color: 0xb9b6b0, map: concreteTex, roughness: 0.92 }),
     block: new THREE.MeshStandardMaterial({ color: 0x9d9a94, map: noiseTexture(140, 50, 128, 1), roughness: 0.97 }),
@@ -284,7 +285,7 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
   ground.receiveShadow = true;
   scene.add(ground);
 
-  const grid = new THREE.GridHelper(84, 84, 0x34343c, 0x17171b);
+  const grid = new THREE.GridHelper(84, 84, 0xbfb29a, 0xd7ccb8);
   (grid.material as THREE.Material).transparent = true;
   grid.position.y = 0.004;
   scene.add(grid);
@@ -296,7 +297,7 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
 
   // ---------- 00 · Courbes de niveau + balayage laser ----------
   const contours = new THREE.Group();
-  const contourMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 });
+  const contourMat = new THREE.LineBasicMaterial({ color: 0x8a7552, transparent: true, opacity: 0 });
   const contourLines: THREE.Line[] = [];
   for (let k = 0; k < 9; k++) {
     const pts: THREE.Vector3[] = [];
@@ -311,11 +312,11 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
     contours.add(l);
   }
   scene.add(contours);
-  const laser = new THREE.Mesh(new THREE.PlaneGeometry(0.08, 60), new THREE.MeshBasicMaterial({ color: 0xeaab51, transparent: true, opacity: 0, toneMapped: false, blending: THREE.AdditiveBlending, depthWrite: false }));
+  const laser = new THREE.Mesh(new THREE.PlaneGeometry(0.08, 60), new THREE.MeshBasicMaterial({ color: 0xeaab51, transparent: true, opacity: 0, toneMapped: false, depthWrite: false }));
   laser.rotation.x = -Math.PI / 2;
   laser.position.y = 0.03;
   scene.add(laser);
-  const laserGlow = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 60), new THREE.MeshBasicMaterial({ color: 0xeaab51, transparent: true, opacity: 0, toneMapped: false, blending: THREE.AdditiveBlending, depthWrite: false }));
+  const laserGlow = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 60), new THREE.MeshBasicMaterial({ color: 0xeaab51, transparent: true, opacity: 0, toneMapped: false, depthWrite: false }));
   laserGlow.rotation.x = -Math.PI / 2;
   laserGlow.position.y = 0.025;
   scene.add(laserGlow);
@@ -344,14 +345,14 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
     planPts.push(new THREE.Vector3(a[0], 0.02, a[1]), new THREE.Vector3(b[0], 0.02, b[1]));
   });
   const planGeo = new THREE.BufferGeometry().setFromPoints(planPts);
-  const planMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9 });
+  const planMat = new THREE.LineBasicMaterial({ color: 0x13233b, transparent: true, opacity: 0.9 });
   const plan = new THREE.LineSegments(planGeo, planMat);
   planGeo.setDrawRange(0, 0);
   scene.add(plan);
   const planCount = planPts.length;
 
   const axes = new THREE.Group();
-  const axisMat = new THREE.LineDashedMaterial({ color: 0xffffff, dashSize: 0.5, gapSize: 0.25, transparent: true, opacity: 0 });
+  const axisMat = new THREE.LineDashedMaterial({ color: 0x13233b, dashSize: 0.5, gapSize: 0.25, transparent: true, opacity: 0 });
   const labels: THREE.Sprite[] = [];
   GX.forEach((x, i) => {
     const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, 0.015, -8.5), new THREE.Vector3(x, 0.015, 8.5)]), axisMat);
@@ -660,7 +661,7 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
       return g;
     });
   }));
-  const ghostMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6, fog: true });
+  const ghostMat = new THREE.LineBasicMaterial({ color: 0x13233b, transparent: true, opacity: 0.6, fog: true });
   const ghost = new THREE.LineSegments(mergeGeometries(ghostGeos), ghostMat);
   scene.add(ghost);
   const ghostAccent = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(14, 0.01, 10)), new THREE.LineBasicMaterial({ color: 0xeaab51, transparent: true, opacity: 0.9 }));
@@ -714,7 +715,7 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
   const SUN_H = new THREE.Vector3(-0.55, 0, -0.835).normalize();
 
   // ---- 01b · Le plan se dresse en murs (hologramme) ----
-  const holoR = reveal(new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide }), UP);
+  const holoR = reveal(new THREE.MeshBasicMaterial({ color: 0x4f86c6, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide }), UP);
   const holoGeos = WALLS_GF.flatMap((w) => wallPieces({ ...w, y0: 0.02, h: 3.0 }, 0.04));
   const holo = new THREE.Mesh(mergeGeometries(holoGeos), holoR.mat);
   scene.add(holo);
@@ -1097,7 +1098,14 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
   });
 
   // ---- Application des extras (fonction pure de P et o) ----
-  let baseHemi = 0.55;
+  let baseHemi = 0.8;
+  const SKY = {
+    dayTop: C(0x86b8e4), dayHor: C(0xf4ecdf), dayBot: C(0xe9e0cf),
+    rainTop: C(0x7d8794), rainHor: C(0xb9bdc0), rainBot: C(0x9ea19f),
+    nightTop: C(0x08111f), nightHor: C(0x1b2a44), nightBot: C(0x0d1420),
+    dawnTop: C(0x14284a), dawnHor: C(0xf2a65a), dawnBot: C(0x3a2a1c),
+    groundDay: C(0xe6ddcb), groundNight: C(0x1a2131), groundDawn: C(0x8f7458),
+  };
   const applyExtras = (P: number, o: number) => {
     // hologramme : le plan se dresse en murs, puis s'efface
     const hu = seg(o, 0.15, 0.19), hd = seg(o, 0.2, 0.24);
@@ -1180,10 +1188,11 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
     // nuit puis lever du jour
     const night = ease(seg(o, 0.92, 0.99));
     const dawn = ease(seg(P, 0.905, 0.985));
-    const rainSky = rainK * 0.08;
-    skyU.top.value.setRGB(0.012 * night + rainSky, 0.016 * night + rainSky, 0.04 * night + rainSky * 1.2).lerp(C(0x0b1733), dawn);
-    skyU.horizon.value.setRGB(0.03 * night + rainSky, 0.04 * night + rainSky, 0.08 * night + rainSky * 1.2).lerp(C(0xf0a052), dawn);
-    skyU.bottom.value.setRGB(0, 0, 0).lerp(C(0x22160c), dawn);
+    skyU.top.value.copy(SKY.dayTop).lerp(SKY.rainTop, rainK * 0.85).lerp(SKY.nightTop, night).lerp(SKY.dawnTop, dawn);
+    skyU.horizon.value.copy(SKY.dayHor).lerp(SKY.rainHor, rainK * 0.8).lerp(SKY.nightHor, night).lerp(SKY.dawnHor, dawn);
+    skyU.bottom.value.copy(SKY.dayBot).lerp(SKY.rainBot, rainK * 0.8).lerp(SKY.nightBot, night).lerp(SKY.dawnBot, dawn);
+    // sol et grille suivent la lumière (sable le jour, bleu nuit la nuit)
+    MAT.ground.color.copy(SKY.groundDay).lerp(SKY.groundNight, Math.max(night * (1 - dawn), rainK * 0.35)).lerp(SKY.groundDawn, dawn);
     skyU.glow.value = dawn;
     starMat.opacity = 0.9 * night * (1 - dawn);
     stars.visible = starMat.opacity > 0.01;
@@ -1196,7 +1205,7 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
       sun.position.copy(SUN_H).multiplyScalar(40).setY(lerp(2, 18, dawn));
       sun.color.setRGB(1, lerp(0.62, 0.86, dawn), lerp(0.35, 0.66, dawn));
       sun.intensity = lerp(0.08, 2.6, dawn);
-      hemi.intensity = lerp(0.06, 0.42, dawn);
+      hemi.intensity = lerp(0.12, 0.5, dawn);
       hemi.color.setRGB(1, 0.86, 0.72);
       moon.intensity *= 1 - dawn;
       MAT.glow.opacity *= 1 - dawn * 0.9;
@@ -1207,16 +1216,16 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
       (scene as any).environmentIntensity = lerp(0.12, 0.3, dawn);
     } else {
       sun.position.set(20, 28, 14);
-      hemi.color.set(0xdfe8ff);
+      hemi.color.set(0xeaf2fb);
     }
     const headK = (P > 0.838 ? 1 : 0) * Math.max(night, 0.3) * (1 - dawn);
     headMat.color.setScalar(0.25 + 0.75 * headK);
     beams.forEach((b) => (b.intensity = 60 * headK));
     tailMat.color.setRGB(0.3 + 0.7 * headK, 0.05, 0.05);
     const fogC = (scene.fog as THREE.Fog).color;
-    fogC.copy(skyU.horizon.value).multiplyScalar(0.85);
+    fogC.copy(skyU.horizon.value).multiplyScalar(0.96);
     (scene.background as THREE.Color).copy(skyU.horizon.value);
-    renderer.toneMappingExposure = 1.05 + 0.1 * dawn;
+    renderer.toneMappingExposure = 1.0 + 0.1 * dawn;
     if (!finalOn()) orbit = 0;
     baseHemi = hemi.intensity;
   };
@@ -1409,7 +1418,7 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
     const night = ease(seg(p, 0.92, 0.99));
     sun.intensity = lerp(2.6, 0.08, night);
     sun.color.setHSL(lerp(0.09, 0.05, night), lerp(0.4, 0.9, night), 0.75);
-    hemi.intensity = lerp(0.55, 0.06, night);
+    hemi.intensity = lerp(0.8, 0.12, night);
     moon.intensity = 0.55 * night;
     MAT.glow.opacity = 0.95 * seg(p, 0.93, 0.98);
     warm.intensity = warm2.intensity = 28 * seg(p, 0.93, 0.98);

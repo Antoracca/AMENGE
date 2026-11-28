@@ -6,7 +6,7 @@ const path = Astro.url.pathname;
 
 <header class="nav" data-nav>
   <div class="nav-inner">
-    <a href="/" class="brand" aria-label="AM+Engineering — accueil"><Logo /></a>
+    <a href="/" class="brand" aria-label="AM Plus Engineering — accueil"><Logo class="logo-w" /><Logo tone="dark" class="logo-d" /></a>
 
     <nav class="links" aria-label="Navigation principale">
       {NAV.map((n) => (
@@ -19,7 +19,7 @@ const path = Astro.url.pathname;
         <span class="dot live"></span> Suivi chantier
       </a>
       <a href="/devis" class="btn small signal hide-mobile">Devis gratuit</a>
-      <button class="burger" aria-label="Ouvrir le menu" aria-expanded="false" data-burger>
+      <button class="burger" type="button" aria-label="Ouvrir le menu" aria-controls="site-menu" aria-expanded="false" data-burger>
         <span></span><span></span>
       </button>
     </div>
@@ -27,7 +27,7 @@ const path = Astro.url.pathname;
   <div class="progress" data-progress></div>
 </header>
 
-<div class="menu" data-menu aria-hidden="true">
+<div class="menu" id="site-menu" data-menu aria-hidden="true">
   <div class="menu-grid wrap">
     <nav class="menu-links">
       {[{ href: '/', label: 'Accueil' }, ...NAV, { href: '/devis', label: 'Devis' }, { href: '/rendez-vous', label: 'Rendez-vous' }, { href: '/suivi', label: 'Suivi chantier' }, { href: '/contact', label: 'Contact' }].map((n, i) => (
@@ -49,7 +49,25 @@ const path = Astro.url.pathname;
   .nav.scrolled { background: rgba(0,0,0,.72); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px); border-bottom-color: var(--hair-soft); }
   .nav.hidden { transform: translateY(-100%); }
   .nav-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-inline: var(--gutter); }
-  .brand { height: 38px; display: block; color: #fff; flex: 0 0 auto; }
+  .brand { height: 40px; display: block; color: #fff; flex: 0 0 auto; position: relative; text-decoration: none; }
+  .brand :global(.am-logo) { --lh: 40px; }
+  .brand :global(.logo-d) { display: none; }
+  /* barre claire : accueil sur ciel clair (posée par la page via body.nav-light) */
+  :global(body.nav-light:not(.menu-open-body)) .nav.scrolled { background: rgba(250,247,240,.78); border-bottom-color: rgba(19,35,59,.1); }
+  :global(body.nav-light) .brand :global(.logo-w) { display: none; }
+  :global(body.nav-light) .brand :global(.logo-d) { display: inline-flex; }
+  :global(body.nav-light) .links a { color: rgba(19,35,59,.72); }
+  :global(body.nav-light) .links a:hover, :global(body.nav-light) .links a.active { color: #13233b; }
+  :global(body.nav-light) .track { color: rgba(19,35,59,.75); }
+  :global(body.nav-light) .burger { border-color: rgba(19,35,59,.3); }
+  :global(body.nav-light) .actions :global(.btn.signal) { color: #13233b; }
+  :global(body.nav-light) .actions :global(.btn.signal:hover) { color: #13233b; }
+  :global(body.nav-light) .burger span { background: #13233b; }
+  :global(html.menu-open body.nav-light) .brand :global(.logo-w) { display: inline-flex; }
+  :global(html.menu-open body.nav-light) .brand :global(.logo-d) { display: none; }
+  :global(html.menu-open body.nav-light) .burger span { background: #fff; }
+  :global(html.menu-open body.nav-light) .burger { border-color: var(--hair); }
+  :global(html.menu-open) .nav { background: transparent !important; border-bottom-color: transparent !important; }
   .links { display: flex; gap: clamp(14px, 2vw, 30px); }
   .links a { font-family: var(--f-semi); font-weight: 600; font-size: 12.5px; letter-spacing: 1.6px; text-transform: uppercase; text-decoration: none; position: relative; padding-block: 8px; color: var(--white-mute); transition: color .3s; }
   .links a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--signal); transform: scaleX(0); transform-origin: right; transition: transform .45s var(--ease); }
@@ -58,20 +76,21 @@ const path = Astro.url.pathname;
   .actions { display: flex; align-items: center; gap: 16px; }
   .track { font-family: var(--f-semi); font-size: 12px; letter-spacing: 1.4px; text-transform: uppercase; text-decoration: none; display: inline-flex; gap: 8px; align-items: center; color: var(--white-mute); }
   .track:hover { color: #fff; }
-  .burger { display: none; width: 44px; height: 44px; border: 1px solid var(--hair); border-radius: 50%; background: transparent; cursor: pointer; position: relative; }
+  .burger { display: none; width: 44px; height: 44px; border: 1px solid var(--hair); border-radius: 50%; background: transparent; cursor: pointer; position: relative; z-index: 2; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   .burger span { position: absolute; left: 13px; right: 13px; height: 1.5px; background: #fff; transition: transform .4s var(--ease); }
   .burger span:first-child { top: 17px; } .burger span:last-child { top: 25px; }
-  .menu-open .burger span:first-child { transform: translateY(4px) rotate(45deg); }
-  .menu-open .burger span:last-child { transform: translateY(-4px) rotate(-45deg); }
+  :global(.menu-open) .burger span:first-child { transform: translateY(4px) rotate(45deg); }
+  :global(.menu-open) .burger span:last-child { transform: translateY(-4px) rotate(-45deg); }
   .progress { position: absolute; left: 0; bottom: -1px; height: 1px; width: 100%; background: var(--signal); transform-origin: left; transform: scaleX(0); }
 
-  .menu { position: fixed; inset: 0; z-index: 85; background: #000; padding-top: calc(var(--nav-h) + 24px); clip-path: inset(0 0 100% 0); transition: clip-path .8s var(--ease); overflow-y: auto; }
-  .menu-open .menu { clip-path: inset(0 0 0 0); }
+  .menu { position: fixed; inset: 0; z-index: 85; background: linear-gradient(160deg, #13233b 0%, #0b1626 70%); padding-top: calc(var(--nav-h) + 24px); clip-path: inset(0 0 100% 0); visibility: hidden; transition: clip-path .8s var(--ease), visibility 0s linear .8s; overflow-y: auto; overscroll-behavior: contain; }
+  :global(.menu-open) .menu { transition: clip-path .8s var(--ease), visibility 0s; }
+  :global(.menu-open) .menu { clip-path: inset(0 0 0 0); visibility: visible; }
   .menu-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 40px; padding-bottom: 48px; }
   .menu-links { display: grid; }
   .menu-links a { font-family: var(--f-display); font-weight: 700; text-transform: uppercase; font-size: clamp(30px, 5vw, 56px); letter-spacing: 1px; line-height: 1.12; text-decoration: none; display: flex; align-items: baseline; gap: 16px; border-bottom: 1px solid var(--hair-soft); padding-block: 6px; opacity: 0; transform: translateY(30px); transition: opacity .6s, transform .6s var(--ease), color .3s; transition-delay: calc(var(--i) * 40ms + 150ms); }
   .menu-links a:hover { color: var(--signal); }
-  .menu-open .menu-links a { opacity: 1; transform: none; }
+  :global(.menu-open) .menu-links a { opacity: 1; transform: none; }
   .menu-side { display: grid; align-content: start; gap: 16px; }
   .menu-side a.display-md { text-decoration: none; }
 
@@ -81,7 +100,9 @@ const path = Astro.url.pathname;
   }
   @media (max-width: 760px) {
     .menu-grid { grid-template-columns: 1fr; }
-    .brand { height: 32px; }
+    .brand { height: 34px; }
+    .brand :global(.am-logo) { --lh: 34px; }
+    .brand :global(.wm small) { display: none; }
   }
 </style>
 
@@ -102,10 +123,16 @@ const path = Astro.url.pathname;
   };
   addEventListener('scroll', onScroll, { passive: true });
   onScroll();
-  burger.addEventListener('click', () => {
-    const open = document.documentElement.classList.toggle('menu-open');
+  const setMenu = (open: boolean) => {
+    document.documentElement.classList.toggle('menu-open', open);
     burger.setAttribute('aria-expanded', String(open));
+    burger.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
     menu.setAttribute('aria-hidden', String(!open));
-    (window as any).__lenis?.[open ? 'stop' : 'start']();
-  });
+    document.documentElement.style.overflow = open ? 'hidden' : '';
+    nav.classList.remove('hidden');
+    (window as unknown as { __lenis?: { stop: () => void; start: () => void } }).__lenis?.[open ? 'stop' : 'start']();
+  };
+  burger.addEventListener('click', (e) => { e.stopPropagation(); setMenu(!document.documentElement.classList.contains('menu-open')); });
+  menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
 </script>

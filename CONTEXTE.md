@@ -1,14 +1,14 @@
 # AM+ Engineering : contexte du projet
 
 À lire en premier à chaque reprise. Ce fichier dit où on en est, ce qui est fait et ce qui reste, pour ne pas refaire deux fois le même travail.
-Dernière mise à jour : 27 novembre 2026.
+Dernière mise à jour : 28 novembre 2026.
 
 ## Le projet
 - **Client** : site vitrine d'AM+ Engineering (le « + » est un symbole), cabinet BTP, construction et architecture en Côte d'Ivoire. Le fondateur est un ami de l'utilisateur, avec un double diplôme d'architecte et d'ingénieur d'État.
 - **Données de démonstration** : numéros, adresse, RCCM, projets et avis sont fictifs, en attendant les vraies informations.
 - **Technique** : Astro 7 (statique), TypeScript, Three.js 0.187, GSAP + ScrollTrigger, Lenis.
 - **Design** : `DESIGN.md` (inspiré de SpaceX), plus des sections claires (`.light` / `.paper`) et un accent or `#eaab51` tiré du logo.
-- **Logos** : `public/logo/logo-am-plus-droite.png` (+ variante `-dark`), favicon `public/logo/favicon-am-plus-droite.png` (copié dans `public/favicon.png`).
+- **Logo** (28/11) : le client ne veut plus de « + ». Monogramme or `public/logo/am-mark.png` (tiré du logo client, + effacé) + logotype texte « AM Engineering / Architecture · Ingénierie BTP » composé dans `src/components/Logo.astro` (tons white / dark). Favicon et icône iPhone refaits sans le +. Anciennes images gardées dans `public/logo/`.
 - **Développement** : `npm run dev`, l'aperçu tourne sur le port 4322. Build : `npx astro build` (41 pages).
 
 ## Pages (toutes construites)

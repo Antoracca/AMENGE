@@ -297,13 +297,24 @@ const innovations = [
   .real-switch { display: inline-flex; gap: 4px; padding: 4px; border-radius: 24px; background: rgba(8,8,10,.55); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.18); }
   .real-switch button { border: 0; background: none; color: #ddd; font-family: var(--f-semi); font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; padding: 7px 14px; border-radius: 18px; cursor: pointer; }
   .real-switch button.on { background: #fff; color: #0b0b0d; }
-  .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+  /* Thème clair « ivoire, or et bleu lagune » ; passe en clair-sur-sombre la nuit et à l'aube (.build.dark) */
+  .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: #f4ecdf;
+    --white: #13233b; --white-mute: #3d4b61; --mute: #6b7588; --hair: rgba(19,35,59,.28); color: var(--white); transition: color .6s; }
+  .stage :global(.btn:not(.signal):hover) { color: #fff; }
+  .build.dark .stage { --white: #ffffff; --white-mute: #f0f0fa; --mute: #8a8a92; --hair: #3a3a3f; }
+  .build.dark .stage :global(.btn:not(.signal):hover) { color: #000; }
   .scene { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 60% 45%, transparent 45%, rgba(0,0,0,.65) 100%), linear-gradient(90deg, rgba(0,0,0,.55) 0%, transparent 45%); }
+  .vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 62% 42%, transparent 52%, rgba(244,236,223,.55) 100%), linear-gradient(90deg, rgba(244,236,223,.86) 0%, rgba(244,236,223,.45) 28%, transparent 48%); transition: opacity .8s; }
+  .vignette::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 60% 45%, transparent 45%, rgba(0,0,0,.6) 100%), linear-gradient(90deg, rgba(0,0,0,.55) 0%, transparent 45%); opacity: 0; transition: opacity .8s; }
+  .build.dark .vignette { background: none; }
+  .build.dark .vignette::after { opacity: 1; }
 
   .hero { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: clamp(90px, 13vh, 140px); pointer-events: none; }
   .hero a, .hero button { pointer-events: auto; }
-  .hero-eyebrow { margin-bottom: 22px; }
+  .hero-eyebrow { margin-bottom: 22px; color: #9a6a1f; }
+  .build.dark .hero-eyebrow { color: inherit; }
+  .hero-title { color: #13233b; }
+  .hero-title :global(.plus), .hero-title em { color: var(--signal); }
   .hero-title { font-size: clamp(48px, min(10.5vw, 15.5vh), 168px); line-height: .86; }
   .hl { display: block; overflow: hidden; }
   .hl > span { display: inline-block; transform: translateY(105%); transition: transform 1.3s var(--ease); }
@@ -332,7 +343,7 @@ const innovations = [
 
   .final { position: absolute; left: var(--gutter); bottom: clamp(110px, 18vh, 180px); display: grid; gap: 18px; justify-items: start; opacity: 0; transform: translateY(30px); transition: opacity .8s var(--ease), transform .8s var(--ease); pointer-events: none; }
   .final.on { opacity: 1; transform: none; pointer-events: auto; }
-  .final-hint { margin: 4px 0 0; color: rgba(255,255,255,.75); text-shadow: 0 1px 10px rgba(0,0,0,.6); }
+  .final-hint { margin: 4px 0 0; color: var(--white-mute); }
 
   @media (max-height: 720px) and (min-width: 901px) {
     .hud { gap: 5px; top: calc(var(--nav-h) + 12px); }
@@ -511,6 +522,11 @@ const innovations = [
   };
 
   let onEndRef: ((p: number) => void) | null = null;
+  let isDark = false;
+  let inBuild = true;
+  const syncNav = () => document.body.classList.toggle('nav-light', inBuild && !isDark);
+  syncNav();
+  ScrollTrigger.create({ trigger: build, start: 'top top', end: 'bottom 80px', onToggle: (self) => { inBuild = self.isActive || scrollY < 10; syncNav(); } });
   const fmt = (n: number, d = 0) => n.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
   const onFrame = (p: number, o = p) => {
     const heroOut = seg(p, 0.004, 0.035);
@@ -521,6 +537,8 @@ const innovations = [
     phaseEl.classList.toggle('on', active);
     hud.classList.toggle('on', p > 0.03 && p < 0.9);
     finalEl.classList.toggle('on', p >= 0.965);
+    const dark = p >= 0.84; // nuit, aube puis rendu final
+    if (dark !== isDark) { isDark = dark; build.classList.toggle('dark', dark); syncNav(); }
     onEndRef?.(p);
     let idx = PHASES.findIndex((P) => p >= P.t0 && p < P.t1);
     if (idx < 0) idx = PHASES.length - 1;
