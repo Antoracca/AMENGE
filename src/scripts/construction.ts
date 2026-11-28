@@ -986,7 +986,8 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
   //  - électricité : coffret CIE sur pilier → câble enterré → tableau près de l'entrée
   //    → circuits éclairage (plafonds) et prises (murs), mise à la terre.
   const ghostMats = [...new Set<THREE.Material>([renderR.mat, edgeR.mat, framesR.mat, slab1R.mat, slab2R.mat, roofR.mat, colsGF.r.mat, colsFF.r.mat, beamsGF.mat, beamsFF.mat, MAT.steel, MAT.wood, MAT.block, MAT.alu, MAT.concrete])];
-  const ghostBase = new Map(ghostMats.map((m) => [m, { t: m.transparent, o: m.opacity, d: m.depthWrite }]));
+  const ghostBase = new Map(ghostMats.map((m) => [m, { t: m.transparent, o: m.opacity, d: m.depthWrite, c: ((m as THREE.MeshStandardMaterial).color ?? new THREE.Color(0xffffff)).clone() }]));
+  const GHOST_TINT = new THREE.Color(0xc4dcf2);
   let ghostOn = false;
   const setGhost = (k: number) => {
     const on = k > 0.002;
@@ -996,15 +997,16 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
         const b = ghostBase.get(m)!;
         m.transparent = on ? true : b.t;
         m.depthWrite = on ? false : b.d;
-        if (!on) m.opacity = b.o;
+        if (!on) { m.opacity = b.o; (m as THREE.MeshStandardMaterial).color?.copy(b.c); }
         m.needsUpdate = true;
       }
     }
     if (!on) return;
     for (const m of ghostMats) {
       const b = ghostBase.get(m)!;
-      const floor = m === edgeR.mat ? 0.45 : m === MAT.wood ? 0.18 : 0.09;
+      const floor = m === edgeR.mat ? 0.3 : m === MAT.wood ? 0.14 : 0.07;
       m.opacity = lerp(b.o, Math.min(b.o, floor), k);
+      (m as THREE.MeshStandardMaterial).color?.copy(b.c).lerp(GHOST_TINT, k);
     }
   };
 
@@ -1026,12 +1028,26 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
     return out;
   };
   const V3 = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
-  const netMat = (color: number, emissive: number) => new THREE.MeshStandardMaterial({ color, emissive, emissiveIntensity: 0.7, roughness: 0.35, metalness: 0.1 });
-  const coldR = reveal(netMat(0x2f8cff, 0x0b46b8), UP);
-  const hotR = reveal(netMat(0xe8493b, 0x8f1a10), UP);
-  const drainR = reveal(netMat(0xc3c8cf, 0x3b4048), UP);
-  const elecR = reveal(netMat(0xffb547, 0x8a5200), UP);
+  const flowTime = { value: 0 };
+  const netMat = (color: number, emissive: number) => new THREE.MeshStandardMaterial({ color, emissive, emissiveIntensity: 0.55, roughness: 0.3, metalness: 0.15 });
+  const flowing = <R extends { mat: THREE.MeshStandardMaterial }>(r: R, speed: number, freq: number): R => {
+    const sp = { value: speed }, fq = { value: freq };
+    r.mat.onBeforeCompile = (sh) => {
+      sh.uniforms.uFlowT = flowTime; sh.uniforms.uFlowS = sp; sh.uniforms.uFlowF = fq;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vFlowP;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvFlowP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vFlowP; uniform float uFlowT, uFlowS, uFlowF;')
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nfloat fw = fract((vFlowP.x * 0.55 + vFlowP.y + vFlowP.z * 0.45) * uFlowF - uFlowT * uFlowS);\ntotalEmissiveRadiance *= 0.55 + 2.2 * smoothstep(0.78, 1.0, fw);');
+    };
+    r.mat.customProgramCacheKey = () => 'flow';
+    return r;
+  };
+  const coldR = flowing(reveal(netMat(0x2f8cff, 0x0b46b8), UP), 0.9, 0.5);
+  const hotR = flowing(reveal(netMat(0xe8493b, 0x8f1a10), UP), 0.9, 0.5);
+  const drainR = flowing(reveal(netMat(0xb7bec7, 0x3b4048), UP), -0.5, 0.35);
+  const elecR = flowing(reveal(netMat(0xffb547, 0x8a5200), UP), 1.8, 0.7);
   const earthR = reveal(netMat(0x9ccc3a, 0x3d5a10), UP);
+  const climR = flowing(reveal(netMat(0x2bb3a3, 0x0d5d55), UP), 0.7, 0.45);
 
   const GW = -6.72; // face intérieure du mur gauche
   const GT = -4.25; // gaine technique (angle arrière gauche)
@@ -1087,8 +1103,14 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
   const electric = mergeGeometries(elecGeos);
   const earth = mergeGeometries([...tube([V3(EP.x - 0.12, EP.y - 0.4, 4.72), V3(EP.x - 0.12, 0.07, 4.85), V3(8.1, 0.07, 6.2), V3(8.1, -0.6, 6.2)], 0.014)]);
 
+  // climatisation : 4 splits (séjour, cuisine, 2 chambres) reliés aux groupes extérieurs posés contre le mur arrière
+  const SPLITS = [V3(1.5, FL1 - 0.45, -4.62), V3(-3.4, FL1 - 0.45, -4.62), V3(-2.4, ROOF - 0.45, -4.62), V3(1.0, ROOF - 0.45, -4.62)];
+  const clim = mergeGeometries(SPLITS.flatMap((p, i) => {
+    const ox = 3.6 + i * 1.05;
+    return tube([V3(p.x + 0.3, p.y, -4.72), V3(p.x + 0.3, p.y, -5.12), V3(p.x + 0.3, 0.75 + (i % 2) * 0.05, -5.12), V3(ox, 0.75 + (i % 2) * 0.05, -5.12), V3(ox, 0.55, -5.35)], 0.02);
+  }));
   const nets = new THREE.Group();
-  nets.add(new THREE.Mesh(cold, coldR.mat), new THREE.Mesh(hot, hotR.mat), new THREE.Mesh(drain, drainR.mat), new THREE.Mesh(electric, elecR.mat), new THREE.Mesh(earth, earthR.mat));
+  nets.add(new THREE.Mesh(cold, coldR.mat), new THREE.Mesh(hot, hotR.mat), new THREE.Mesh(drain, drainR.mat), new THREE.Mesh(electric, elecR.mat), new THREE.Mesh(earth, earthR.mat), new THREE.Mesh(clim, climR.mat));
   nets.visible = false;
   scene.add(nets);
 
@@ -1130,6 +1152,18 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
     box(eqIn, 0.38, 0.42, 0.6, white, -6.4, FL0, 3.95);
     box(eqIn, 0.38, 0.42, 0.6, white, -6.4, FL1, 2.4);
     box(eqIn, 0.45, 0.12, 0.35, white, -6.45, FL0 + 0.75, 3.2);
+    // baignoire, vasque, évier et plan de cuisine (le mobilier est masqué pendant la radiographie)
+    box(eqIn, 1.6, 0.55, 0.75, white, -6.0, FL1, 1.2);
+    box(eqIn, 0.9, 0.85, 0.5, white, -6.3, FL1, 3.6);
+    box(eqIn, 3.6, 0.9, 0.62, white, -4.4, FL0, -4.45);
+    box(eqIn, 0.6, 0.06, 0.42, dark, -4.4, FL0 + 0.9, -4.45);
+    // climatisation : unités intérieures murales et groupes extérieurs
+    for (const p of SPLITS) box(eqIn, 0.92, 0.3, 0.22, white, p.x, p.y - 0.15, -4.55);
+    for (let i = 0; i < SPLITS.length; i++) {
+      const ox = 3.6 + i * 1.05;
+      box(eqOut, 0.82, 0.55, 0.32, white, ox, 0.2, -5.45);
+      const fan = new THREE.Mesh(new THREE.CircleGeometry(0.2, 20), dark); fan.position.set(ox - 0.12, 0.47, -5.62); fan.rotation.y = Math.PI; eqOut.add(fan);
+    }
     // points lumineux et prises
     for (const [x, y, z] of lights) { const d = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.04, 20), glowW); d.position.set(x, y, z); eqIn.add(d); }
     for (const [x, y, z] of sockets) box(eqIn, Math.abs(z) > 4.5 ? 0.1 : 0.03, 0.1, Math.abs(z) > 4.5 ? 0.03 : 0.1, white, x, y - 0.05, z);
@@ -1138,36 +1172,57 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
   scene.add(eqOut, eqIn);
 
   // étiquettes (toujours lisibles à travers les murs)
-  const labelSprite = (text: string, x: number, y: number, z: number) => {
+  const leaderMat = new THREE.LineBasicMaterial({ color: 0x13233b, transparent: true, opacity: 0, depthTest: false });
+  const leaders: THREE.Line[] = [];
+  const labelSprite = (text: string, x: number, y: number, z: number, dot = '#eaab51', anchor?: THREE.Vector3, win: [number, number] = [0.745, 0.8]) => {
     const c = document.createElement('canvas');
     c.width = 640; c.height = 112;
     const g = c.getContext('2d')!;
-    g.font = '600 46px "Barlow Semi Condensed", "Barlow", Arial, sans-serif';
-    const w = Math.min(c.width - 4, g.measureText(text).width + 72);
-    g.fillStyle = 'rgba(8,8,10,.82)';
-    g.beginPath(); g.roundRect(2, 14, w, 84, 42); g.fill();
-    g.fillStyle = '#eaab51'; g.beginPath(); g.arc(44, 56, 10, 0, Math.PI * 2); g.fill();
-    g.fillStyle = '#ffffff'; g.fillText(text, 66, 72);
+    g.font = '600 44px "Barlow Semi Condensed", "Barlow", Arial, sans-serif';
+    const w = Math.min(c.width - 4, g.measureText(text).width + 78);
+    g.fillStyle = 'rgba(255,255,255,.94)';
+    g.beginPath(); g.roundRect(2, 14, w, 84, 14); g.fill();
+    g.strokeStyle = 'rgba(19,35,59,.35)'; g.lineWidth = 3; g.stroke();
+    g.fillStyle = dot; g.beginPath(); g.roundRect(18, 30, 14, 52, 7); g.fill();
+    g.fillStyle = '#13233b'; g.fillText(text, 50, 71);
+    if (anchor) {
+      const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([anchor, new THREE.Vector3(x, y, z)]), leaderMat.clone());
+      l.renderOrder = 19; leaders.push(l);
+      const pin = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), new THREE.MeshBasicMaterial({ color: 0x13233b, depthTest: false, transparent: true }));
+      pin.position.copy(anchor); pin.renderOrder = 19; l.add(pin);
+    }
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false, opacity: 0 }));
-    s.center.set(0.06, 0.5);
-    s.scale.set(3.4, 3.4 * (c.height / c.width), 1);
+    // taille constante à l'écran, quelle que soit la distance de la caméra
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false, opacity: 0, sizeAttenuation: false }));
+    s.center.set(0.03, 0.5);
+    s.scale.set(0.235, 0.235 * (c.height / c.width), 1);
     s.position.set(x, y, z);
     s.renderOrder = 20;
+    s.userData.win = win;
+    s.userData.leader = anchor ? leaders[leaders.length - 1] : null;
     return s;
   };
   const netLabels = new THREE.Group();
   netLabels.add(
-    labelSprite('Compteur électrique CIE', 8.9, 2.15, 8.6),
-    labelSprite('Compteur d’eau SODECI', 7.2, 0.95, 9.9),
-    labelSprite('Tableau électrique', EP.x + 0.4, EP.y + 0.9, 4.9),
-    labelSprite('Chauffe-eau', -6.0, FL0 + 1.75, -3.4),
-    labelSprite('Réserve + surpresseur', -8.1, 1.95, -3.5),
-    labelSprite('Chute eaux usées', GW - 0.6, FL1 + 1.6, SZ),
-    labelSprite('Fosse septique', -8.3, 0.9, 8.4),
+    labelSprite('Compteur électrique CIE', 9.6, 3.2, 8.6, '#ffb547', V3(8.6, 1.05, 8.3), [0.742, 0.766]),
+    labelSprite('Compteur d’eau SODECI', 7.6, 2.0, 11.0, '#2f8cff', V3(7.8, 0.15, 9.4), [0.742, 0.766]),
+    labelSprite('Tableau électrique', 3.6, FL0 + 2.6, 6.2, '#ffb547', V3(EP.x, EP.y, 4.8), [0.745, 0.768]),
+    labelSprite('Chauffe-eau 200 L', -8.6, FL0 + 2.4, -2.2, '#e8493b', V3(-6.3, FL0 + 0.9, -3.4), [0.758, 0.8]),
+    labelSprite('Réserve 1 000 L + surpresseur', -11.8, 2.6, -4.2, '#2f8cff', V3(-8.4, 1.2, -3.5), [0.772, 0.8]),
+    labelSprite('Chute eaux usées Ø100', -10.2, FL1 + 2.2, SZ + 1.2, '#b7bec7', V3(GW, FL1 + 1.0, SZ), [0.754, 0.78]),
+    labelSprite('Fosse septique + puisard', -12.0, 1.4, 9.6, '#b7bec7', V3(-8.6, 0.3, 8.0), [0.754, 0.778]),
+    labelSprite('Climatisation : 4 splits', 6.4, 2.4, -7.6, '#2bb3a3', V3(5.2, 0.6, -5.45), [0.774, 0.8]),
   );
+  netLabels.add(...leaders);
   netLabels.visible = false;
   scene.add(netLabels);
+  const scanMat = new THREE.MeshBasicMaterial({ color: 0xeaab51, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+  const scanPlane = new THREE.Mesh(new THREE.PlaneGeometry(16.5, 12.5), scanMat);
+  scanPlane.rotation.x = -Math.PI / 2;
+  const scanEdge = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(16.5, 12.5)), new THREE.LineBasicMaterial({ color: 0xc8871f, transparent: true, opacity: 0 }));
+  scanPlane.add(scanEdge);
+  scanPlane.visible = false;
+  scene.add(scanPlane);
 
   // ---- Fin : le quartier prend vie (villas voisines qui s'élèvent, rue, lampadaires) ----
   const nbGlow = new THREE.MeshBasicMaterial({ color: 0xffc983, transparent: true, opacity: 0, toneMapped: false });
@@ -1311,7 +1366,7 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
     rainTop: C(0x7d8794), rainHor: C(0xb9bdc0), rainBot: C(0x9ea19f),
     nightTop: C(0x08111f), nightHor: C(0x1b2a44), nightBot: C(0x0d1420),
     dawnTop: C(0x14284a), dawnHor: C(0xf2a65a), dawnBot: C(0x3a2a1c),
-    groundDay: C(0xe6ddcb), groundNight: C(0x1a2131), groundDawn: C(0x8f7458),
+    groundDay: C(0xe6ddcb), groundNight: C(0x1a2131), groundDawn: C(0x8f7458), groundTech: C(0xdce6ef),
   };
   const applyExtras = (P: number, o: number) => {
     // hologramme : le plan se dresse en murs, puis s'efface
@@ -1386,8 +1441,16 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
     setGhost(cutK);
     if ('intensity' in sun.shadow) (sun.shadow as unknown as { intensity: number }).intensity = 1 - 0.8 * cutK;
     sun.intensity *= 1 - 0.35 * cutK;
-    interior.visible = cutK > 0.05;
+    interior.visible = false; // le mobilier brouille la lecture : seuls les appareils sanitaires restent
     nets.visible = cutK > 0.02;
+    // trait de la maquette (fil de fer bleu nuit) pour lire les volumes à travers
+    if (cutK > 0.002) { ghost.visible = true; ghostMat.opacity = Math.max(ghostMat.opacity, 0.42 * cutK); }
+    // scanner : le plan doré monte du sol jusqu'au toit pendant que les réseaux apparaissent
+    const scanK = seg(P, 0.73, 0.772);
+    scanPlane.visible = scanK > 0 && scanK < 1 && cutK > 0.05;
+    scanPlane.position.set(0, lerp(-0.2, ROOF + 1.2, ease(scanK)), 0);
+    scanMat.opacity = 0.13 * Math.sin(scanK * Math.PI);
+    (scanEdge.material as THREE.LineBasicMaterial).opacity = 0.9 * Math.sin(scanK * Math.PI);
     eqIn.visible = cutK > 0.02;
     eqOut.visible = P > 0.722;
     // les réseaux « poussent » depuis le sol : d'abord l'eau et l'évacuation, puis l'électricité
@@ -1397,9 +1460,20 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
     drainR.set(grow(0.736, 0.762));
     elecR.set(grow(0.746, 0.772));
     earthR.set(grow(0.75, 0.772));
-    const lk = ease(seg(P, 0.752, 0.766)) * (1 - cOut2);
+    climR.set(grow(0.752, 0.775));
+    const lk = ease(seg(P, 0.74, 0.746)) * (1 - cOut2);
     netLabels.visible = lk > 0.01;
-    for (const s of netLabels.children as THREE.Sprite[]) (s.material as THREE.SpriteMaterial).opacity = lk;
+    // chaque étiquette n'apparaît que lorsque son équipement est face à la caméra
+    for (const ch of netLabels.children) {
+      const sp = ch as THREE.Sprite;
+      if (!sp.isSprite) continue;
+      const [wa, wb] = sp.userData.win as [number, number];
+      const k = (lk > 0 ? 1 : 0) * ease(seg(P, wa, wa + 0.006)) * (1 - seg(P, wb - 0.006, wb)) * (1 - cOut2);
+      (sp.material as THREE.SpriteMaterial).opacity = k;
+      sp.visible = k > 0.01;
+      const ld = sp.userData.leader as THREE.Line | null;
+      if (ld) { (ld.material as THREE.LineBasicMaterial).opacity = 0.75 * k; ((ld.children[0] as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity = k; ld.visible = k > 0.01; }
+    }
 
     // quartier : les villas voisines s'élèvent, la rue et les lampadaires apparaissent
     for (const r of ringObjs) {
@@ -1426,7 +1500,7 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
     skyU.horizon.value.copy(SKY.dayHor).lerp(SKY.rainHor, rainK * 0.8).lerp(SKY.nightHor, night).lerp(SKY.dawnHor, dawn);
     skyU.bottom.value.copy(SKY.dayBot).lerp(SKY.rainBot, rainK * 0.8).lerp(SKY.nightBot, night).lerp(SKY.dawnBot, dawn);
     // sol et grille suivent la lumière (sable le jour, bleu nuit la nuit)
-    MAT.ground.color.copy(SKY.groundDay).lerp(SKY.groundNight, Math.max(night * (1 - dawn), rainK * 0.35)).lerp(SKY.groundDawn, dawn);
+    MAT.ground.color.copy(SKY.groundDay).lerp(SKY.groundNight, Math.max(night * (1 - dawn), rainK * 0.35)).lerp(SKY.groundDawn, dawn).lerp(SKY.groundTech, cutK * 0.85);
     skyU.glow.value = dawn;
     starMat.opacity = 0.9 * night * (1 - dawn);
     nbGlow.opacity = Math.max(0.15, night) * (1 - dawn * 0.85) * (P > 0.8 ? 1 : 0);
@@ -1625,6 +1699,7 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
       craneLoad.position.set(trolley.position.x, localHook - 1.3, 0);
       craneLoad.visible = loadOn;
     }
+    if (nets.visible) flowTime.value = t;
     // toupie qui tourne
     if (mixer.visible) drum.rotateY(dt * 2.2);
     // ouvriers qui s'activent
@@ -1646,8 +1721,9 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
     { t: 0.5107, p: [19, 8.5, 22], l: [0, 3, 0] },
     { t: 0.6195, p: [-22, 20, 19], l: [-2, 6.5, -1] },
     { t: 0.7, p: [15, 5.5, 26], l: [0, 3.2, 1] },
-    { t: 0.755, p: [17, 11.5, 28], l: [1.5, 2.2, 2.5] },
-    { t: 0.79, p: [-18, 11.5, 22], l: [-2.5, 2.4, 1] },
+    { t: 0.737, p: [17, 12, 28], l: [1.5, 2.2, 2.5] },
+    { t: 0.762, p: [-18, 9.5, 17.5], l: [-4, 2.6, 0] },
+    { t: 0.786, p: [-23, 12.5, -7], l: [-2.5, 2.2, -1] },
     { t: 0.84, p: [17, 6, 28], l: [3, 2.5, 4] },
     { t: 0.89, p: [27, 5.5, 22], l: [6, 1.8, 5] },
     { t: 0.95, p: [22, 3.8, 29], l: [-2, 4.2, 0] },

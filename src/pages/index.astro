@@ -52,6 +52,15 @@ const innovations = [
         <p class="lead" data-ph-text></p>
       </div>
 
+      <aside class="legend" data-legend aria-label="Légende des réseaux">
+        <p class="micro">Réseaux</p>
+        <span><i style="--c:#2f8cff"></i>Eau froide</span>
+        <span><i style="--c:#e8493b"></i>Eau chaude</span>
+        <span><i style="--c:#b7bec7"></i>Évacuations</span>
+        <span><i style="--c:#ffb547"></i>Électricité</span>
+        <span><i style="--c:#2bb3a3"></i>Climatisation</span>
+      </aside>
+
       <aside class="hud" data-hud aria-hidden="true">
         <div class="tag big"><span>Avancement</span><b class="num"><span data-m="pct">0</span>%</b></div>
         <div class="tag"><span>Jour</span><b class="num">J+<span data-m="day">0</span></b></div>
@@ -335,6 +344,12 @@ const innovations = [
 
   .hud { position: absolute; right: var(--gutter); top: calc(var(--nav-h) + 20px); display: flex; flex-direction: column; align-items: flex-end; gap: 8px; opacity: 0; transition: opacity .6s; }
   .hud.on { opacity: 1; }
+  .legend { position: absolute; right: var(--gutter); bottom: clamp(40px, 8vh, 96px); display: grid; gap: 7px; padding: 14px 16px; border-radius: 10px; background: rgba(255,255,255,.82); backdrop-filter: blur(8px); border: 1px solid rgba(19,35,59,.12); color: #13233b; opacity: 0; transform: translateY(12px); transition: opacity .5s, transform .5s var(--ease); pointer-events: none; }
+  .legend.on { opacity: 1; transform: none; }
+  .legend .micro { margin: 0 0 2px; color: #6b7588; }
+  .legend span { display: flex; align-items: center; gap: 10px; font-family: var(--f-semi); font-size: 12px; letter-spacing: .8px; text-transform: uppercase; }
+  .legend i { width: 22px; height: 5px; border-radius: 3px; background: var(--c); box-shadow: 0 0 8px var(--c); }
+  @media (max-width: 900px) { .legend { display: none; } }
   .tag { display: inline-flex; align-items: baseline; gap: 12px; background: var(--signal); color: #0b0b0d; padding: 6px 12px 5px; border-radius: 3px; }
   .tag span { font-family: var(--f-semi); font-weight: 600; font-size: 11px; letter-spacing: 1.4px; text-transform: uppercase; }
   .tag b { font-family: var(--f-display); font-weight: 700; font-size: 19px; letter-spacing: .4px; }
@@ -504,6 +519,7 @@ const innovations = [
   const phaseEl = build.querySelector<HTMLElement>('[data-phase]')!;
   const hud = build.querySelector<HTMLElement>('[data-hud]')!;
   const finalEl = build.querySelector<HTMLElement>('[data-final]')!;
+  const legendEl = build.querySelector<HTMLElement>('[data-legend]')!;
   const $ = (k: string) => build.querySelector<HTMLElement>(`[data-m="${k}"]`)!;
   const M = { pct: $('pct'), day: $('day'), beton: $('beton'), agglo: $('agglo'), acier: $('acier'), team: $('team') };
   const ph = { t: build.querySelector<HTMLElement>('[data-ph-title]')!, x: build.querySelector<HTMLElement>('[data-ph-text]')! };
@@ -535,7 +551,8 @@ const innovations = [
     hero.style.visibility = heroOut >= 1 ? 'hidden' : 'visible';
     const active = p > 0.03 && p < 0.965;
     phaseEl.classList.toggle('on', active);
-    hud.classList.toggle('on', p > 0.03 && p < 0.9);
+    hud.classList.toggle('on', p > 0.03 && p < 0.9 && !(p > 0.735 && p < 0.79));
+    legendEl.classList.toggle('on', p > 0.738 && p < 0.79);
     finalEl.classList.toggle('on', p >= 0.965);
     const dark = p >= 0.84; // nuit, aube puis rendu final
     if (dark !== isDark) { isDark = dark; build.classList.toggle('dark', dark); syncNav(); }
