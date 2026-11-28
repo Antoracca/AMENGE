@@ -201,7 +201,8 @@ function wallBlocks(w: Wall, out: { m: THREE.Matrix4; y: number; u: number }[]) 
 export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number, o: number) => void) {
   const small = innerWidth < 760;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', alpha: false });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 1.75));
+  const maxDpr = Math.min(devicePixelRatio, 1.5);
+  renderer.setPixelRatio(maxDpr);
   renderer.shadowMap.enabled = !small;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -364,7 +365,7 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
     l.computeLineDistances(); axes.add(l);
     const s = bubble('ABC'[i]); s.position.set(-11.4, 0.05, z); labels.push(s); axes.add(s);
   });
-  scene.add(axes);
+  // axes numérotés (1-2-3-4, A-B-C) retirés à la demande du client : jugés superflus
 
   const stakes: THREE.Group[] = [];
   for (const x of GX) for (const z of GZ) {
@@ -788,33 +789,136 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
   scene.add(mixer);
   const MIX_A = new THREE.Vector3(-36, 0, 15), MIX_B = new THREE.Vector3(-12, 0, 7.8);
 
-  // ---- Ouvriers ----
-  const mkWorker = (vest: number, helmet: number) => {
-    const g = new THREE.Group();
-    const pants = new THREE.MeshStandardMaterial({ color: 0x1f2a3a, roughness: 0.8 });
-    const vestM = new THREE.MeshStandardMaterial({ color: vest, roughness: 0.6 });
-    const skin = new THREE.MeshStandardMaterial({ color: 0x5a3a26, roughness: 0.8 });
-    const part = (geo: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z = 0, rz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.z = rz; o.castShadow = true; g.add(o); return o; };
-    for (const x of [-0.1, 0.1]) part(new THREE.CylinderGeometry(0.075, 0.065, 0.82, 8), pants, x, 0.41);
-    for (const x of [-0.1, 0.1]) part(new THREE.BoxGeometry(0.13, 0.08, 0.24), new THREE.MeshStandardMaterial({ color: 0x2a1c12 }), x, 0.04, 0.04);
-    part(new THREE.CapsuleGeometry(0.19, 0.36, 4, 10), vestM, 0, 1.07);
-    part(new THREE.BoxGeometry(0.4, 0.05, 0.3), new THREE.MeshBasicMaterial({ color: 0xe8e8e8, toneMapped: false }), 0, 1.0);
-    for (const s of [-1, 1]) part(new THREE.CylinderGeometry(0.055, 0.05, 0.62, 8), vestM, s * 0.26, 1.02, 0, s * 0.18);
-    part(new THREE.SphereGeometry(0.12, 12, 10), skin, 0, 1.5);
-    const hat = part(new THREE.SphereGeometry(0.15, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: helmet, roughness: 0.35 }), 0, 1.55);
-    part(new THREE.CylinderGeometry(0.19, 0.19, 0.02, 14), hat.material as THREE.Material, 0, 1.555);
-    g.scale.setScalar(0.001);
-    scene.add(g);
-    return g;
+  // ---- Ouvriers et encadrement : silhouettes articulées, géométries et matériaux partagés ----
+  // Rôles : walk / carry (se déplacent), hammer (frappe), shovel (pellette), point (donne des consignes),
+  // plan (architecte qui lit le plan), tablet (conducteur de travaux), idle.
+  type Role = 'walk' | 'carry' | 'hammer' | 'shovel' | 'point' | 'plan' | 'tablet' | 'idle';
+  const WG = {
+    leg: new THREE.CylinderGeometry(0.075, 0.062, 0.82, 8).translate(0, -0.41, 0),
+    boot: new THREE.BoxGeometry(0.13, 0.08, 0.25).translate(0, -0.82, 0.04),
+    torso: new THREE.CapsuleGeometry(0.19, 0.34, 4, 10),
+    band: new THREE.BoxGeometry(0.4, 0.045, 0.3),
+    arm: new THREE.CylinderGeometry(0.055, 0.048, 0.6, 8).translate(0, -0.3, 0),
+    hand: new THREE.SphereGeometry(0.055, 8, 6).translate(0, -0.62, 0),
+    head: new THREE.SphereGeometry(0.12, 12, 10),
+    hat: new THREE.SphereGeometry(0.15, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2),
+    brim: new THREE.CylinderGeometry(0.19, 0.19, 0.02, 14),
+    plan: new THREE.PlaneGeometry(0.62, 0.44),
+    tablet: new THREE.BoxGeometry(0.26, 0.02, 0.19),
+    handle: new THREE.CylinderGeometry(0.018, 0.018, 0.34, 6),
+    hammerHead: new THREE.BoxGeometry(0.14, 0.05, 0.05),
+    shovel: new THREE.CylinderGeometry(0.018, 0.018, 1.1, 6),
+    blade: new THREE.BoxGeometry(0.22, 0.02, 0.26),
+    block: new THREE.BoxGeometry(0.4, 0.2, 0.2),
   };
-  const crews: { g: THREE.Group; a: number; b: number; base: THREE.Vector3; ry: number }[] = [];
-  const crew = (x: number, y: number, z: number, a: number, b: number, ry = 0, vest = 0xff7a1a, helmet = 0xf6c90e) => {
-    const g = mkWorker(vest, helmet); g.position.set(x, y, z); g.rotation.y = ry;
-    crews.push({ g, a, b, base: new THREE.Vector3(x, y, z), ry });
+  const matCache = new Map<number, THREE.MeshStandardMaterial>();
+  const WM = (color: number, rough = 0.7) => {
+    if (!matCache.has(color)) matCache.set(color, new THREE.MeshStandardMaterial({ color, roughness: rough }));
+    return matCache.get(color)!;
   };
-  crew(-8.6, 0, 3.2, 0.19, 0.47, 1.2); crew(8.4, 0, -2.4, 0.2, 0.47, -1.4); crew(3.4, 0, 6.6, 0.21, 0.47, 3.0, 0xffffff, 0xffffff); crew(-4.5, 0, -6.6, 0.22, 0.47, 0.2);
-  crew(4.6, FL1, 2.1, 0.43, 0.62, -2.2); crew(5.6, FL1, -3.2, 0.44, 0.62, 2.6, 0xffffff, 0xffffff); crew(-4.2, FL0, 2.2, 0.48, 0.62, 0.6);
-  crew(-5.2, ROOF, -3.1, 0.62, 0.72, 0.9); crew(0.4, ROOF, 3.3, 0.63, 0.72, -2.4, 0xffffff, 0xffffff);
+  const bandMat = new THREE.MeshBasicMaterial({ color: 0xe8e8e8, toneMapped: false });
+  const paperMat = new THREE.MeshStandardMaterial({ color: 0xf2f4f6, roughness: 0.9, side: THREE.DoubleSide });
+  type Worker = { root: THREE.Group; body: THREE.Group; legL: THREE.Group; legR: THREE.Group; armL: THREE.Group; armR: THREE.Group; role: Role; a: number; b: number; path?: THREE.Vector3[]; s: number; speed: number; ry: number; base: THREE.Vector3; seed: number; look?: THREE.Vector3 };
+  const workers: Worker[] = [];
+  const mkWorker = (o: { vest?: number; helmet?: number; shirt?: number; pants?: number; skin?: number; prop?: 'plan' | 'tablet' | 'hammer' | 'shovel' | 'block' }) => {
+    const root = new THREE.Group();
+    const hip = 0.86;
+    const pants = WM(o.pants ?? 0x23314a, 0.85), boot = WM(0x2a1c12, 0.9), skin = WM(o.skin ?? 0x5a3a26, 0.8);
+    const top = WM(o.vest ?? 0xff7a1a, 0.6);
+    const mesh = (g: THREE.BufferGeometry, m: THREE.Material, parent: THREE.Object3D, x = 0, y = 0, z = 0) => { const k = new THREE.Mesh(g, m); k.position.set(x, y, z); k.castShadow = true; parent.add(k); return k; };
+    const leg = (x: number) => { const p = new THREE.Group(); p.position.set(x, hip, 0); mesh(WG.leg, pants, p); mesh(WG.boot, boot, p); root.add(p); return p; };
+    const legL = leg(-0.1), legR = leg(0.1);
+    const body = new THREE.Group(); body.position.y = hip; root.add(body);
+    mesh(WG.torso, top, body, 0, 0.2);
+    if (!o.shirt) mesh(WG.band, bandMat, body, 0, 0.14);
+    mesh(WG.head, skin, body, 0, 0.64);
+    const hatM = WM(o.helmet ?? 0xf6c90e, 0.35);
+    mesh(WG.hat, hatM, body, 0, 0.69); mesh(WG.brim, hatM, body, 0, 0.695);
+    const arm = (s: number) => { const p = new THREE.Group(); p.position.set(s * 0.255, 0.44, 0); p.rotation.z = s * 0.12; mesh(WG.arm, top, p); mesh(WG.hand, skin, p); body.add(p); return p; };
+    const armL = arm(-1), armR = arm(1);
+    if (o.prop === 'plan') { const pl = mesh(WG.plan, paperMat, armR, -0.24, -0.62, 0.05); pl.rotation.set(-1.2, 0, 0); }
+    if (o.prop === 'tablet') mesh(WG.tablet, WM(0x1b1d22, 0.4), armR, 0, -0.64, 0.06);
+    if (o.prop === 'hammer') { const h = mesh(WG.handle, WM(0x8a5a32), armR, 0, -0.7, 0.12); h.rotation.x = Math.PI / 2; mesh(WG.hammerHead, WM(0x3a3d42, 0.4), armR, 0, -0.7, 0.3); }
+    if (o.prop === 'shovel') { const sh = mesh(WG.shovel, WM(0x8a5a32), armR, 0, -0.62, 0.1); sh.rotation.x = 0.4; mesh(WG.blade, WM(0x50545a, 0.5), armR, 0, -1.12, 0.32); }
+    if (o.prop === 'block') mesh(WG.block, MAT.block, armR, -0.25, -0.62, 0.18);
+    root.visible = false;
+    scene.add(root);
+    return { root, body, legL, legR, armL, armR };
+  };
+  const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+  const addWorker = (role: Role, a: number, b: number, pos: THREE.Vector3 | THREE.Vector3[], o: Parameters<typeof mkWorker>[0] = {}, ry = 0, look?: THREE.Vector3) => {
+    const parts = mkWorker(o);
+    const path = Array.isArray(pos) ? pos : undefined;
+    const base = path ? path[0].clone() : (pos as THREE.Vector3).clone();
+    parts.root.position.copy(base);
+    parts.root.rotation.y = ry;
+    workers.push({ ...parts, role, a, b, path, s: Math.random(), speed: role === 'carry' ? 0.9 : 1.15, ry, base, seed: Math.random() * 10, look });
+  };
+  const HOUSE = V(0, 1.6, 0);
+  const ARCHI = { vest: 0xf4f4f2, shirt: 0xf4f4f2, helmet: 0xffffff, pants: 0x2c3540 };
+  const CHEF = { vest: 0x1f4f8f, shirt: 0x1f4f8f, helmet: 0x1e6fd9, pants: 0x2b2b2b };
+  // encadrement à l'extérieur, du terrassement à la livraison
+  addWorker('plan', 0.1, 0.845, V(10.6, 0, 9.6), { ...ARCHI, prop: 'plan' }, 0, HOUSE);
+  addWorker('point', 0.14, 0.845, V(11.7, 0, 8.7), { ...CHEF }, 0, HOUSE);
+  addWorker('tablet', 0.2, 0.84, V(13.4, 0, -1.2), { vest: 0xffd23a, helmet: 0xffffff, prop: 'tablet' }, 0, HOUSE);
+  // terrassement et fondations
+  addWorker('shovel', 0.17, 0.4, V(8.3, 0, 3.0), { prop: 'shovel' }, -1.5);
+  addWorker('hammer', 0.2, 0.46, V(-7.7, 0, -5.7), { prop: 'hammer' }, 0.6);
+  addWorker('hammer', 0.19, 0.47, V(3.4, 0, 6.1), { vest: 0xffd23a, prop: 'hammer' }, 3.0);
+  addWorker('carry', 0.18, 0.5, [V(-9.4, 0, 6.6), V(-9.4, 0, -6.4), V(9.2, 0, -6.4), V(9.2, 0, 6.6)], { prop: 'block' });
+  addWorker('carry', 0.21, 0.35, [V(-11.5, 0, 7.4), V(-6.2, 0, 5.6)], { vest: 0xffd23a });
+  // structure, dalles et maçonnerie
+  addWorker('hammer', 0.3, 0.62, V(-4.2, FL0, 2.2), { prop: 'hammer' }, 0.6);
+  addWorker('walk', 0.3, 0.6, [V(-5.8, FL0, -3.6), V(5.8, FL0, -3.6), V(5.8, FL0, 3.6), V(-5.8, FL0, 3.6)], {});
+  addWorker('hammer', 0.5, 0.62, V(-6.3, FL0, -0.8), { vest: 0xffd23a, prop: 'block' }, Math.PI / 2);
+  addWorker('hammer', 0.5, 0.62, V(6.3, FL0, 1.2), { prop: 'block' }, -Math.PI / 2);
+  addWorker('hammer', 0.43, 0.62, V(4.6, FL1, 2.1), { prop: 'hammer' }, -2.2);
+  addWorker('carry', 0.43, 0.62, [V(5.4, FL1, -3.4), V(-5.4, FL1, -3.4)], { vest: 0xffd23a, prop: 'block' });
+  // toiture
+  addWorker('hammer', 0.62, 0.72, V(-5.2, ROOF, -3.1), { prop: 'hammer' }, 0.9);
+  addWorker('hammer', 0.63, 0.72, V(0.4, ROOF, 3.3), { vest: 0xffd23a, prop: 'hammer' }, -2.4);
+  addWorker('walk', 0.62, 0.72, [V(-5.4, ROOF, 0.4), V(1.4, ROOF, 0.4)], {}); // reste sur la dalle de l'étage
+
+  // ---- Installation de chantier : bungalow, panneau réglementaire, stocks de matériaux ----
+  const siteGear = new THREE.Group();
+  {
+    const add = (g: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number, ry = 0) => { const k = new THREE.Mesh(g, m); k.position.set(x, y, z); k.rotation.y = ry; k.castShadow = k.receiveShadow = true; siteGear.add(k); return k; };
+    // bungalow de chantier (base vie)
+    add(new THREE.BoxGeometry(6, 2.5, 2.4), WM(0xe9e6df, 0.6), 15.4, 1.35, -2.8, 0.25);
+    add(new THREE.BoxGeometry(6.2, 0.12, 2.6), WM(0x6c7076, 0.5), 15.4, 2.66, -2.8, 0.25);
+    add(new THREE.BoxGeometry(1.4, 0.8, 0.05), MAT.glass, 15.1, 1.7, -1.55, 0.25);
+    add(new THREE.BoxGeometry(0.85, 1.95, 0.05), WM(0x1f4f8f, 0.5), 17.0, 1.1, -1.1, 0.25);
+    add(new THREE.BoxGeometry(6.2, 0.1, 2.6), WM(0x55595e, 0.6), 15.4, 0.05, -2.8, 0.25);
+    // panneau de chantier (obligatoire) face à la rue
+    const c = document.createElement('canvas'); c.width = 512; c.height = 300;
+    const x = c.getContext('2d')!;
+    x.fillStyle = '#13233b'; x.fillRect(0, 0, 512, 300);
+    x.fillStyle = '#eaab51'; x.fillRect(0, 0, 512, 10);
+    x.font = '700 46px "Barlow Condensed", Arial'; x.fillStyle = '#ffffff'; x.fillText('AM ENGINEERING', 28, 70);
+    x.font = '600 22px "Barlow Semi Condensed", Arial'; x.fillStyle = '#eaab51'; x.fillText('ARCHITECTURE · INGÉNIERIE BTP', 28, 102);
+    x.font = '500 24px "Barlow", Arial'; x.fillStyle = '#dfe6ef';
+    ['Construction d’une villa R+1 · 312 m²', 'Permis de construire n° 2026/xxx', 'Durée des travaux : 11 mois'].forEach((l, i) => x.fillText(l, 28, 160 + i * 38));
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+    const sign = add(new THREE.PlaneGeometry(2.6, 1.52), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 }), 10.4, 2.05, 12.6, 0.35);
+    void sign;
+    for (const dx of [-1.1, 1.1]) add(new THREE.BoxGeometry(0.08, 2.8, 0.08), WM(0x6c7076, 0.5), 10.4 + dx * Math.cos(0.35), 1.4, 12.6 - dx * Math.sin(0.35) - 0.05, 0.35);
+    // tas de sable, palettes de ciment et de parpaings, fers à béton
+    const sand = add(new THREE.ConeGeometry(1.5, 1.1, 18), WM(0xd9b77e, 1), -10.6, 0.55, -7.2); void sand;
+    for (let i = 0; i < 3; i++) { add(new THREE.BoxGeometry(1.1, 0.12, 1.1), WM(0x9a7448, 0.9), 10.5 + i * 1.3, 0.06, -7.6); add(new THREE.BoxGeometry(1.0, 0.7, 1.0), MAT.block, 10.5 + i * 1.3, 0.47, -7.6); }
+    add(new THREE.BoxGeometry(1.1, 0.12, 1.1), WM(0x9a7448, 0.9), -11.2, 0.06, 1.8);
+    add(new THREE.BoxGeometry(1.0, 0.5, 1.0), WM(0xd8d3c6, 0.95), -11.2, 0.37, 1.8);
+    const bars: THREE.BufferGeometry[] = [];
+    for (let i = 0; i < 9; i++) bars.push(new THREE.CylinderGeometry(0.02, 0.02, 6, 5).rotateZ(Math.PI / 2).translate(-11.4, 0.1 + (i % 3) * 0.05, -2.2 + Math.floor(i / 3) * 0.06 + (i % 3) * 0.02));
+    const reb = new THREE.Mesh(mergeGeometries(bars), WM(0x8a4a2a, 0.6)); reb.castShadow = true; siteGear.add(reb);
+    // barrières de sécurité rouges et blanches
+    for (const [bx, bz, r] of [[7.6, 9.4, 0], [5.2, 9.4, 0], [-8.6, 9.0, 0.2]] as const) {
+      add(new THREE.BoxGeometry(2.2, 0.16, 0.05), WM(0xd8322b, 0.6), bx, 0.95, bz, r);
+      add(new THREE.BoxGeometry(2.2, 0.16, 0.05), WM(0xf4f4f2, 0.6), bx, 0.62, bz, r);
+      for (const s of [-1, 1]) add(new THREE.BoxGeometry(0.06, 1.05, 0.06), WM(0x6c7076, 0.5), bx + s * 1.0, 0.52, bz, r);
+    }
+  }
+  siteGear.visible = false;
+  scene.add(siteGear);
 
   // ---- Averse tropicale ----
   const RAIN_N = 2600;
@@ -1140,11 +1244,12 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
     mixer.rotation.y = -Math.atan2(MIX_B.z - MIX_A.z, MIX_B.x - MIX_A.x);
 
     // ouvriers
-    crews.forEach((c) => {
-      const k = easeOut(seg(o, c.a, c.a + 0.012)) * (1 - seg(o, c.b - 0.012, c.b));
-      c.g.scale.setScalar(k + 0.001);
-      c.g.visible = k > 0.01;
-    });
+    for (const w of workers) {
+      const k = easeOut(seg(o, w.a, w.a + 0.012)) * (1 - seg(o, w.b - 0.012, w.b));
+      w.root.scale.setScalar(k + 0.001);
+      w.root.visible = k > 0.01;
+    }
+    siteGear.visible = o > 0.1 && o < 0.86 && P < 0.722; // retiré avant la radiographie et l'aménagement
 
     // averse (pendant la maçonnerie)
     rainK = seg(o, 0.5, 0.52) * (1 - seg(o, 0.585, 0.605));
@@ -1230,6 +1335,74 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
     baseHemi = hemi.intensity;
   };
 
+  // gestes des ouvriers : marche, port de charge, frappe, pellette, consignes, lecture de plan
+  const tmpV = new THREE.Vector3();
+  const animateWorkers = (t: number, dt: number) => {
+    for (const w of workers) {
+      if (!w.root.visible) continue;
+      const ph = t + w.seed;
+      let swing = 0;
+      w.body.rotation.x = 0;
+      w.armL.rotation.x = 0; w.armR.rotation.x = 0;
+      if ((w.role === 'walk' || w.role === 'carry') && w.path) {
+        // déplacement le long d'un parcours (aller-retour si 2 points, boucle sinon)
+        const pts = w.path, loop = pts.length > 2;
+        const segs = loop ? pts.length : 1;
+        const lens: number[] = [];
+        let total = 0;
+        for (let i = 0; i < segs; i++) { const l = pts[i].distanceTo(pts[(i + 1) % pts.length]); lens.push(l); total += l; }
+        const span = loop ? total : total * 2;
+        w.s = (w.s + (dt * w.speed) / span) % 1;
+        let d = w.s * span, dirSign = 1;
+        if (!loop && d > total) { d = span - d; dirSign = -1; }
+        let i = 0;
+        while (i < segs - 1 && d > lens[i]) { d -= lens[i]; i++; }
+        const p0 = pts[i], p1 = pts[(i + 1) % pts.length];
+        tmpV.copy(p0).lerp(p1, lens[i] ? d / lens[i] : 0);
+        w.root.position.copy(tmpV);
+        const dx = (p1.x - p0.x) * dirSign, dz = (p1.z - p0.z) * dirSign;
+        const want = Math.atan2(dx, dz);
+        let diff = want - w.root.rotation.y; diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+        w.root.rotation.y += diff * Math.min(1, dt * 8);
+        swing = Math.sin(ph * 7.5) * 0.55;
+        w.root.position.y = tmpV.y + Math.abs(Math.cos(ph * 7.5)) * 0.03;
+        if (w.role === 'carry') { w.armL.rotation.x = -1.1; w.armR.rotation.x = -1.1; w.body.rotation.x = 0.08; }
+        else { w.armL.rotation.x = swing * 0.8; w.armR.rotation.x = -swing * 0.8; }
+      } else if (w.role === 'hammer') {
+        w.body.rotation.x = 0.35;
+        const k = Math.sin(ph * 6.2);
+        w.armR.rotation.x = -1.5 + Math.max(0, k) * 1.2 - 0.3;
+        w.armL.rotation.x = -0.9;
+      } else if (w.role === 'shovel') {
+        const k = (Math.sin(ph * 2.6) + 1) / 2;
+        w.body.rotation.x = 0.15 + k * 0.45;
+        w.armR.rotation.x = -0.7 - k * 0.5; w.armL.rotation.x = -0.9 - k * 0.4;
+      } else if (w.role === 'point' || w.role === 'plan' || w.role === 'tablet') {
+        // l'encadrement regarde le bâtiment, se tourne de temps en temps, gesticule
+        if (w.look) {
+          const base = Math.atan2(w.look.x - w.root.position.x, w.look.z - w.root.position.z);
+          const glance = Math.sin(ph * 0.35) * 0.45 + (Math.sin(ph * 0.11) > 0.7 ? 1.2 : 0);
+          let diff = base + glance - w.root.rotation.y; diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+          w.root.rotation.y += diff * Math.min(1, dt * 1.6);
+        }
+        if (w.role === 'point') {
+          const talk = Math.sin(ph * 0.6) > 0;
+          w.armR.rotation.x = talk ? -1.45 + Math.sin(ph * 3) * 0.12 : -0.2;
+          w.armL.rotation.x = Math.sin(ph * 2.2) * 0.15;
+        } else if (w.role === 'plan') {
+          w.armR.rotation.x = -0.95; w.armL.rotation.x = -0.95;
+          w.body.rotation.x = 0.12 + Math.max(0, Math.sin(ph * 0.5)) * 0.12;
+        } else {
+          w.armR.rotation.x = -1.0; w.armL.rotation.x = -0.8 + Math.max(0, Math.sin(ph * 5)) * 0.25;
+          w.body.rotation.x = 0.1;
+        }
+      } else {
+        w.armL.rotation.x = Math.sin(ph) * 0.1; w.armR.rotation.x = -Math.sin(ph) * 0.1;
+      }
+      w.legL.rotation.x = swing; w.legR.rotation.x = -swing;
+    }
+  };
+
   // ---- Animations continues (temps réel, indépendantes du scroll) ----
   const animate = (t: number, dt: number) => {
     // vent dans les palmiers (plus fort sous la pluie)
@@ -1274,7 +1447,7 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
     // toupie qui tourne
     if (mixer.visible) drum.rotateY(dt * 2.2);
     // ouvriers qui s'activent
-    crews.forEach((c, i) => { if (c.g.visible) { c.g.position.y = c.base.y + Math.abs(Math.sin(t * 2.4 + i)) * 0.04; c.g.rotation.y = c.ry + Math.sin(t * 0.8 + i * 2) * 0.5; } });
+    animateWorkers(t, dt);
     // fin interactive
     orbitS += (orbit - orbitS) * (1 - Math.exp(-dt * 6));
     void carDist;
@@ -1339,7 +1512,7 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
     // 01 implantation
     const pl = seg(p, 0.095, 0.185);
     planGeo.setDrawRange(0, Math.floor((planCount * ease(pl)) / 2) * 2);
-    planMat.opacity = 0.95 * (1 - seg(p, 0.3, 0.36));
+    planMat.opacity = 0.95 * (1 - seg(p, 0.2, 0.27)); // le traçage s'efface quand les fouilles commencent
     axisMat.opacity = 0.55 * seg(p, 0.1, 0.15) * (1 - seg(p, 0.5, 0.58));
     labels.forEach((s) => ((s.material as THREE.SpriteMaterial).opacity = seg(p, 0.11, 0.16) * (1 - seg(p, 0.5, 0.58))));
     stakes.forEach((s, i) => {
@@ -1446,22 +1619,34 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
 
   let lastApplied = -1;
   let prevT = performance.now();
-  let fCount = 0, frameSum = 0, degraded = false;
+  let fCount = 0, frameSum = 0, level = 0; // 0 = qualité max, 1 = résolution réduite, 2 = sans ombres
+  let lastMove = performance.now(), skip = false;
+  const degrade = () => {
+    level++;
+    if (level === 1) renderer.setPixelRatio(Math.min(maxDpr, 1.15));
+    if (level === 2) {
+      renderer.setPixelRatio(1);
+      renderer.shadowMap.enabled = false;
+      scene.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (m) m.needsUpdate = true; });
+    }
+    resize();
+  };
   const loop = () => {
     requestAnimationFrame(loop);
     const now = performance.now();
     const dt = Math.min(0.25, (now - prevT) / 1000);
     prevT = now;
-    if (!visible) return;
-    // qualité adaptative : si le GPU peine, on allège (pixel ratio, ombres)
-    if (document.visibilityState === 'visible' && dt > 0) {
+    if (!visible || document.hidden) return;
+    // à l'arrêt (ni défilement ni glisser depuis 1,5 s) : une image sur deux suffit pour les petites animations
+    const moving = Math.abs(target - current) > 0.0004 || Math.abs(orbit - orbitS) > 0.001;
+    if (moving) lastMove = now;
+    if (now - lastMove > 1500) { skip = !skip; if (skip) return; }
+    // qualité adaptative : moyenne sur 90 images, on allège si on reste sous ~38 images/s
+    if (dt > 0 && dt < 0.2 && moving) {
       fCount++; frameSum += dt;
-      if (fCount === 120 && !degraded && frameSum / fCount > 0.034) {
-        degraded = true;
-        renderer.setPixelRatio(1);
-        renderer.shadowMap.enabled = false;
-        scene.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (m) m.needsUpdate = true; });
-        resize();
+      if (fCount >= 90) {
+        if (level < 2 && frameSum / fCount > 0.026) degrade();
+        fCount = 0; frameSum = 0;
       }
     }
     current += (target - current) * (1 - Math.exp(-dt * 5.5));
@@ -1494,7 +1679,16 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
   };
   apply(0);
   applyExtras(0, 0);
-  renderer.compile(scene, camera);
+  {
+    const hidden: THREE.Object3D[] = [];
+    scene.traverse((o) => { if (!o.visible) { hidden.push(o); o.visible = true; } });
+    renderer.compile(scene, camera);
+    scene.traverse((o) => {
+      const m = (o as THREE.Mesh).material as THREE.Material & { map?: THREE.Texture } | undefined;
+      if (m && m.map) renderer.initTexture(m.map);
+    });
+    hidden.forEach((o) => (o.visible = false));
+  }
   loop();
   requestAnimationFrame(() => { (window as any).__sceneReady = true; window.dispatchEvent(new Event('scene-ready')); });
 
