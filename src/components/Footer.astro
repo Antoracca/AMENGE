@@ -1,13 +1,20 @@
 ---
 import Logo from './Logo.astro';
-import { SITE, SERVICES } from '../data/site';
+import { SITE, SERVICES, waLink } from '../data/site';
 const year = new Date().getFullYear();
+// icônes des réseaux affichées seulement quand un vrai lien existe
+const socials = [
+  { href: SITE.socials.linkedin, label: 'LinkedIn', t: 'in' },
+  { href: SITE.socials.instagram, label: 'Instagram', t: 'ig' },
+  { href: SITE.socials.facebook, label: 'Facebook', t: 'fb' },
+  { href: SITE.socials.youtube, label: 'YouTube', t: 'yt' },
+].filter((s) => s.href && s.href !== '#');
 ---
 
 <footer class="footer">
   <div class="cta wrap">
     <p class="eyebrow">Votre projet commence ici</p>
-    <a href="/devis" class="big display-xxl">Parlons de<br />votre projet<span class="plus">+</span></a>
+    <a href="/devis" class="big display-xxl">Parlons de<br />votre projet<span class="plus">.</span></a>
     <div class="row">
       <a href="/devis" class="btn signal">Obtenir un devis gratuit <svg class="arrow" viewBox="0 0 16 16"><path d="M1 8h13M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
       <a href="/rendez-vous" class="btn">Prendre rendez-vous</a>
@@ -17,17 +24,16 @@ const year = new Date().getFullYear();
   <div class="cols wrap">
     <div class="col brandcol">
       <a href="/" class="flogo" aria-label="Accueil"><Logo /></a>
-      <p class="body-mute">Architecture & ingénierie BTP.<br />Double compétence architecte — ingénieur d'État, au service de vos projets en Côte d'Ivoire et pour la diaspora.</p>
-      <div class="socials">
-        <a href={SITE.socials.linkedin} aria-label="LinkedIn">in</a>
-        <a href={SITE.socials.instagram} aria-label="Instagram">ig</a>
-        <a href={SITE.socials.facebook} aria-label="Facebook">fb</a>
-        <a href={SITE.socials.youtube} aria-label="YouTube">yt</a>
-      </div>
+      <p class="body-mute">Ingénierie, génie civil, bâtiment, architecture et construction.<br />Une entreprise ivoirienne basée à Abidjan, de l'étude au suivi de vos projets.</p>
+      {socials.length > 0 && (
+        <div class="socials">
+          {socials.map((s) => <a href={s.href} aria-label={s.label} target="_blank" rel="noopener">{s.t}</a>)}
+        </div>
+      )}
     </div>
     <div class="col">
-      <p class="micro">Expertises</p>
-      {SERVICES.slice(0, 8).map((s) => <a href={`/services/${s.slug}`}>{s.title}</a>)}
+      <p class="micro">Nos 6 pôles</p>
+      {SERVICES.map((s) => <a href={`/services/${s.slug}`}>{s.title}</a>)}
     </div>
     <div class="col">
       <p class="micro">Explorer</p>
@@ -37,24 +43,21 @@ const year = new Date().getFullYear();
       <a href="/outils">Outils & calculateurs</a>
       <a href="/suivi">Suivi de chantier</a>
       <a href="/avis">Donner mon avis</a>
-      <a href="/a-propos">Le cabinet</a>
+      <a href="/a-propos">L’entreprise</a>
     </div>
     <div class="col">
       <p class="micro">Contact</p>
-      <a href={SITE.phoneHref}>{SITE.phone}</a>
-      <a href={SITE.whatsapp} target="_blank" rel="noopener">WhatsApp · {SITE.mobile}</a>
-      <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
-      <span>{SITE.address}<br />{SITE.city}</span>
-      <span class="body-mute">{SITE.hours}</span>
+      <a href={SITE.phoneHref} class="c-line"><span class="c-k">Téléphone</span>{SITE.phone}</a>
+      <a href={waLink()} target="_blank" rel="noopener" class="c-line c-wa"><span class="c-k">WhatsApp</span>{SITE.mobile}</a>
+      <span class="c-line"><span class="c-k">Siège</span>{SITE.city}</span>
     </div>
   </div>
 
   <div class="legal wrap">
-    <span>© {year} AM+Engineering. Tous droits réservés.</span>
-    <span class="body-mute">* Coordonnées, projets, chiffres et avis présentés à titre de démonstration.</span>
+    <span>© {year} AM Engineering. Tous droits réservés.</span>
     <span class="row"><a href="/mentions-legales">Mentions légales</a><a href="/confidentialite">Confidentialité</a><button data-open-consent class="linkbtn">Cookies</button></span>
   </div>
-  <div class="giant" aria-hidden="true">AM<span>+</span>ENGINEERING</div>
+  <div class="giant" aria-hidden="true"><span>AM</span> ENGINEERING</div>
 </footer>
 
 <style>
@@ -72,6 +75,9 @@ const year = new Date().getFullYear();
   .socials { display: flex; gap: 10px; margin-top: 8px; }
   .socials a { width: 40px; height: 40px; border: 1px solid var(--hair); border-radius: 50%; display: grid; place-items: center; font-family: var(--f-semi); font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
   .socials a:hover { border-color: var(--signal); }
+  .c-line { display: grid; gap: 2px; }
+  .c-k { font-family: var(--f-semi); font-size: 11px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--mute); }
+  .col a.c-wa:hover { color: #25d366; }
   .legal { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-block: 24px; border-top: 1px solid var(--hair-soft); font-size: 13px; color: var(--white-mute); }
   .legal a, .linkbtn { color: var(--white-mute); text-decoration: none; background: none; border: 0; padding: 0; cursor: pointer; font-size: 13px; }
   .legal a:hover, .linkbtn:hover { color: #fff; }

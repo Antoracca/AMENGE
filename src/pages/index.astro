@@ -1,18 +1,18 @@
 ---
 import Base from '../layouts/Base.astro';
 import Compare from '../components/Compare.astro';
-import { SERVICES, PROJECTS, TESTIMONIALS, PROCESS, STATS, FAQ, IMG, img } from '../data/site';
+import { SERVICES, TEAM, TEAM_INTRO, PROCESS, STATS, FAQ, IMG, img } from '../data/site';
+import { PROJECTS, thumb } from '../data/projects';
 import { PHASES } from '../scripts/construction';
 
-const families = ['Concevoir', 'Calculer', 'Construire', 'Valoriser'] as const;
 const innovations = [
   { n: 'A', t: 'Simulateur 3D', d: 'Composez votre maison — niveaux, toit, standing, piscine — et voyez le prix évoluer en temps réel.', href: '/configurateur', tag: 'Temps réel' },
-  { n: 'B', t: 'Héliodon d’Abidjan', d: "Faites tourner le soleil au-dessus de votre maison, heure par heure, mois par mois, à la latitude exacte d'Abidjan.", href: '/configurateur#soleil', tag: 'Exclusif' },
+  { n: 'B', t: 'Héliodon d’Abidjan', d: "Faites tourner le soleil au-dessus de votre maison, heure par heure, mois par mois, à la latitude exacte d'Abidjan.", href: '/configurateur#soleil', tag: 'Soleil' },
   { n: 'C', t: 'Visite immersive', d: 'Visitez la maison en vraies photos à 360°, de pièce en pièce, de jour comme de nuit, jusque dans un casque VR.', href: '/visite', tag: '360°' },
   { n: 'D', t: 'Planificateur des pluies', d: "Votre planning de chantier recalculé selon les saisons des pluies ivoiriennes. Fini les fondations sous l'averse.", href: '/outils#planning', tag: 'Climat CI' },
   { n: 'E', t: 'Suivi de chantier live', d: 'Avancement, photos, budget consommé, documents : votre chantier dans la poche, même depuis Paris ou Montréal.', href: '/suivi', tag: 'Diaspora' },
   { n: 'F', t: 'Calculateur matériaux', d: 'Sacs de ciment, agglos, aciers, sable, gravier : les quantités de votre ouvrage en 10 secondes.', href: '/outils#materiaux', tag: 'Outil' },
-  { n: 'G', t: 'Devis en 2 minutes', d: 'Un parcours guidé, une fourchette de prix immédiate, puis un devis détaillé chiffré par un ingénieur sous 10 jours.', href: '/devis', tag: 'Rapide' },
+  { n: 'G', t: 'Demande de devis', d: 'Un parcours guidé, une première fourchette indicative, puis un devis détaillé établi par un ingénieur après étude.', href: '/devis', tag: 'Rapide' },
   { n: 'H', t: 'Carnet numérique', d: "À la livraison, le « carnet de santé » de votre bâtiment : plans, garanties, entretiens, jumeau numérique.", href: '/suivi#carnet', tag: 'Après-livraison' },
 ];
 ---
@@ -41,8 +41,11 @@ const innovations = [
             <span class="hl"><span>ensemble<em class="plus">.</em></span></span>
           </h1>
           <div class="hero-foot">
-            <p class="lead">Un architecte et un ingénieur à vos côtés, du premier croquis à la remise des clés. Faites défiler : elle prend forme sous vos yeux.</p>
-            <a href="/devis" class="btn" data-magnetic>Démarrer mon projet <svg class="arrow" viewBox="0 0 16 16"><path d="M1 8h13M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
+            <p class="lead">Un architecte et un ingénieur à vos côtés, du premier croquis à la remise des clés. Faites défiler&nbsp;: elle prend forme sous vos yeux.</p>
+            <div class="hero-cta">
+              <a href="/devis" class="btn hero-btn primary" data-magnetic>Demander un devis <svg class="arrow" viewBox="0 0 16 16"><path d="M1 8h13M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
+              <a href="/realisations" class="btn hero-btn outline">Voir nos projets</a>
+            </div>
           </div>
         </div>
         <div class="scroll-hint"><span class="micro">Défilez pour construire</span><i></i></div>
@@ -57,8 +60,8 @@ const innovations = [
         <p class="micro">Réseaux</p>
         <span><i style="--c:#2f8cff"></i>Eau froide</span>
         <span><i style="--c:#e8493b"></i>Eau chaude</span>
-        <span><i style="--c:#b7bec7"></i>Évacuations</span>
-        <span><i style="--c:#ffb547"></i>Électricité</span>
+        <span><i style="--c:#7d8794"></i>Évacuations</span>
+        <span><i style="--c:#f5a524"></i>Électricité</span>
         <span><i style="--c:#2bb3a3"></i>Climatisation</span>
       </aside>
 
@@ -97,22 +100,24 @@ const innovations = [
     <div class="wrap">
       <div class="manifesto-grid">
         <div class="manifesto-copy">
-          <p class="eyebrow" data-reveal>Le cabinet</p>
-          <h2 class="display-xl manifesto-title" data-split>Un architecte.<br />Un ingénieur.<br />Une seule signature<span class="plus">+</span></h2>
-          <p class="lead" data-reveal>Chez la plupart des constructeurs, l'architecte dessine et l'ingénieur corrige. Chez AM+Engineering, les deux regards travaillent sur la même table, dès la première esquisse. Résultat : des projets plus audacieux, des structures plus justes, des budgets plus fiables.</p>
-          <p class="body-mute" data-reveal data-delay="120">Fondé à Abidjan par un professionnel doublement diplômé, architecte et ingénieur d'État en génie civil, le cabinet accompagne particuliers, investisseurs de la diaspora, entreprises et collectivités partout en Côte d'Ivoire.</p>
-          <a href="/a-propos" class="link-arrow" data-reveal data-delay="200"><span>Découvrir le cabinet</span> →</a>
+          <p class="eyebrow" data-reveal>L'entreprise</p>
+          <h2 class="display-xl manifesto-title" data-split>De l'étude<br />au chantier.<br />Une seule équipe<span class="plus">.</span></h2>
+          <p class="lead" data-reveal>AM Engineering est une entreprise ivoirienne d'ingénierie, de génie civil, de bâtiment, d'architecture et de construction, basée à Abidjan. Nous accompagnons particuliers, entreprises, promoteurs immobiliers et institutions dans la conception, l'étude, la réalisation et le suivi de leurs projets.</p>
+          <p class="body-mute" data-reveal data-delay="120">Notre équipe pluridisciplinaire d'ingénieurs et de techniciens qualifiés met son expertise au service de projets durables, innovants et performants, dans le respect des délais, des budgets et des normes applicables.</p>
+          <a href="/a-propos" class="link-arrow" data-reveal data-delay="200"><span>Découvrir l'entreprise</span> →</a>
         </div>
         <figure class="manifesto-media" data-reveal data-delay="150">
-          <div class="photo m-main"><img src={img(IMG.architectPlans, 1200)} alt="Architecte travaillant sur des plans" loading="lazy" data-parallax="8" /></div>
-          <div class="photo m-inset"><img src={img(IMG.rebarWorkers, 700)} alt="Contrôle des ferraillages sur chantier" loading="lazy" /></div>
-          <figcaption class="m-tag"><span>Double diplôme</span>Architecte & Ingénieur d'État</figcaption>
+          <div class="photo m-main"><img src={img(IMG.architectPlans, 1200)} alt="Plans d'architecte (illustration)" loading="lazy" data-parallax="8" /></div>
+          <div class="photo m-inset"><img src={img(IMG.rebarWorkers, 700)} alt="Ferraillages sur un chantier (illustration)" loading="lazy" /></div>
+          <figcaption class="m-tag"><span>Équipe pluridisciplinaire</span>Ingénieurs & techniciens</figcaption>
         </figure>
       </div>
       <div class="grid-4 stats">
         {STATS.map((s, i) => (
           <div class="stat" data-reveal data-delay={i * 100}>
-            <div class="stat-num"><span data-count={s.v}>0</span><sup>{s.s}</sup></div>
+            {s.text
+              ? <div class="stat-num">{s.text}</div>
+              : <div class="stat-num"><span data-count={s.v}>0</span>{s.s && <sup>{s.s}</sup>}</div>}
             <p class="micro">{s.l}</p>
           </div>
         ))}
@@ -128,9 +133,9 @@ const innovations = [
           <p class="eyebrow" data-reveal>Du trait au réel</p>
           <h2 class="display-lg" data-split>Ce que nous dessinons,<br />nous le construisons.</h2>
         </div>
-        <p class="body-mute" data-reveal>Glissez la ligne : à gauche l'esquisse ou la maquette 3D, à droite le bâtiment livré. Le même projet, sans écart entre la promesse et la réalité.</p>
+        <p class="body-mute" data-reveal>Glissez la ligne : à gauche l'esquisse, à droite le bâtiment fini. C'est le chemin que nous parcourons avec vous, de l'étude à la réalisation.</p>
       </div>
-      <div data-reveal><Compare src={img(IMG.villaPool, 2000)} alt="Villa contemporaine avec piscine réalisée" /></div>
+      <div data-reveal><Compare src={img(IMG.villaPool, 2000)} alt="Villa contemporaine avec piscine (illustration)" /></div>
     </div>
   </section>
 
@@ -138,34 +143,26 @@ const innovations = [
   <section class="section paper expertises">
     <div class="wrap">
       <div class="ex-head">
-        <p class="eyebrow" data-reveal>16 expertises · 1 interlocuteur</p>
-        <h2 class="display-xl" data-split>Tout le BTP,<br />de A à +.</h2>
+        <p class="eyebrow" data-reveal>6 pôles · 1 entreprise</p>
+        <h2 class="display-xl" data-split>Six pôles,<br />une seule entreprise.</h2>
+        <p class="lead ex-lead" data-reveal>De l'étude à la mise en service, nous intervenons sur toute la chaîne technique de vos projets. Moins d'intermédiaires, des délais mieux tenus.</p>
       </div>
-      <div class="families" data-families>
-        {families.map((fam, fi) => (
-          <div class="family" data-reveal data-delay={fi * 80}>
-            <div class="fam-head"><h3 class="display-md">{fam}</h3></div>
-            <ul>
-              {SERVICES.filter((s) => s.family === fam).map((s) => (
-                <li class="acc" data-acc>
-                  <button class="acc-head" type="button" aria-expanded="false">
-                    <span class="t">{s.title}</span>
-                    <span class="acc-ico" aria-hidden="true"></span>
-                  </button>
-                  <div class="acc-body">
-                    <div class="acc-inner">
-                      <p>{s.short}</p>
-                      <div class="photo acc-img"><img src={img(s.image, 900)} alt={s.title} loading="lazy" /></div>
-                      <a href={`/services/${s.slug}`} class="ribbon"><span>Découvrir l'expertise</span><svg viewBox="0 0 16 16" width="14" height="14"><path d="M1 8h13M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a>
-                    </div>
-                  </div>
-                </li>
-              ))}
+      <div class="families poles" data-families>
+        {SERVICES.map((s, fi) => (
+          <div class="family pole" data-reveal data-delay={(fi % 2) * 80}>
+            <div class="fam-head pole-head">
+              <span class="pole-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" set:html={s.icon} /></span>
+              <h3 class="display-md">{s.title}</h3>
+              <span class="pole-n num">{s.n}</span>
+            </div>
+            <ul class="pole-list">
+              {s.prestations.slice(0, 4).map((p) => <li>{p}</li>)}
             </ul>
+            <a href={`/services/${s.slug}`} class="ribbon"><span>Découvrir le pôle</span><svg viewBox="0 0 16 16" width="14" height="14"><path d="M1 8h13M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a>
           </div>
         ))}
       </div>
-      <div class="center"><a href="/services" class="btn">Toutes nos expertises</a></div>
+      <div class="center"><a href="/services" class="btn">Tous nos pôles</a></div>
     </div>
   </section>
 
@@ -173,9 +170,9 @@ const innovations = [
   <section class="section light bp-grid innov">
     <div class="wrap">
       <div class="innov-head">
-        <p class="eyebrow" data-reveal>Le laboratoire AM+</p>
-        <h2 class="display-xl" data-split>Ce que personne<br />ne vous montre.</h2>
-        <p class="lead" data-reveal>Nous avons conçu des outils qui n'existaient pas dans le BTP ivoirien. Pour que vous décidiez en voyant, pas en espérant.</p>
+        <p class="eyebrow" data-reveal>Le laboratoire AM</p>
+        <h2 class="display-xl" data-split>Voir votre projet<br />avant de bâtir.</h2>
+        <p class="lead" data-reveal>Des outils en ligne pour visualiser, estimer et préparer votre projet. Pour que vous décidiez en voyant, pas en espérant.</p>
       </div>
       <div class="innov-grid">
         {innovations.map((it, i) => (
@@ -196,18 +193,18 @@ const innovations = [
       <div class="works-head wrap-wide">
         <div>
           <p class="eyebrow">Réalisations</p>
-          <h2 class="display-xl">Ils nous ont<br />confié leurs murs.</h2>
+          <h2 class="display-xl">Des études<br />aux chantiers.</h2>
         </div>
         <a href="/realisations" class="btn hide-mobile">Toutes les réalisations</a>
       </div>
       <div class="works-track" data-works-track>
         {PROJECTS.slice(0, 7).map((p, i) => (
           <a href={`/realisations/${p.slug}`} class="work">
-            <div class="photo work-img"><img src={img(p.cover, 1400)} alt={p.title} loading="lazy" class="grade" /></div>
+            <div class="photo work-img"><img src={thumb(p.cover)} alt={p.title} loading="lazy" class="grade" /></div>
             <div class="work-meta">
-              <span class="micro">{String(i + 1).padStart(2, '0')} · {p.category} · {p.year}</span>
+              <span class="micro">{String(i + 1).padStart(2, '0')} · {[p.category, p.period ?? p.year].filter(Boolean).join(' · ')}</span>
               <h3 class="display-md">{p.title}</h3>
-              <span class="body-mute">{p.place} — {p.surface}</span>
+              <span class="body-mute">{p.place ?? p.summary}</span>
             </div>
           </a>
         ))}
@@ -237,36 +234,33 @@ const innovations = [
 
   <!-- PHOTO BAND ======================================================== -->
   <section class="band">
-    <div class="band-img"><img src={img(IMG.worker, 2200)} alt="Compagnon sur chantier, casque et gants" data-parallax="16" loading="lazy" /></div>
+    <div class="band-img"><img src={img(IMG.worker, 2200)} alt="Ouvrier sur un chantier, casque et gants (illustration)" data-parallax="16" loading="lazy" /></div>
     <div class="wrap band-copy">
-      <p class="eyebrow" data-reveal>Sur le terrain</p>
-      <h2 class="display-xl" data-split>Chaque ferraillage<br />est vérifié<br />avant le béton.</h2>
-      <a href="/services/ingenierie-structure" class="btn" data-reveal>Notre exigence structure</a>
+      <p class="eyebrow" data-reveal>Notre engagement</p>
+      <h2 class="display-xl" data-split>Rigueur. Qualité.<br />Innovation.<br />Maîtrise technique.</h2>
+      <a href="/services/etudes-ingenierie" class="btn" data-reveal>Nos études et notre ingénierie</a>
     </div>
   </section>
 
-  <!-- TEMOIGNAGES ======================================================= -->
-  <section class="section light voices">
+  <!-- EQUIPE ============================================================ -->
+  <section class="section light voices team">
     <div class="wrap">
       <div class="voices-head">
         <div>
-          <p class="eyebrow" data-reveal>Retours clients</p>
-          <h2 class="display-xl" data-split>Ils en parlent<br />mieux que nous.</h2>
+          <p class="eyebrow" data-reveal>L'équipe permanente</p>
+          <h2 class="display-xl" data-split>Onze ingénieurs<br />et techniciens.</h2>
         </div>
         <div class="score" data-reveal>
-          <div class="stat-num"><span data-count="4.9">0</span><sup>/5</sup></div>
-          <div class="stars" aria-label="4,9 sur 5">★★★★★</div>
-          <p class="micro">Satisfaction moyenne · 126 avis*</p>
-          <a href="/avis" class="link-arrow"><span>Donner mon avis</span> →</a>
+          <p class="body-mute team-intro">{TEAM_INTRO}</p>
+          <a href="/a-propos" class="link-arrow"><span>Découvrir l'entreprise</span> →</a>
         </div>
       </div>
       <div class="voices-grid">
-        {TESTIMONIALS.map((t, i) => (
-          <figure class="voice panel" data-reveal data-delay={(i % 3) * 90}>
-            <div class="stars small">{'★'.repeat(t.score)}<span>{'★'.repeat(5 - t.score)}</span></div>
-            <blockquote>« {t.text} »</blockquote>
-            <figcaption><strong>{t.who}</strong><span class="micro">{t.role}</span></figcaption>
-          </figure>
+        {TEAM.map((m, i) => (
+          <div class="voice panel member" data-reveal data-delay={(i % 4) * 80}>
+            <span class="member-n num">{m.n}</span>
+            <div><strong>{m.r}</strong><span class="micro">{m.d}</span></div>
+          </div>
         ))}
       </div>
     </div>
@@ -278,7 +272,7 @@ const innovations = [
       <div>
         <p class="eyebrow" data-reveal>Questions fréquentes</p>
         <h2 class="display-lg" data-split>Vous vous<br />demandez sûrement…</h2>
-        <p class="body-mute" data-reveal>Une autre question ? Un ingénieur vous répond sous 24 h ouvrées.</p>
+        <p class="body-mute" data-reveal>Une autre question ? Appelez-nous ou écrivez-nous sur WhatsApp, un membre de l'équipe vous répond.</p>
         <a href="/contact" class="btn" data-reveal>Poser ma question</a>
       </div>
       <div class="faq-list">
@@ -308,24 +302,25 @@ const innovations = [
   .real-switch { display: inline-flex; gap: 4px; padding: 4px; border-radius: 24px; background: rgba(8,8,10,.55); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.18); }
   .real-switch button { border: 0; background: none; color: #ddd; font-family: var(--f-semi); font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; padding: 7px 14px; border-radius: 18px; cursor: pointer; }
   .real-switch button.on { background: #fff; color: #0b0b0d; }
-  /* Thème clair « ivoire, or et bleu lagune » ; passe en clair-sur-sombre la nuit et à l'aube (.build.dark) */
-  .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: #f4ecdf;
-    --white: #13233b; --white-mute: #3d4b61; --mute: #6b7588; --hair: rgba(19,35,59,.28); color: var(--white); transition: color .6s; }
+  /* Thème clair « blanc, bleu nuit et or » ; passe en clair-sur-sombre la nuit et à l'aube (.build.dark) */
+  .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: #ffffff;
+    --white: #13233b; --white-mute: #33425a; --mute: #5f6b7f; --hair: rgba(19,35,59,.28); --gold: #b8862f; --gold-text: #8f6420; color: var(--white); transition: color .6s; }
   .stage :global(.btn:not(.signal):hover) { color: #fff; }
   .build.dark .stage { --white: #ffffff; --white-mute: #f0f0fa; --mute: #8a8a92; --hair: #3a3a3f; }
   .build.dark .stage :global(.btn:not(.signal):hover) { color: #000; }
   .scene { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 62% 42%, transparent 52%, rgba(244,236,223,.55) 100%), linear-gradient(90deg, rgba(244,236,223,.86) 0%, rgba(244,236,223,.45) 28%, transparent 48%); transition: opacity .8s; }
+  .vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 62% 42%, transparent 52%, rgba(255,255,255,.5) 100%), linear-gradient(90deg, rgba(255,255,255,.88) 0%, rgba(255,255,255,.5) 28%, transparent 48%); transition: opacity .8s; }
   .vignette::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 60% 45%, transparent 45%, rgba(0,0,0,.6) 100%), linear-gradient(90deg, rgba(0,0,0,.55) 0%, transparent 45%); opacity: 0; transition: opacity .8s; }
   .build.dark .vignette { background: none; }
   .build.dark .vignette::after { opacity: 1; }
 
   .hero { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: clamp(90px, 13vh, 140px); pointer-events: none; }
   .hero a, .hero button { pointer-events: auto; }
-  .hero-eyebrow { margin-bottom: 22px; color: #9a6a1f; }
+  .hero-eyebrow { margin-bottom: 22px; color: var(--gold-text); }
+  .hero-eyebrow::before { background: linear-gradient(var(--gold), var(--gold)) center / 100% 1.5px no-repeat, linear-gradient(var(--gold), var(--gold)) center / 1.5px 100% no-repeat; }
   .build.dark .hero-eyebrow { color: inherit; }
   .hero-title { color: #13233b; }
-  .hero-title :global(.plus), .hero-title em { color: var(--signal); }
+  .hero-title :global(.plus), .hero-title em { color: var(--gold); }
   .hero-title { font-size: clamp(44px, min(8.6vw, 13.5vh), 138px); line-height: .88; }
   .hl { display: block; overflow: hidden; }
   .hl > span { display: inline-block; transform: translateY(105%); transition: transform 1.3s var(--ease); }
@@ -334,8 +329,17 @@ const innovations = [
   .hl em { font-style: normal; }
   .hero-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; margin-top: 36px; flex-wrap: wrap; }
   .hero-foot .lead { max-width: 46ch; }
+  /* deux appels à l'action : devis (plein) et projets (contour) */
+  .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; }
+  .hero-cta .hero-btn { min-width: 0; }
+  .hero-cta .hero-btn.primary { background: #13233b; border-color: #13233b; color: #fff; box-shadow: 0 10px 28px -14px rgba(19,35,59,.55); }
+  .hero-cta .hero-btn.primary::before { background: var(--gold); }
+  .hero-cta .hero-btn.primary:hover { color: #13233b; border-color: var(--gold); }
+  .hero-cta .hero-btn.outline { background: #fff; border-color: #13233b; color: #13233b; }
+  .hero-cta .hero-btn.outline::before { background: #13233b; }
+  .hero-cta .hero-btn.outline:hover { color: #fff; }
   .scroll-hint { position: absolute; right: var(--gutter); top: calc(var(--nav-h) + 48px); display: flex; flex-direction: column; align-items: center; gap: 14px; writing-mode: vertical-rl; }
-  .scroll-hint i { width: 1px; height: 56px; background: linear-gradient(var(--signal), transparent); animation: drip 2s infinite; transform-origin: top; }
+  .scroll-hint i { width: 1px; height: 56px; background: linear-gradient(var(--gold), transparent); animation: drip 2s infinite; transform-origin: top; }
   @keyframes drip { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
 
   .phase { position: absolute; left: var(--gutter); bottom: clamp(40px, 8vh, 96px); max-width: min(440px, 36vw); opacity: 0; transform: translateY(20px); transition: opacity .6s var(--ease), transform .6s var(--ease); pointer-events: none; }
@@ -346,9 +350,9 @@ const innovations = [
 
   .hud { position: absolute; right: var(--gutter); top: calc(var(--nav-h) + 20px); display: flex; flex-direction: column; align-items: flex-end; gap: 8px; opacity: 0; transition: opacity .6s; }
   .hud.on { opacity: 1; }
-  .legend { position: absolute; right: var(--gutter); bottom: clamp(40px, 8vh, 96px); display: grid; gap: 7px; padding: 14px 16px; border-radius: 10px; background: rgba(255,255,255,.82); backdrop-filter: blur(8px); border: 1px solid rgba(19,35,59,.12); color: #13233b; opacity: 0; transform: translateY(12px); transition: opacity .5s, transform .5s var(--ease); pointer-events: none; }
+  .legend { position: absolute; right: var(--gutter); bottom: clamp(40px, 8vh, 96px); display: grid; gap: 7px; padding: 14px 16px; border-radius: 10px; background: rgba(255,255,255,.9); backdrop-filter: blur(8px); border: 1px solid rgba(19,35,59,.18); box-shadow: 0 12px 30px -18px rgba(19,35,59,.45); color: #13233b; opacity: 0; transform: translateY(12px); transition: opacity .5s, transform .5s var(--ease); pointer-events: none; }
   .legend.on { opacity: 1; transform: none; }
-  .legend .micro { margin: 0 0 2px; color: #6b7588; }
+  .legend .micro { margin: 0 0 2px; color: #5f6b7f; }
   .legend span { display: flex; align-items: center; gap: 10px; font-family: var(--f-semi); font-size: 12px; letter-spacing: .8px; text-transform: uppercase; }
   .legend i { width: 22px; height: 5px; border-radius: 3px; background: var(--c); box-shadow: 0 0 8px var(--c); }
   @media (max-width: 900px) { .legend { display: none; } }
@@ -383,14 +387,17 @@ const innovations = [
   }
   @media (max-width: 760px) {
     /* bandeau de texte en haut, séparé de la maquette */
-    .vignette { background: linear-gradient(180deg, #f4ecdf 0%, #f4ecdf calc(var(--nav-h) + 40px), rgba(244,236,223,.75) 40%, rgba(244,236,223,0) 52%); }
+    .vignette { background: linear-gradient(180deg, #fff 0%, #fff calc(var(--nav-h) + 40px), rgba(255,255,255,.8) 40%, rgba(255,255,255,0) 52%); }
     .vignette::after { background: linear-gradient(180deg, rgba(8,14,26,.92) 0%, rgba(8,14,26,.75) 36%, rgba(8,14,26,0) 50%); }
     .hero { justify-content: flex-start; padding-top: calc(var(--nav-h) + 14px); padding-bottom: 0; }
     .hero-eyebrow { margin-bottom: 10px; font-size: 11px; }
     .hero-title { font-size: clamp(38px, 11.5vw, 54px); line-height: .9; }
     .hero-foot { margin-top: 14px; gap: 14px; }
     .hero-foot .lead { font-size: 15px; line-height: 1.5; }
-    .hero-foot .btn { min-height: 42px; padding: 12px 18px; font-size: 12px; }
+    .hero-cta { width: 100%; gap: 8px; }
+    .hero-cta .hero-btn { flex: 1 1 0; min-height: 44px; padding: 12px 14px; font-size: 11.5px; letter-spacing: 1.2px; gap: 8px; white-space: nowrap; }
+    @media (max-width: 389px) { .hero-cta .hero-btn { padding-inline: 10px; letter-spacing: .7px; } }
+    @media (max-width: 349px) { .hero-cta .hero-btn { flex-basis: 100%; } }
     .phase { top: calc(var(--nav-h) + 12px); bottom: auto; left: var(--gutter); right: var(--gutter); max-width: none; }
     .phase h2 { font-size: 26px; margin-bottom: 6px; }
     .phase .lead { font-size: 14px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
@@ -455,6 +462,17 @@ const innovations = [
   @keyframes shine { 0% { left: -60%; } 60%, 100% { left: 130%; } }
   .center { display: flex; justify-content: center; margin-top: 64px; }
   @media (max-width: 860px) { .families { grid-template-columns: 1fr; } }
+  /* 6 pôles (style provisoire, refonte prévue en phase 2) */
+  .ex-lead { margin: 18px 0 0; max-width: 58ch; }
+  .pole { display: grid; gap: 18px; align-content: start; }
+  .pole-head { display: flex; align-items: center; gap: 14px; }
+  .pole-head h3 { margin: 0; flex: 1; }
+  .pole-ico { width: 48px; height: 48px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 12px; background: rgba(234,171,81,.14); color: #8f6420; }
+  .pole-n { align-self: flex-start; color: var(--mute); font-size: 14px; }
+  .pole-list { display: grid; gap: 0; }
+  .pole-list li { position: relative; padding: 11px 0 11px 22px; border-bottom: 1px solid var(--hair-soft); font-size: 16px; line-height: 1.45; }
+  .pole-list li::before { content: ''; position: absolute; left: 0; top: 50%; width: 10px; height: 2px; background: var(--signal); }
+  .pole .ribbon { margin-top: 4px; }
 
   /* ---------- Innovations ---------- */
   .innov-head { max-width: 760px; margin-bottom: 64px; }
@@ -519,6 +537,16 @@ const innovations = [
   .voice blockquote { margin: 0; font-size: 18px; line-height: 1.55; flex: 1; }
   .voice figcaption { display: grid; gap: 2px; }
   @media (max-width: 960px) { .voices-grid { grid-template-columns: 1fr; } }
+  /* équipe (remplace les témoignages) */
+  .team .voices-grid { grid-template-columns: repeat(4, 1fr); }
+  .team-intro { margin: 0; max-width: 46ch; }
+  .member { flex-direction: row; align-items: center; gap: 16px; }
+  .member-n { flex: 0 0 auto; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: #0b0b0d; color: var(--signal); font-size: 22px; font-weight: 700; }
+  .member div { display: grid; gap: 4px; }
+  .member strong { font-size: 16px; line-height: 1.3; }
+  .member .micro { margin: 0; text-transform: none; letter-spacing: .2px; }
+  @media (max-width: 1100px) { .team .voices-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .team .voices-grid { grid-template-columns: 1fr; } }
 
   /* ---------- FAQ ---------- */
   .faq h2 { margin: 16px 0 20px; }

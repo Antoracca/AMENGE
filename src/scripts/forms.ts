@@ -17,7 +17,7 @@ export async function submitForm(type: string, data: Record<string, any>, prefix
   const endpoint = (import.meta as any).env?.PUBLIC_FORM_ENDPOINT as string | undefined;
   if (endpoint) {
     try {
-      await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ _subject: `[AM+] ${type} ${sub.ref}`, ...data, ref: sub.ref }) });
+      await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ _subject: `[AM Engineering] ${type} ${sub.ref}`, ...data, ref: sub.ref }) });
     } catch {}
   } else {
     await new Promise((r) => setTimeout(r, 900));
@@ -47,4 +47,4 @@ export function validate(form: HTMLFormElement) {
   return ok;
 }
 
-export const whatsappLink = (text: string) => `https://wa.me/2250700000000?text=${encodeURIComponent(text)}`;
+export const whatsappLink = (text: string) => `https://wa.me/2250767712644?text=${encodeURIComponent(text)}`;

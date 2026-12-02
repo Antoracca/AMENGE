@@ -11,6 +11,7 @@ import '../styles/global.css';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import Consent from '../components/Consent.astro';
+import WhatsApp from '../components/WhatsApp.astro';
 import { SITE } from '../data/site';
 
 interface Props {
@@ -22,19 +23,17 @@ interface Props {
   navSolid?: boolean;
 }
 const { title, description = SITE.description, image, bodyClass = "", navSolid = false } = Astro.props;
-const fullTitle = title ? `${title} — AM+Engineering` : 'AM+Engineering — Architecture & Ingénierie BTP · Abidjan';
+const fullTitle = title ? `${title} — AM Engineering` : 'AM Engineering — Ingénierie, génie civil et architecture · Abidjan';
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ld = {
   '@context': 'https://schema.org',
   '@type': 'GeneralContractor',
-  name: 'AM+Engineering',
+  name: 'AM Engineering',
   description: SITE.description,
   url: Astro.site?.toString(),
   telephone: SITE.phone,
-  email: SITE.email,
-  address: { '@type': 'PostalAddress', streetAddress: SITE.address, addressLocality: 'Abidjan', addressCountry: 'CI' },
+  address: { '@type': 'PostalAddress', addressLocality: 'Abidjan', addressCountry: 'CI' },
   areaServed: "Côte d'Ivoire",
-  priceRange: 'FCFA',
 };
 ---
 
@@ -63,6 +62,7 @@ const ld = {
     <main id="main"><slot /></main>
     <Footer />
     <Consent />
+    <WhatsApp />
 
     <script>
       import '../scripts/ui';

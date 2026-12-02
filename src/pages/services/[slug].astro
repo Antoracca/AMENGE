@@ -1,7 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PageHead from '../../components/PageHead.astro';
-import { SERVICES, PROJECTS, img } from '../../data/site';
+import { SERVICES, img, waLink, projectInPole } from '../../data/site';
+import { PROJECTS } from '../../data/projects';
 
 export function getStaticPaths() {
   return SERVICES.map((s) => ({ params: { slug: s.slug }, props: { s } }));
@@ -9,30 +10,35 @@ export function getStaticPaths() {
 const { s } = Astro.props;
 const idx = SERVICES.findIndex((x) => x.slug === s.slug);
 const next = SERVICES[(idx + 1) % SERVICES.length];
-const related = PROJECTS.slice(idx % 6, (idx % 6) + 3);
+// réalisations rattachées à ce pôle via leur champ `services` (section masquée s'il n'y en a pas)
+const related = PROJECTS.filter((p) => projectInPole(p.services, s)).slice(0, 3);
+const wa = waLink(`Bonjour AM Engineering, je souhaite des informations sur le ${s.pole.replace('Pôle', 'pôle')}.`);
 ---
 
-<Base title={s.title} description={s.short} image={img(s.image, 1200)}>
-  <PageHead eyebrow={`Expertise ${s.n} · ${s.family}`} title={s.title} lead={s.short} image={img(s.image, 2200)} crumbs={[{ href: '/services', label: 'Expertises' }]}>
+<Base title={s.pole} description={s.short} image={img(s.image, 1200)}>
+  <PageHead eyebrow={`Pôle ${s.n} · 6 pôles d'expertise`} title={s.title} lead={s.short} image={img(s.image, 2200)} crumbs={[{ href: '/services', label: 'Nos pôles' }]}>
     <div class="row head-cta" data-reveal data-delay="300">
-      <a href={`/devis?service=${s.slug}`} class="btn signal">Devis pour ce service</a>
-      <a href="/rendez-vous" class="btn">Prendre rendez-vous</a>
+      <a href={`/devis?service=${s.slug}`} class="btn signal">Demander un devis</a>
+      <a href={wa} class="btn" target="_blank" rel="noopener">En parler sur WhatsApp</a>
     </div>
   </PageHead>
 
   <section class="section paper">
     <div class="wrap grid-2 intro">
       <div>
-        <p class="eyebrow" data-reveal>Notre approche</p>
+        <div class="intro-top">
+          <span class="pole-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" set:html={s.icon} /></span>
+          <p class="eyebrow" data-reveal>{s.pole}</p>
+        </div>
         <p class="big-intro" data-reveal>{s.intro}</p>
       </div>
-      <div class="kpis">
-        {s.kpi.map((k, i) => (
-          <div class="kpi" data-reveal data-delay={i * 120}>
-            <div class="stat-num">{k.v}</div>
-            <p class="micro">{k.l}</p>
-          </div>
-        ))}
+      <div class="presta-wrap">
+        <p class="eyebrow" data-reveal>Nos prestations</p>
+        <ul class="presta">
+          {s.prestations.map((p, i) => (
+            <li data-reveal data-delay={i * 60}>{p}</li>
+          ))}
+        </ul>
       </div>
     </div>
   </section>
@@ -51,7 +57,7 @@ const related = PROJECTS.slice(idx % 6, (idx % 6) + 3);
 
   <section class="section paper">
     <div class="wrap">
-      <p class="eyebrow" data-reveal>Déroulé</p>
+      <p class="eyebrow" data-reveal>Étapes</p>
       <h2 class="display-lg" data-split>Comment ça se passe.</h2>
       <ol class="flow">
         {s.steps.map((st, i) => (
@@ -66,27 +72,29 @@ const related = PROJECTS.slice(idx % 6, (idx % 6) + 3);
     </div>
   </section>
 
-  <section class="section-tight light">
-    <div class="wrap">
-      <div class="rel-head">
-        <h2 class="display-lg" data-split>Projets associés</h2>
-        <a href="/realisations" class="link-arrow"><span>Toutes les réalisations</span> →</a>
+  {related.length > 0 && (
+    <section class="section-tight light">
+      <div class="wrap">
+        <div class="rel-head">
+          <h2 class="display-lg" data-split>Quelques réalisations</h2>
+          <a href="/realisations" class="link-arrow"><span>Toutes les réalisations</span> →</a>
+        </div>
+        <div class="grid-3">
+          {related.map((p, i) => (
+            <a href={`/realisations/${p.slug}`} class="rel" data-reveal data-delay={i * 90}>
+              <div class="photo"><img src={img(p.cover, 900)} alt={p.title} loading="lazy" class="grade" /></div>
+              <span class="micro">{[p.category, p.place].filter(Boolean).join(' · ')}</span>
+              <h3 class="display-md">{p.title}</h3>
+            </a>
+          ))}
+        </div>
       </div>
-      <div class="grid-3">
-        {related.map((p, i) => (
-          <a href={`/realisations/${p.slug}`} class="rel" data-reveal data-delay={i * 90}>
-            <div class="photo"><img src={img(p.cover, 900)} alt={p.title} loading="lazy" class="grade" /></div>
-            <span class="micro">{p.category} · {p.place}</span>
-            <h3 class="display-md">{p.title}</h3>
-          </a>
-        ))}
-      </div>
-    </div>
-  </section>
+    </section>
+  )}
 
   <a href={`/services/${next.slug}`} class="next">
     <div class="wrap">
-      <span class="micro">Expertise suivante · {next.n}</span>
+      <span class="micro">Pôle suivant · {next.n}</span>
       <span class="display-xl">{next.title} →</span>
     </div>
   </a>
@@ -94,16 +102,20 @@ const related = PROJECTS.slice(idx % 6, (idx % 6) + 3);
 
 <style>
   .head-cta { margin-top: 10px; }
-  .big-intro { font-size: clamp(22px, 2.2vw, 30px); line-height: 1.45; margin: 20px 0 0; font-weight: 300; }
-  .kpis { display: grid; gap: 28px; align-content: center; }
-  .kpi { border-left: 1px solid var(--signal); padding-left: 24px; }
-  .kpi .micro { margin: 10px 0 0; }
+  .intro-top { display: flex; align-items: center; gap: 16px; }
+  .intro-top .eyebrow { margin: 0; }
+  .pole-ico { width: 56px; height: 56px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 14px; background: rgba(234,171,81,.14); color: #b07a20; }
+  .big-intro { font-size: clamp(22px, 2.2vw, 30px); line-height: 1.45; margin: 24px 0 0; font-weight: 300; }
+  .presta-wrap { align-self: center; }
+  .presta { list-style: none; margin: 18px 0 0; padding: 0; display: grid; border-top: 1px solid var(--hair-soft); }
+  .presta li { position: relative; padding: 15px 0 15px 26px; border-bottom: 1px solid var(--hair-soft); font-size: 18px; line-height: 1.4; }
+  .presta li::before { content: ''; position: absolute; left: 0; top: 50%; width: 12px; height: 2px; background: var(--signal); }
   .deliv { list-style: none; padding: 0; margin: 40px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 1px solid var(--hair-soft); }
   .deliv li { padding: 26px 20px 26px 0; border-bottom: 1px solid var(--hair-soft); font-size: 19px; display: flex; gap: 16px; align-items: baseline; }
   .deliv .num { color: var(--signal); font-size: 14px; }
   .flow { list-style: none; padding: 0; margin: 48px 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; position: relative; }
   .flow::before { content: ''; position: absolute; left: 0; right: 0; top: 6px; height: 1px; background: var(--hair); }
-  .flow li { position: relative; padding-top: 34px; display: grid; gap: 8px; }
+  .flow li { position: relative; padding-top: 34px; display: grid; gap: 8px; align-content: start; }
   .flow-dot { position: absolute; top: 0; left: 0; width: 13px; height: 13px; border-radius: 50%; background: #000; border: 1px solid var(--signal); }
   .flow p { margin: 0; }
   .rel-head { display: flex; justify-content: space-between; align-items: end; margin-bottom: 32px; gap: 20px; flex-wrap: wrap; }

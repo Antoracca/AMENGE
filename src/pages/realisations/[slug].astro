@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Compare from '../../components/Compare.astro';
-import { PROJECTS, img } from '../../data/site';
+import { SERVICES } from '../../data/site';
+import { PROJECTS, thumb } from '../../data/projects';
 
 export function getStaticPaths() {
   return PROJECTS.map((p) => ({ params: { slug: p.slug }, props: { p } }));
@@ -9,52 +9,127 @@ export function getStaticPaths() {
 const { p } = Astro.props;
 const i = PROJECTS.findIndex((x) => x.slug === p.slug);
 const next = PROJECTS[(i + 1) % PROJECTS.length];
+
+const when = p.period ?? (p.year ? String(p.year) : undefined);
+const isPhoto = p.category === 'Ouvrage maritime' || p.category === 'Suivi de chantier';
+
+// Faits affichés seulement s’ils existent.
+const facts = [
+  { k: 'Lieu', v: p.place },
+  { k: p.period ? 'Période' : 'Année', v: when },
+  { k: 'Surface', v: p.surface },
+  { k: 'Durée', v: p.duration },
+  { k: 'Budget', v: p.budget },
+].filter((f): f is { k: string; v: string } => Boolean(f.v));
+
+// Les missions renvoient vers la page du pôle quand elle existe.
+const missions = p.services.map((name) => ({ name, href: SERVICES.find((s) => s.title === name)?.slug }));
+
+// Étape de chantier associée à chaque photo (récit du quai).
+const stepOf = (k: number) => {
+  const idx = p.steps?.findIndex((s) => s.shots.includes(k)) ?? -1;
+  return idx >= 0 ? { n: idx + 1, title: p.steps![idx].title } : undefined;
+};
+
+// Galerie majoritairement verticale → 3 colonnes, sinon 2.
+const portrait = p.gallery.filter((g) => g.h > g.w).length > p.gallery.length / 2;
+const single = p.gallery.length === 1;
+const ogImage = new URL(p.cover, Astro.site ?? Astro.url).href;
 ---
 
-<Base title={p.title} description={p.summary} image={img(p.cover, 1200)}>
+<Base title={p.title} description={p.summary} image={ogImage}>
   <section class="proj-hero">
-    <img src={img(p.cover, 2400)} alt={p.title} class="ph-img" data-parallax="10" />
+    <img src={p.cover} alt={p.title} class="ph-img" data-parallax="10" />
     <div class="wrap ph-copy">
       <nav class="micro crumbs"><a href="/">Accueil</a> / <a href="/realisations">Réalisations</a></nav>
-      <p class="eyebrow" data-reveal>{p.category} · {p.place} · {p.year}</p>
-      <h1 class="display-xxl" data-split>{p.title}</h1>
+      <p class="eyebrow" data-reveal>{[p.category, p.place, when].filter(Boolean).join(' · ')}</p>
+      <h1 class="display-xl" data-split>{p.title}</h1>
     </div>
   </section>
 
   <section class="facts-bar">
     <div class="wrap facts">
-      <div><span class="micro">Surface</span><b class="num">{p.surface}</b></div>
-      <div><span class="micro">Durée</span><b class="num">{p.duration}</b></div>
-      <div><span class="micro">Budget</span><b class="num">{p.budget}</b></div>
-      <div><span class="micro">Missions</span><b>{p.services.join(' · ')}</b></div>
+      {facts.map((f) => <div><span class="micro">{f.k}</span><b class="num">{f.v}</b></div>)}
+      {p.tools?.length ? <div class="wide"><span class="micro">Outils</span><b>{p.tools.join(' · ')}</b></div> : null}
+      <div class="wide">
+        <span class="micro">Missions</span>
+        <b class="missions">
+          {missions.map((m, k) => (
+            <>{k > 0 && <span class="sep"> · </span>}{m.href ? <a href={`/services/${m.href}`}>{m.name}</a> : <span>{m.name}</span>}</>
+          ))}
+        </b>
+      </div>
     </div>
   </section>
 
   <section class="section paper">
-    <div class="wrap grid-2 story">
+    <div class:list={['wrap', 'story', { 'grid-2': Boolean(p.body?.length || p.challenge || p.solution) }]}>
       <div>
         <p class="eyebrow" data-reveal>Le projet</p>
         <p class="big" data-reveal>{p.summary}</p>
       </div>
-      <div class="stack">
-        <div data-reveal><h2 class="micro">Le défi</h2><p class="lead">{p.challenge}</p></div>
-        <div data-reveal data-delay="120"><h2 class="micro">Notre réponse</h2><p class="lead">{p.solution}</p></div>
-      </div>
+      {(p.body?.length || p.challenge || p.solution) && (
+        <div class="stack">
+          {p.body?.map((t, k) => <p class="lead" data-reveal data-delay={k * 80}>{t}</p>)}
+          {p.challenge && <div data-reveal><h2 class="micro">Le défi</h2><p class="lead">{p.challenge}</p></div>}
+          {p.solution && <div data-reveal data-delay="120"><h2 class="micro">Notre réponse</h2><p class="lead">{p.solution}</p></div>}
+        </div>
+      )}
     </div>
   </section>
 
-  <section class="section-tight">
-    <div class="wrap-wide">
-      <p class="eyebrow" data-reveal>Du trait au réel</p>
-      <div data-reveal style="margin-top:20px"><Compare src={img(p.cover, 2000)} alt={p.title} /></div>
-    </div>
-  </section>
+  {p.steps?.length ? (
+    <section class="section-tight steps-sec">
+      <div class="wrap">
+        <p class="eyebrow" data-reveal>Le chantier, étape par étape</p>
+        <ol class="steps">
+          {p.steps.map((s, k) => (
+            <li data-reveal data-delay={k * 80}>
+              <span class="num step-n">{String(k + 1).padStart(2, '0')}</span>
+              <h3 class="display-md">{s.title}</h3>
+              <p class="body-mute">{s.text}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  ) : null}
 
   <section class="section-tight paper">
-    <div class="wrap-wide gallery">
-      {p.gallery.map((g, k) => (
-        <div class:list={['photo', `g${k}`]} data-reveal data-delay={k * 80}><img src={img(g, 1600)} alt={`${p.title} — vue ${k + 1}`} loading="lazy" /></div>
-      ))}
+    <div class="wrap-wide">
+      <div class="gal-head">
+        <p class="eyebrow" data-reveal>{isPhoto ? 'Photos du chantier' : 'Planches et vues'}</p>
+        <span class="micro">{p.gallery.length} {isPhoto ? 'photo' : 'vue'}{p.gallery.length > 1 ? 's' : ''}{p.steps?.length ? ', dans l’ordre du chantier' : ''}</span>
+      </div>
+      <div class:list={['gallery', { portrait, single }]} data-gallery>
+        {p.gallery.map((g, k) => {
+          const st = stepOf(k);
+          return (
+            <figure class="shot" data-reveal data-delay={(k % 3) * 80}>
+              <button type="button" class="shot-btn" data-lb={k} aria-label={`Agrandir : ${g.caption ?? `vue ${k + 1}`}`}>
+                <img
+                  src={thumb(g.src)}
+                  srcset={`${thumb(g.src)} 800w, ${g.src} ${g.w}w`}
+                  sizes={single ? '(max-width: 860px) 100vw, 60vw' : portrait ? '(max-width: 640px) 100vw, (max-width: 1000px) 50vw, 33vw' : '(max-width: 860px) 100vw, 50vw'}
+                  width={g.w}
+                  height={g.h}
+                  alt={g.caption ?? `${p.title} — vue ${k + 1}`}
+                  loading="lazy"
+                  decoding="async"
+                  data-full={g.src}
+                />
+              </button>
+              <figcaption>
+                <span class="num">{String(k + 1).padStart(2, '0')}</span>
+                <span>
+                  {st && <i class="micro">Étape {st.n} · {st.title}</i>}
+                  {g.caption}
+                </span>
+              </figcaption>
+            </figure>
+          );
+        })}
+      </div>
     </div>
   </section>
 
@@ -69,47 +144,126 @@ const next = PROJECTS[(i + 1) % PROJECTS.length];
 
   <section class="section-tight light">
     <div class="wrap row cta">
-      <a href="/devis" class="btn signal">Un projet similaire ?</a>
-      <a href="/configurateur" class="btn">Simuler le mien en 3D</a>
+      <a href="/devis" class="btn signal">Un projet similaire ?</a>
+      <a href="/realisations" class="btn">Toutes les réalisations</a>
     </div>
   </section>
 
   <a href={`/realisations/${next.slug}`} class="next">
-    <img src={img(next.cover, 1800)} alt="" loading="lazy" />
-    <div class="wrap"><span class="micro">Projet suivant</span><span class="display-xl">{next.title} →</span></div>
+    <img src={thumb(next.cover)} alt="" loading="lazy" />
+    <div class="wrap"><span class="micro">Projet suivant · {next.category}</span><span class="display-lg">{next.title} →</span></div>
   </a>
+
+  <dialog class="lb" data-lightbox aria-label="Galerie agrandie">
+    <img alt="" data-lb-img />
+    <p class="lb-cap micro" data-lb-cap></p>
+    <button type="button" class="lb-btn lb-close" data-lb-close aria-label="Fermer">✕</button>
+    <button type="button" class="lb-btn lb-prev" data-lb-prev aria-label="Image précédente">←</button>
+    <button type="button" class="lb-btn lb-next" data-lb-next aria-label="Image suivante">→</button>
+  </dialog>
 </Base>
 
 <style>
-  .proj-hero { position: relative; height: 92vh; min-height: 560px; display: flex; align-items: flex-end; overflow: hidden; padding-bottom: 64px; }
+  .proj-hero { position: relative; height: 88vh; min-height: 560px; display: flex; align-items: flex-end; overflow: hidden; padding-bottom: 64px; }
   .ph-img { position: absolute; inset: -6% 0; width: 100%; height: 112%; object-fit: cover; filter: brightness(.55) saturate(.85); }
   .proj-hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, #000); }
   .ph-copy { position: relative; z-index: 2; }
-  .ph-copy h1 { margin-top: 16px; }
+  .ph-copy h1 { margin-top: 16px; max-width: 18ch; }
   .crumbs { margin-bottom: 20px; } .crumbs a { text-decoration: none; }
   .facts-bar { border-block: 1px solid var(--hair-soft); }
-  .facts { display: grid; grid-template-columns: 1fr 1fr 1fr 2fr; }
-  .facts div { padding: 26px 20px 26px 0; display: grid; gap: 6px; }
-  .facts div + div { border-left: 1px solid var(--hair-soft); padding-left: 20px; }
-  .facts b { font-size: 24px; font-weight: 600; }
+  .facts { display: flex; flex-wrap: wrap; }
+  .facts > div { flex: 1 1 140px; padding: 26px 20px 26px 0; display: grid; gap: 6px; align-content: start; }
+  .facts > div.wide { flex: 2 1 260px; }
+  .facts > div + div { border-left: 1px solid var(--hair-soft); padding-left: 20px; }
+  .facts b { font-size: 20px; font-weight: 600; line-height: 1.35; }
+  .facts .num { font-size: 24px; }
+  .missions a { color: inherit; text-decoration: underline; text-decoration-color: var(--hair); text-underline-offset: 4px; }
+  .missions a:hover { text-decoration-color: var(--signal); }
+  .missions .sep { color: var(--mute); }
   .big { font-size: clamp(24px, 2.4vw, 34px); line-height: 1.35; font-weight: 300; margin: 20px 0 0; }
+  .story:not(.grid-2) .big { max-width: 34ch; }
   .story .micro { margin: 0 0 10px; }
-  .story .stack { --stack: 36px; }
-  .gallery { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 380px 380px; gap: 20px; }
-  .gallery .g0 { grid-row: span 2; }
-  .gallery .g3 { display: none; }
+  .story .stack { --stack: 24px; }
+  .steps { list-style: none; margin: 32px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; counter-reset: s; }
+  .steps li { padding: 24px 20px 8px 0; border-top: 1px solid var(--hair); display: grid; gap: 10px; align-content: start; }
+  .steps li + li { padding-left: 20px; border-left: 1px solid var(--hair-soft); }
+  .step-n { color: var(--signal); font-size: 14px; }
+  .steps h3 { margin: 0; }
+  .steps p { margin: 0; font-size: 15px; line-height: 1.6; }
+  .gal-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; margin-bottom: 28px; }
+  .gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 24px; align-items: start; }
+  .gallery.portrait { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .gallery.single { grid-template-columns: minmax(0, 760px); justify-content: center; }
+  .shot { margin: 0; display: grid; gap: 12px; }
+  .shot-btn { all: unset; display: block; cursor: zoom-in; border-radius: var(--r-xs); overflow: hidden; background: #e7e5df; }
+  .shot-btn:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+  .shot img { display: block; width: 100%; height: auto; transition: transform 1s var(--ease); }
+  .shot-btn:hover img { transform: scale(1.03); }
+  .shot figcaption { display: flex; gap: 12px; align-items: baseline; font-size: 15px; line-height: 1.5; }
+  .shot figcaption .num { color: var(--mute); font-size: 13px; flex: 0 0 auto; }
+  .shot figcaption i { display: block; font-style: normal; font-size: 10px; margin-bottom: 2px; }
   .quote { text-align: center; margin-inline: auto; }
   .quote blockquote { margin: 0 0 24px; text-transform: none; }
   .cta { justify-content: center; }
-  .next { position: relative; display: block; height: 60vh; min-height: 380px; overflow: hidden; text-decoration: none; }
+  .next { position: relative; display: block; height: 52vh; min-height: 360px; overflow: hidden; text-decoration: none; }
   .next img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.35) grayscale(.6); transition: transform 1.2s var(--ease), filter 1.2s; }
   .next:hover img { transform: scale(1.05); filter: brightness(.5) grayscale(0); }
   .next .wrap { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+  .lb { width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgba(5,5,7,.94); color: #fff; }
+  .lb[open] { display: grid; place-items: center; }
+  .lb::backdrop { background: rgba(0,0,0,.6); }
+  .lb img { max-width: min(92vw, 1600px); max-height: 82vh; object-fit: contain; }
+  .lb-cap { position: absolute; bottom: 24px; left: 0; right: 0; text-align: center; color: #d8d8de; padding-inline: 72px; }
+  .lb-btn { position: absolute; width: 52px; height: 52px; border-radius: 50%; border: 1px solid rgba(255,255,255,.3); background: rgba(0,0,0,.4); color: #fff; font-size: 20px; cursor: pointer; }
+  .lb-btn:hover { background: var(--signal); color: #000; border-color: var(--signal); }
+  .lb-close { top: 20px; right: 20px; }
+  .lb-prev { left: 20px; top: 50%; transform: translateY(-50%); }
+  .lb-next { right: 20px; top: 50%; transform: translateY(-50%); }
+  @media (max-width: 1000px) {
+    .gallery.portrait { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .steps { grid-template-columns: 1fr 1fr; }
+    .steps li:nth-child(odd) { padding-left: 0; border-left: 0; }
+  }
   @media (max-width: 860px) {
-    .facts { grid-template-columns: 1fr 1fr; }
-    .facts div:nth-child(3) { border-left: 0; padding-left: 0; }
-    .gallery { grid-template-columns: 1fr; grid-template-rows: auto; }
-    .gallery .photo { aspect-ratio: 4/3; }
-    .gallery .g0 { grid-row: auto; }
+    .gallery { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .gallery.portrait { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: 1fr; }
+    .steps li + li { padding-left: 0; border-left: 0; }
+    .facts > div { flex-basis: 45%; }
+    .facts > div.wide { flex-basis: 100%; border-left: 0; padding-left: 0; border-top: 1px solid var(--hair-soft); }
+    .lb-prev, .lb-next { top: auto; bottom: 64px; transform: none; }
   }
 </style>
+
+<script>
+  const dlg = document.querySelector<HTMLDialogElement>('[data-lightbox]');
+  const imgs = [...document.querySelectorAll<HTMLImageElement>('[data-gallery] img')];
+  if (dlg && imgs.length) {
+    const big = dlg.querySelector<HTMLImageElement>('[data-lb-img]')!;
+    const cap = dlg.querySelector<HTMLElement>('[data-lb-cap]')!;
+    let cur = 0;
+    const show = (k: number) => {
+      cur = (k + imgs.length) % imgs.length;
+      const src = imgs[cur];
+      big.src = src.dataset.full ?? src.src;
+      big.alt = src.alt;
+      cap.textContent = `${String(cur + 1).padStart(2, '0')} / ${String(imgs.length).padStart(2, '0')} — ${src.alt}`;
+    };
+    document.querySelectorAll<HTMLButtonElement>('[data-lb]').forEach((b) => b.addEventListener('click', () => {
+      show(Number(b.dataset.lb));
+      dlg.showModal();
+    }));
+    dlg.querySelector('[data-lb-close]')!.addEventListener('click', () => dlg.close());
+    dlg.querySelector('[data-lb-prev]')!.addEventListener('click', () => show(cur - 1));
+    dlg.querySelector('[data-lb-next]')!.addEventListener('click', () => show(cur + 1));
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') show(cur - 1);
+      if (e.key === 'ArrowRight') show(cur + 1);
+    });
+    const hide = imgs.length < 2;
+    dlg.querySelectorAll<HTMLElement>('[data-lb-prev], [data-lb-next]').forEach((b) => (b.hidden = hide));
+  }
+</script>

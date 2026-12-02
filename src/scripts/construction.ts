@@ -1,5 +1,5 @@
 // ============================================================================
-// CHANTIER 3D AU SCROLL — AM+Engineering
+// CHANTIER 3D AU SCROLL — AM Engineering
 // Une villa R+1 se construit, phase après phase, au rythme du défilement :
 // topographie → implantation → fondations → structure BA → maçonnerie →
 // charpente & couverture → façades & menuiseries → finitions & mise en lumière.
@@ -211,9 +211,9 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
   renderer.localClippingEnabled = true;
 
   const scene = new THREE.Scene();
-  // palette : ciel clair → horizon ivoire, sol sable, traits bleu nuit, accents or (couleurs du logo)
-  scene.background = new THREE.Color(0xf4ecdf);
-  scene.fog = new THREE.Fog(0xf4ecdf, 46, 150);
+  // palette : ciel blanc → horizon gris perle, sol clair, traits bleu nuit, accents or soutenu (couleurs du logo)
+  scene.background = new THREE.Color(0xffffff);
+  scene.fog = new THREE.Fog(0xffffff, 46, 150);
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   (scene as any).environmentIntensity = 0.35;
@@ -221,7 +221,7 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
   const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 400);
 
   // ---------- Lumières ----------
-  const hemi = new THREE.HemisphereLight(0xeaf2fb, 0xd8cab0, 0.8);
+  const hemi = new THREE.HemisphereLight(0xf2f6fb, 0xd9d6cf, 0.8);
   scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xfff0dc, 2.6);
   sun.position.set(20, 28, 14);
@@ -245,7 +245,7 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
   // ---------- Matériaux ----------
   const concreteTex = noiseTexture(150, 26, 256, 3);
   const MAT = {
-    ground: new THREE.MeshStandardMaterial({ color: 0xe6ddcb, roughness: 1 }),
+    ground: new THREE.MeshStandardMaterial({ color: 0xeeedea, roughness: 1 }),
     earth: new THREE.MeshStandardMaterial({ color: 0x3a2516, roughness: 1, transparent: true, opacity: 0 }),
     concrete: new THREE.MeshStandardMaterial({ color: 0xb9b6b0, map: concreteTex, roughness: 0.92 }),
     block: new THREE.MeshStandardMaterial({ color: 0x9d9a94, map: noiseTexture(140, 50, 128, 1), roughness: 0.97 }),
@@ -286,19 +286,19 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
   ground.receiveShadow = true;
   scene.add(ground);
 
-  const grid = new THREE.GridHelper(84, 84, 0xbfb29a, 0xd7ccb8);
+  const grid = new THREE.GridHelper(84, 84, 0x8e9aab, 0xc3cad4);
   (grid.material as THREE.Material).transparent = true;
   grid.position.y = 0.004;
   scene.add(grid);
 
   const plotPts = [[-15, -12], [15, -12], [15, 14], [-15, 14], [-15, -12]].map(([x, z]) => new THREE.Vector3(x, 0.02, z));
-  const plot = new THREE.Line(new THREE.BufferGeometry().setFromPoints(plotPts), new THREE.LineDashedMaterial({ color: 0xeaab51, dashSize: 0.6, gapSize: 0.4, transparent: true, opacity: 0 }));
+  const plot = new THREE.Line(new THREE.BufferGeometry().setFromPoints(plotPts), new THREE.LineDashedMaterial({ color: 0xb8862f, dashSize: 0.6, gapSize: 0.4, transparent: true, opacity: 0 }));
   plot.computeLineDistances();
   scene.add(plot);
 
   // ---------- 00 · Courbes de niveau + balayage laser ----------
   const contours = new THREE.Group();
-  const contourMat = new THREE.LineBasicMaterial({ color: 0x8a7552, transparent: true, opacity: 0 });
+  const contourMat = new THREE.LineBasicMaterial({ color: 0x5b6b82, transparent: true, opacity: 0 });
   const contourLines: THREE.Line[] = [];
   for (let k = 0; k < 9; k++) {
     const pts: THREE.Vector3[] = [];
@@ -313,7 +313,7 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
     contours.add(l);
   }
   scene.add(contours);
-  const laser = new THREE.Mesh(new THREE.PlaneGeometry(0.08, 60), new THREE.MeshBasicMaterial({ color: 0xeaab51, transparent: true, opacity: 0, toneMapped: false, depthWrite: false }));
+  const laser = new THREE.Mesh(new THREE.PlaneGeometry(0.08, 60), new THREE.MeshBasicMaterial({ color: 0xb8862f, transparent: true, opacity: 0, toneMapped: false, depthWrite: false }));
   laser.rotation.x = -Math.PI / 2;
   laser.position.y = 0.03;
   scene.add(laser);
@@ -665,7 +665,7 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
   const ghostMat = new THREE.LineBasicMaterial({ color: 0x13233b, transparent: true, opacity: 0.6, fog: true });
   const ghost = new THREE.LineSegments(mergeGeometries(ghostGeos), ghostMat);
   scene.add(ghost);
-  const ghostAccent = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(14, 0.01, 10)), new THREE.LineBasicMaterial({ color: 0xeaab51, transparent: true, opacity: 0.9 }));
+  const ghostAccent = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(14, 0.01, 10)), new THREE.LineBasicMaterial({ color: 0xb8862f, transparent: true, opacity: 0.9 }));
   ghostAccent.position.y = 0.03;
   scene.add(ghostAccent);
 
@@ -716,11 +716,11 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
   const SUN_H = new THREE.Vector3(-0.55, 0, -0.835).normalize();
 
   // ---- 01b · Le plan se dresse en murs (hologramme) ----
-  const holoR = reveal(new THREE.MeshBasicMaterial({ color: 0x4f86c6, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide }), UP);
+  const holoR = reveal(new THREE.MeshBasicMaterial({ color: 0x3f74b4, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide }), UP);
   const holoGeos = WALLS_GF.flatMap((w) => wallPieces({ ...w, y0: 0.02, h: 3.0 }, 0.04));
   const holo = new THREE.Mesh(mergeGeometries(holoGeos), holoR.mat);
   scene.add(holo);
-  const holoEdgeMat = new THREE.LineBasicMaterial({ color: 0xeaab51, transparent: true, opacity: 0 });
+  const holoEdgeMat = new THREE.LineBasicMaterial({ color: 0xb8862f, transparent: true, opacity: 0 });
   (holoEdgeMat as any).clippingPlanes = holoR.mat.clippingPlanes;
   const holoEdges = new THREE.LineSegments(new THREE.EdgesGeometry(holo.geometry, 30), holoEdgeMat);
   scene.add(holoEdges);
@@ -987,7 +987,7 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
   //    → circuits éclairage (plafonds) et prises (murs), mise à la terre.
   const ghostMats = [...new Set<THREE.Material>([renderR.mat, edgeR.mat, framesR.mat, slab1R.mat, slab2R.mat, roofR.mat, colsGF.r.mat, colsFF.r.mat, beamsGF.mat, beamsFF.mat, MAT.steel, MAT.wood, MAT.block, MAT.alu, MAT.concrete])];
   const ghostBase = new Map(ghostMats.map((m) => [m, { t: m.transparent, o: m.opacity, d: m.depthWrite, c: ((m as THREE.MeshStandardMaterial).color ?? new THREE.Color(0xffffff)).clone() }]));
-  const GHOST_TINT = new THREE.Color(0xc4dcf2);
+  const GHOST_TINT = new THREE.Color(0xa9c4e2);
   let ghostOn = false;
   const setGhost = (k: number) => {
     const on = k > 0.002;
@@ -1044,8 +1044,8 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
   };
   const coldR = flowing(reveal(netMat(0x2f8cff, 0x0b46b8), UP), 0.9, 0.5);
   const hotR = flowing(reveal(netMat(0xe8493b, 0x8f1a10), UP), 0.9, 0.5);
-  const drainR = flowing(reveal(netMat(0xb7bec7, 0x3b4048), UP), -0.5, 0.35);
-  const elecR = flowing(reveal(netMat(0xffb547, 0x8a5200), UP), 1.8, 0.7);
+  const drainR = flowing(reveal(netMat(0x7d8794, 0x2a3038), UP), -0.5, 0.35);
+  const elecR = flowing(reveal(netMat(0xf5a524, 0x8a5200), UP), 1.8, 0.7);
   const earthR = reveal(netMat(0x9ccc3a, 0x3d5a10), UP);
   const climR = flowing(reveal(netMat(0x2bb3a3, 0x0d5d55), UP), 0.7, 0.45);
 
@@ -1182,7 +1182,7 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
     const w = Math.min(c.width - 4, g.measureText(text).width + 78);
     g.fillStyle = 'rgba(255,255,255,.94)';
     g.beginPath(); g.roundRect(2, 14, w, 84, 14); g.fill();
-    g.strokeStyle = 'rgba(19,35,59,.35)'; g.lineWidth = 3; g.stroke();
+    g.strokeStyle = 'rgba(19,35,59,.6)'; g.lineWidth = 3; g.stroke();
     g.fillStyle = dot; g.beginPath(); g.roundRect(18, 30, 14, 52, 7); g.fill();
     g.fillStyle = '#13233b'; g.fillText(text, 50, 71);
     if (anchor) {
@@ -1204,13 +1204,13 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
   };
   const netLabels = new THREE.Group();
   netLabels.add(
-    labelSprite('Compteur électrique CIE', 9.6, 3.2, 8.6, '#ffb547', V3(8.6, 1.05, 8.3), [0.742, 0.766]),
+    labelSprite('Compteur électrique CIE', 9.6, 3.2, 8.6, '#f5a524', V3(8.6, 1.05, 8.3), [0.742, 0.766]),
     labelSprite('Compteur d’eau SODECI', 7.6, 2.0, 11.0, '#2f8cff', V3(7.8, 0.15, 9.4), [0.742, 0.766]),
-    labelSprite('Tableau électrique', 3.6, FL0 + 2.6, 6.2, '#ffb547', V3(EP.x, EP.y, 4.8), [0.745, 0.768]),
+    labelSprite('Tableau électrique', 3.6, FL0 + 2.6, 6.2, '#f5a524', V3(EP.x, EP.y, 4.8), [0.745, 0.768]),
     labelSprite('Chauffe-eau 200 L', -8.6, FL0 + 2.4, -2.2, '#e8493b', V3(-6.3, FL0 + 0.9, -3.4), [0.758, 0.8]),
     labelSprite('Réserve 1 000 L + surpresseur', -11.8, 2.6, -4.2, '#2f8cff', V3(-8.4, 1.2, -3.5), [0.772, 0.8]),
-    labelSprite('Chute eaux usées Ø100', -10.2, FL1 + 2.2, SZ + 1.2, '#b7bec7', V3(GW, FL1 + 1.0, SZ), [0.754, 0.78]),
-    labelSprite('Fosse septique + puisard', -12.0, 1.4, 9.6, '#b7bec7', V3(-8.6, 0.3, 8.0), [0.754, 0.778]),
+    labelSprite('Chute eaux usées Ø100', -10.2, FL1 + 2.2, SZ + 1.2, '#7d8794', V3(GW, FL1 + 1.0, SZ), [0.754, 0.78]),
+    labelSprite('Fosse septique + puisard', -12.0, 1.4, 9.6, '#7d8794', V3(-8.6, 0.3, 8.0), [0.754, 0.778]),
     labelSprite('Climatisation : 4 splits', 6.4, 2.4, -7.6, '#2bb3a3', V3(5.2, 0.6, -5.45), [0.774, 0.8]),
   );
   netLabels.add(...leaders);
@@ -1362,11 +1362,11 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
   // ---- Application des extras (fonction pure de P et o) ----
   let baseHemi = 0.8;
   const SKY = {
-    dayTop: C(0x86b8e4), dayHor: C(0xf4ecdf), dayBot: C(0xe9e0cf),
+    dayTop: new THREE.Color(1.12, 1.12, 1.12) /* > 1 : le haut du ciel sature au blanc pur */, dayHor: C(0xfafafb), dayBot: C(0xf3f4f6),
     rainTop: C(0x7d8794), rainHor: C(0xb9bdc0), rainBot: C(0x9ea19f),
     nightTop: C(0x08111f), nightHor: C(0x1b2a44), nightBot: C(0x0d1420),
     dawnTop: C(0x14284a), dawnHor: C(0xf2a65a), dawnBot: C(0x3a2a1c),
-    groundDay: C(0xe6ddcb), groundNight: C(0x1a2131), groundDawn: C(0x8f7458), groundTech: C(0xdce6ef),
+    groundDay: C(0xeeedea), groundNight: C(0x1a2131), groundDawn: C(0x8f7458), groundTech: C(0xd3deea),
   };
   const applyExtras = (P: number, o: number) => {
     // hologramme : le plan se dresse en murs, puis s'efface
@@ -1526,14 +1526,14 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
       (scene as any).environmentIntensity = lerp(0.12, 0.3, dawn);
     } else {
       sun.position.set(20, 28, 14);
-      hemi.color.set(0xeaf2fb);
+      hemi.color.set(0xf2f6fb);
     }
     const headK = (P > 0.838 ? 1 : 0) * Math.max(night, 0.3) * (1 - dawn);
     headMat.color.setScalar(0.25 + 0.75 * headK);
     beams.forEach((b) => (b.intensity = 60 * headK));
     tailMat.color.setRGB(0.3 + 0.7 * headK, 0.05, 0.05);
     const fogC = (scene.fog as THREE.Fog).color;
-    fogC.copy(skyU.horizon.value).multiplyScalar(0.96);
+    fogC.copy(skyU.horizon.value).multiplyScalar(0.9); // après l’ACES, le brouillard rejoint l’horizon gris perle
     (scene.background as THREE.Color).copy(skyU.horizon.value);
     renderer.toneMappingExposure = 1.0 + 0.1 * dawn;
     if (!finalOn()) orbit = 0;

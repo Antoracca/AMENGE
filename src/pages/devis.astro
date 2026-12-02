@@ -12,12 +12,13 @@ const types = [
 ];
 ---
 
-<Base navSolid title="Devis gratuit" description="Décrivez votre projet en 2 minutes : estimation immédiate en FCFA, puis devis détaillé par un ingénieur sous 10 jours.">
+<Base navSolid title="Devis gratuit" description="Démarrez votre projet : décrivez-le en quelques étapes, obtenez une estimation indicative en FCFA, puis un devis détaillé établi par AM Engineering.">
   <section class="devis light">
     <div class="wrap-wide dv-grid">
       <div class="dv-main">
         <p class="eyebrow">Devis gratuit · sans engagement</p>
-        <h1 class="display-xl dv-title">Votre projet<br />en 2 minutes<span class="plus">.</span></h1>
+        <h1 class="display-xl dv-title">Démarrer<br />mon projet<span class="plus">.</span></h1>
+        <p class="lead dv-intro">Quatre étapes pour décrire votre projet. Vous voyez une première estimation en direct, puis nous revenons vers vous avec un devis détaillé.</p>
 
         <ol class="stepper" data-stepper>
           {['Projet', 'Détails', 'Options', 'Coordonnées'].map((s, i) => <li class={i === 0 ? 'on' : ''}><span>{i + 1}</span>{s}</li>)}
@@ -107,7 +108,7 @@ const types = [
             <legend class="display-md">Où vous envoyer le devis ?</legend>
             <div class="grid-2 tight">
               <div class="field"><label for="name">Nom complet *</label><input class="input" id="name" name="name" required autocomplete="name" /></div>
-              <div class="field"><label for="phone">Téléphone / WhatsApp *</label><input class="input" id="phone" name="phone" type="tel" required autocomplete="tel" placeholder="+225 07 00 00 00 00" /></div>
+              <div class="field"><label for="phone">Téléphone / WhatsApp *</label><input class="input" id="phone" name="phone" type="tel" required autocomplete="tel" placeholder="+225 07 xx xx xx xx" /></div>
               <div class="field"><label for="email">E-mail *</label><input class="input" id="email" name="email" type="email" required autocomplete="email" /></div>
               <div class="field"><label for="from">Vous résidez</label><select class="select" id="from" name="from"><option>En Côte d'Ivoire</option><option>En Afrique (hors CI)</option><option>En Europe</option><option>En Amérique du Nord</option><option>Ailleurs</option></select></div>
             </div>
@@ -130,7 +131,7 @@ const types = [
         <div class="panel success-card" data-success hidden>
           <div class="tick">✓</div>
           <h2 class="display-lg">Demande reçue.</h2>
-          <p class="lead">Un ingénieur vous recontacte sous 24 h ouvrées. Votre référence :</p>
+          <p class="lead">Nous étudions votre projet et revenons vers vous très vite. Votre référence :</p>
           <p class="ref" data-ref></p>
           <div class="row" style="justify-content:center">
             <a class="btn signal" data-wa target="_blank" rel="noopener">Suivre sur WhatsApp</a>
@@ -152,9 +153,9 @@ const types = [
           <p class="side-note">Indicatif, hors terrain. Le devis final repose sur une visite et un devis quantitatif détaillé.</p>
         </div>
         <ul class="promise">
-          <li><b>24 h</b> pour un premier appel</li>
-          <li><b>10 jours</b> pour un devis détaillé</li>
-          <li><b>0 FCFA</b> pour la première visite</li>
+          <li><b>Gratuit</b> et sans engagement</li>
+          <li><b>Un seul interlocuteur</b> pour la conception et le chantier</li>
+          <li><b>Un devis détaillé</b> établi sur votre projet</li>
         </ul>
       </aside>
     </div>
@@ -164,7 +165,8 @@ const types = [
 <style>
   .devis { padding: calc(var(--nav-h) + 48px) 0 96px; min-height: 100vh; }
   .dv-grid { display: grid; grid-template-columns: 1fr 380px; gap: clamp(32px, 5vw, 80px); align-items: start; }
-  .dv-title { margin: 14px 0 32px; }
+  .dv-title { margin: 14px 0 18px; }
+  .dv-intro { margin: 0 0 32px; max-width: 54ch; }
   .stepper { list-style: none; margin: 0 0 36px; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
   .stepper li { display: flex; align-items: center; gap: 10px; padding-top: 12px; border-top: 2px solid var(--hair); font-family: var(--f-semi); font-size: 12px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--mute); transition: all .4s; }
   .stepper li span { width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--hair); display: grid; place-items: center; font-size: 11px; }
@@ -279,6 +281,6 @@ const types = [
     document.querySelector('[data-stepper]')!.setAttribute('hidden', '');
     $('[data-success]').hidden = false;
     $('[data-ref]').textContent = sub.ref;
-    (document.querySelector('[data-wa]') as HTMLAnchorElement).href = whatsappLink(`Bonjour AM+ Engineering, je viens de faire une demande de devis (réf. ${sub.ref}) pour un projet de ${data.surface} m².`);
+    (document.querySelector('[data-wa]') as HTMLAnchorElement).href = whatsappLink(`Bonjour AM Engineering, je viens de faire une demande de devis (réf. ${sub.ref}) pour un projet de ${data.surface} m².`);
   });
 </script>

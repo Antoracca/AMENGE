@@ -1,15 +1,22 @@
-# AM+ Engineering : contexte du projet
+# AM Engineering : contexte du projet
 
 À lire en premier à chaque reprise. Ce fichier dit où on en est, ce qui est fait et ce qui reste, pour ne pas refaire deux fois le même travail.
-Dernière mise à jour : 28 novembre 2026.
+Dernière mise à jour : 2 décembre 2026.
 
 ## Le projet
-- **Client** : site vitrine d'AM+ Engineering (le « + » est un symbole), cabinet BTP, construction et architecture en Côte d'Ivoire. Le fondateur est un ami de l'utilisateur, avec un double diplôme d'architecte et d'ingénieur d'État.
-- **Données de démonstration** : numéros, adresse, RCCM, projets et avis sont fictifs, en attendant les vraies informations.
+- **Client** : site vitrine d'AM Engineering (le « + » a été abandonné), cabinet BTP, construction et architecture en Côte d'Ivoire. Le fondateur est un ami de l'utilisateur, avec un double diplôme d'architecte et d'ingénieur d'État.
+- **Vraies données** (depuis le 02/12/2026) : le client les a envoyées par mail (« Instructions », de la part d'Anthony). Les originaux sont dans `docs/client-2026-12-02/` : captures des pôles, référence du bouton WhatsApp, vidéo de la phase 2.
+  - Numéro (téléphone et WhatsApp) : +225 07 67 71 26 44.
+  - Encore inconnus :
+    - l'adresse précise ;
+    - l'email (`SITE.email` n'est plus affiché, la valeur reste à confirmer) ;
+    - le RCCM et le CC (« communiqués sur demande ») ;
+    - les réseaux sociaux (icônes masquées).
+  - Portfolio du client : https://brourichard69-lab.github.io/KOFFI-RICHARD/ (dépôt GitHub public brourichard69-lab/KOFFI-RICHARD).
 - **Technique** : Astro 7 (statique), TypeScript, Three.js 0.187, GSAP + ScrollTrigger, Lenis.
 - **Design** : `DESIGN.md` (inspiré de SpaceX), plus des sections claires (`.light` / `.paper`) et un accent or `#eaab51` tiré du logo.
 - **Logo** (28/11) : le client ne veut plus de « + ». Monogramme or `public/logo/am-mark.png` (tiré du logo client, + effacé) + logotype texte « AM Engineering / Architecture · Ingénierie BTP » composé dans `src/components/Logo.astro` (tons white / dark). Favicon et icône iPhone refaits sans le +. Anciennes images gardées dans `public/logo/`.
-- **Développement** : `npm run dev`, l'aperçu tourne sur le port 4322. Build : `npx astro build` (41 pages).
+- **Développement** : `npm run dev`, l'aperçu tourne sur le port 4322. Build : `npx astro build` (35 pages).
 
 ## Pages (toutes construites)
 - **Accueil** : `/`
@@ -72,6 +79,40 @@ Dernière mise à jour : 28 novembre 2026.
   - commandes : glisser à la souris, deux doigts sur le pavé tactile pour tourner, pincer ou molette pour zoomer, flèches du clavier, pavé de boutons ↑ ↓ ← → + − en bas à droite. Pas de plein écran (choix de l'utilisateur). La boussole suit la caméra ;
   - lien partageable : paramètre `t` pour le type, `sh` pour les commerces.
 
+## Mise à jour du 02/12/2026 : vraies données du client (3 agents en parallèle)
+- **Accueil, hero** :
+  - fond blanc demandé par le client : ciel blanc, horizon gris perle, traits bleu nuit `#13233b`, or foncé `#b8862f` (`#8f6420` pour les petits textes) ;
+  - les phases nuit et aube sont conservées ;
+  - deux boutons : « Demander un devis » vers `/devis`, « Voir nos projets » vers `/realisations` ;
+  - `/devis` s'ouvre sur « Démarrer mon projet. », sans promesses chiffrées.
+- **Réalisations** (`src/data/projects.ts`) : 13 vrais projets.
+  - Le quai de bateau d'Abatta (Abidjan) est mis en avant, avec 11 photos de chantier dans `public/img/projets/quai-abatta/`.
+  - Les 12 autres viennent du portfolio : CYPECAD, villa R+1, maison R+2, DIALux, salle de réunion, cabinet médical, CADEX Sénégal, structure mixte, étude économique, hangar Advance Steel, R+2 avec sous-sol, suivi de chantier R+18 à Casablanca.
+  - Images optimisées dans `public/img/projets/<slug>/`, avec des vignettes dans `thumbs/`.
+  - Les champs facultatifs restent vides : aucun budget, surface ni durée inventés.
+- **6 pôles** (liste du client) : ils remplacent les 16 services fictifs (`/services/<slug>`).
+  - Slugs : `etudes-ingenierie`, `architecture-conception`, `construction-genie-civil`, `industrie-lots-techniques`, `immobilier-promotion`, `conseil-expertise-formation`.
+- **Entreprise** :
+  - présentation raccourcie ;
+  - équipe de 11 personnes, par fonction et sans noms (`TEAM` dans `site.ts`) ;
+  - valeurs : rigueur, qualité, innovation, maîtrise technique ;
+  - chiffres affichés : 11 ingénieurs et techniciens, 6 pôles, 12+ projets.
+- **Supprimé** : faux avis, fausses statistiques, adresse, horaires, RCCM, « depuis 2016 », carte, KPI inventés, et le « + » dans tous les textes.
+- **Badge WhatsApp** (`src/components/WhatsApp.astro`, sur toutes les pages) :
+  - il se soulève au-dessus des éléments du bas : bandeau cookies, compteur du chantier, commandes de la visite ;
+  - sur `/configurateur`, il passe en bas à gauche.
+- **Formulaires** : toujours sans envoi réel. Les demandes ne partent que si `PUBLIC_FORM_ENDPOINT` est défini.
+
+## Phase 2 (prochaine étape)
+- **Section « Nos prestations »** : la refaire d'après la vidéo du client (`docs/client-2026-12-02/video/reference-prestations.mp4`, capture d'écran mobile de 21 s).
+  - Chaque prestation est une carte : icône ronde, photo, titre, texte court, « Voir plus ».
+  - « Voir plus » ouvre une fenêtre : description, liste « Nos expertises » avec coches, bouton « Demander un devis ».
+  - Garder ce principe, mais avec notre propre style et nos couleurs.
+- **À faire valider par le client** :
+  - la villa R+1 et la maison R+2 sont des projets d'école (HESTIM) dans son portfolio ;
+  - la mission de Casablanca est un suivi de chantier.
+- **Nettoyage** : `assistant.ts` et `Assistant.astro` (inutilisés) contiennent encore d'anciennes données fictives.
+
 ## À faire plus tard (demandé par l'utilisateur)
 - **Maquette 3D** (`/visite/maquette`) : on la laisse telle quelle pour l'instant, à retravailler plus tard.
 - **Performance** : la simulation de l'accueil rame ou bugue quand on défile très vite, sur le portable de l'utilisateur (Intel UHD 620).
@@ -82,7 +123,7 @@ Dernière mise à jour : 28 novembre 2026.
   - remplacer les photos de démo par les vraies photos du cabinet (caméra 360° HDR, jour + nuit au même trépied), puis replacer les traces de pas dans `tour.ts` ;
   - Gaussian Splatting pour un mode « marcher librement » (option) ;
   - tester gyroscope et VR sur un vrai téléphone, ce qui demande un site en HTTPS, donc en ligne.
-- **Vraies données** : téléphones, adresse, RCCM, projets, équipe, nom du fondateur.
+- **Données encore manquantes** : adresse, email, RCCM, réseaux sociaux, éventuellement les noms et photos de l'équipe.
 
 ## Préférences de l'utilisateur
 - **Langue** : il écrit en français et veut des réponses en français.

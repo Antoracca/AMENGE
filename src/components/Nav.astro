@@ -37,8 +37,7 @@ const path = Astro.url.pathname;
     <div class="menu-side">
       <p class="eyebrow">Contact direct</p>
       <a href={SITE.phoneHref} class="display-md">{SITE.phone}</a>
-      <a href={`mailto:${SITE.email}`} class="link">{SITE.email}</a>
-      <p class="body-mute">{SITE.address}<br />{SITE.city}</p>
+      <p class="body-mute">{SITE.city}</p>
       <a href={SITE.whatsapp} class="btn small" target="_blank" rel="noopener">WhatsApp</a>
     </div>
   </div>
@@ -52,18 +51,18 @@ const path = Astro.url.pathname;
   .brand :global(.am-logo) { --lh: 40px; }
   .brand :global(.wm small) { display: none; } /* pas de sous-titre : déjà dit dans la page */
   .brand :global(.logo-d) { display: none; }
-  /* barre claire : accueil sur ciel clair (posée par la page via body.nav-light) */
-  :global(body.nav-light:not(.menu-open-body)) .nav.scrolled { background: rgba(250,247,240,.78); border-bottom-color: rgba(19,35,59,.1); }
+  /* barre claire : accueil sur fond blanc (posée par la page via body.nav-light) */
+  :global(body.nav-light:not(.menu-open-body)) .nav.scrolled { background: rgba(255,255,255,.86); border-bottom-color: rgba(19,35,59,.1); }
   :global(body.nav-light) .brand :global(.logo-w) { display: none; }
   :global(body.nav-light) .brand :global(.logo-d) { display: inline-flex; }
-  :global(body.nav-light) .links { border-color: rgba(19,35,59,.14); background: rgba(255,255,255,.45); }
-  :global(body.nav-light) .links a { color: rgba(19,35,59,.75); }
+  :global(body.nav-light) .links { border-color: rgba(19,35,59,.16); background: rgba(255,255,255,.7); }
+  :global(body.nav-light) .links a { color: rgba(19,35,59,.86); }
   :global(body.nav-light) .links a:hover { color: #13233b; background: rgba(19,35,59,.06); }
   :global(body.nav-light) .links a.active { color: #13233b; background: var(--signal); }
   :global(body.nav-light) .sep { color: #13233b; }
-  :global(body.nav-light) .track { color: rgba(19,35,59,.75); }
+  :global(body.nav-light) .track { color: rgba(19,35,59,.86); }
   :global(body.nav-light) .burger { border-color: rgba(19,35,59,.3); }
-  :global(body.nav-light) .actions :global(.btn.signal) { color: #13233b; }
+  :global(body.nav-light) .actions :global(.btn.signal) { color: #13233b; --b: #b8862f; }
   :global(body.nav-light) .actions :global(.btn.signal:hover) { color: #13233b; }
   :global(body.nav-light) .burger span { background: #13233b; }
   :global(html.menu-open body.nav-light) .brand :global(.logo-w) { display: inline-flex; }

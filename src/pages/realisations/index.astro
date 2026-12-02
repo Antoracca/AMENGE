@@ -1,33 +1,72 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PageHead from '../../components/PageHead.astro';
-import { PROJECTS, IMG, img } from '../../data/site';
-const cats = ['Tous', ...new Set(PROJECTS.map((p) => p.category))];
+import { PROJECTS, thumb, type Category, type Project } from '../../data/projects';
+
+// Ordre d’affichage des filtres : seules les catégories réellement utilisées apparaissent.
+const ORDER: Category[] = ['Ouvrage maritime', 'Suivi de chantier', 'Structure', 'Charpente métallique', 'Conception', 'Étude économique', 'Électricité', 'Rendu 3D'];
+const used = new Set(PROJECTS.map((p) => p.category));
+const cats = ['Tous', ...ORDER.filter((c) => used.has(c))];
+const count = (c: string) => (c === 'Tous' ? PROJECTS.length : PROJECTS.filter((p) => p.category === c).length);
+
+const when = (p: Project) => p.period ?? (p.year ? String(p.year) : '');
+const isPhoto = (p: Project) => p.category === 'Ouvrage maritime' || p.category === 'Suivi de chantier';
+const subline = (p: Project) => p.place ?? (p.tools?.length ? p.tools.join(' · ') : p.services.slice(0, 2).join(' · '));
+const featured = PROJECTS.find((p) => p.featured);
 ---
 
-<Base title="Réalisations" description="Villas, immeubles, bureaux, écoles, centres médicaux, voiries et rénovations réalisés par AM+Engineering en Côte d'Ivoire.">
-  <PageHead eyebrow="Portfolio" title="Réalisations." lead="Une sélection de projets conçus, calculés et construits — d'Assinie à Bouaké. Chaque fiche détaille le défi, la solution et les chiffres." image={img(IMG.houseNight, 2200)} />
+<Base title="Réalisations" description="Un quai de bateau construit sur la lagune Ébrié à Abatta, et les études d’AM Engineering : structure, charpente métallique, conception, électricité et rendus 3D.">
+  <PageHead
+    eyebrow="Portfolio"
+    title="Réalisations."
+    lead="Un chantier livré au bord de la lagune Ébrié, et les études qui font notre quotidien : structure, charpente métallique, conception, électricité, rendus 3D. Chaque fiche montre le travail tel qu’il a été mené."
+    image={featured ? featured.cover : undefined}
+  />
+
+  {featured && (
+    <section class="section-tight">
+      <div class="wrap-wide">
+        <a href={`/realisations/${featured.slug}`} class="feature">
+          <div class="photo feature-img"><img src={featured.cover} alt={featured.title} class="grade" width="960" height="1280" /></div>
+          <div class="feature-copy">
+            <p class="eyebrow" data-reveal>Chantier livré · {[featured.place, when(featured)].filter(Boolean).join(' · ')}</p>
+            <h2 class="display-lg" data-split>{featured.title}</h2>
+            <p class="lead" data-reveal>{featured.summary}</p>
+            {featured.steps && (
+              <ol class="feature-steps" data-reveal>
+                {featured.steps.map((s, k) => <li><span class="num">{String(k + 1).padStart(2, '0')}</span>{s.title}</li>)}
+              </ol>
+            )}
+            <span class="btn signal" data-reveal>Voir le chantier en {featured.gallery.length} photos</span>
+          </div>
+        </a>
+      </div>
+    </section>
+  )}
 
   <section class="section-tight light">
     <div class="wrap-wide">
       <div class="filters" role="group" aria-label="Filtrer par catégorie">
-        {cats.map((c, i) => <button class="chip" data-filter={c} aria-pressed={i === 0 ? 'true' : 'false'}>{c}</button>)}
-        <span class="micro count" data-count-label>{PROJECTS.length} projets</span>
+        {cats.map((c, i) => (
+          <button type="button" class="chip" data-filter={c} aria-pressed={i === 0 ? 'true' : 'false'}>
+            {c} <span class="chip-n">{count(c)}</span>
+          </button>
+        ))}
+        <span class="micro count" data-count-label aria-live="polite">{PROJECTS.length} projets</span>
       </div>
 
       <div class="masonry" data-grid>
         {PROJECTS.map((p, i) => (
           <a href={`/realisations/${p.slug}`} class:list={['item', { tall: i % 3 === 0 }]} data-cat={p.category} data-reveal data-delay={(i % 3) * 80}>
-            <div class="photo"><img src={img(p.cover, 1200)} alt={p.title} loading="lazy" class="grade" /></div>
+            <div class="photo"><img src={thumb(p.cover)} alt={p.title} loading="lazy" decoding="async" class="grade" /></div>
             <div class="meta">
               <div>
-                <span class="micro">{p.category} · {p.year}</span>
+                <span class="micro">{[p.category, when(p)].filter(Boolean).join(' · ')}</span>
                 <h2 class="display-md">{p.title}</h2>
-                <span class="body-mute">{p.place}</span>
+                <span class="body-mute">{subline(p)}</span>
               </div>
               <div class="facts">
-                <span><b class="num">{p.surface}</b><i class="micro">Surface</i></span>
-                <span><b class="num">{p.duration}</b><i class="micro">Durée</i></span>
+                <span><b class="num">{String(p.gallery.length).padStart(2, '0')}</b><i class="micro">{isPhoto(p) ? 'Photos' : 'Vues'}</i></span>
               </div>
             </div>
           </a>
@@ -45,7 +84,16 @@ const cats = ['Tous', ...new Set(PROJECTS.map((p) => p.category))];
 </Base>
 
 <style>
+  .feature { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 80px); align-items: center; text-decoration: none; color: inherit; }
+  .feature-img { aspect-ratio: 4 / 5; }
+  .feature:hover .feature-img img { transform: scale(1.05); }
+  .feature-copy { display: grid; gap: 24px; justify-items: start; }
+  .feature-copy h2 { margin: 0; }
+  .feature-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 22px; }
+  .feature-steps li { display: flex; gap: 8px; align-items: baseline; font-size: 15px; color: var(--white-mute); }
+  .feature-steps .num { color: var(--signal); font-size: 13px; }
   .filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 40px; }
+  .chip-n { opacity: .55; font-size: .85em; margin-left: 4px; }
   .count { margin-left: auto; }
   .masonry { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; grid-auto-flow: dense; }
   .item { text-decoration: none; display: grid; gap: 16px; align-content: start; }
@@ -60,7 +108,8 @@ const cats = ['Tous', ...new Set(PROJECTS.map((p) => p.category))];
   .facts i { font-style: normal; font-size: 10px; }
   .center-cta { display: grid; gap: 28px; justify-items: center; text-align: center; }
   @media (max-width: 1000px) { .masonry { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 640px) { .masonry { grid-template-columns: 1fr; } .item.tall .photo { aspect-ratio: 4/3; } }
+  @media (max-width: 860px) { .feature { grid-template-columns: 1fr; } .feature-img { aspect-ratio: 4 / 3; } }
+  @media (max-width: 640px) { .masonry { grid-template-columns: 1fr; } .item.tall .photo { aspect-ratio: 4/3; } .count { margin-left: 0; width: 100%; } }
 </style>
 
 <script>
