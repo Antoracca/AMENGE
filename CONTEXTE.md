@@ -106,7 +106,7 @@ Dernière mise à jour : 2 décembre 2026.
 ## Phase 2 : section « Nos prestations » (faite le 02/12/2026)
 - **Référence** : la vidéo du client (`docs/client-2026-12-02/video/reference-prestations.mp4`, gardée en local, hors Git). Même principe, avec notre propre style.
 - **Composant `src/components/Poles.astro`**, placé dans la section « Six pôles, une seule entreprise » de l'accueil (sous-titre « Nos prestations · 6 pôles »).
-- **Fiches** : photo en bichromie bleu nuit qui passe en couleur au survol, pastille ronde avec l'icône, « Pôle d'expertise », titre, texte court, trois prestations, « Voir le détail ». Des repères d'angle dorés apparaissent au survol.
+- **Fiches** : photo en bichromie bleu nuit qui passe en couleur au survol, pastille ronde blanche avec l'icône (Phosphor Icons duotone, MIT, paquet `@phosphor-icons/core`, composant `PoleIcon.astro` ; plan, compas, grue, usine, immeuble, poignée de main), « Pôle d'expertise », titre, texte court, trois prestations, « Voir le détail ». Des repères d'angle dorés apparaissent au survol.
   - Ordinateur : 3 colonnes.
   - Tablette : 2 colonnes.
   - Téléphone : carrousel à faire glisser, avec points et flèches ; la liste des prestations y est masquée.

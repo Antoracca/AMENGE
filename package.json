@@ -18,6 +18,7 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@phosphor-icons/core": "^2.1.1",
     "@types/three": "^0.187.0",
     "opentype.js": "^2.0.0",
     "sharp": "^0.35.5",

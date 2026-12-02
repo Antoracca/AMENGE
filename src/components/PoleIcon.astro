@@ -1,0 +1,13 @@
+---
+// Icône d'un pôle : Phosphor Icons en version duotone (licence MIT, https://phosphoricons.com).
+// Trait bleu nuit (currentColor) et calque de remplissage doré (.duo).
+interface Props { icon: string; size?: number }
+const { icon, size = 28 } = Astro.props;
+---
+
+<svg class="pi" viewBox="0 0 256 256" width={size} height={size} fill="currentColor" aria-hidden="true" set:html={icon} />
+
+<style is:global>
+  .pi { display: block; flex: 0 0 auto; }
+  .pi .duo { fill: var(--pi-duo, #eaab51); opacity: var(--pi-duo-op, .55); }
+</style>

@@ -1,4 +1,5 @@
 ---
+import PoleIcon from '../../components/PoleIcon.astro';
 import Base from '../../layouts/Base.astro';
 import PageHead from '../../components/PageHead.astro';
 import { SERVICES, img, waLink, projectInPole } from '../../data/site';
@@ -27,7 +28,7 @@ const wa = waLink(`Bonjour AM Engineering, je souhaite des informations sur le $
     <div class="wrap grid-2 intro">
       <div>
         <div class="intro-top">
-          <span class="pole-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" set:html={s.icon} /></span>
+          <span class="pole-ico" aria-hidden="true"><PoleIcon icon={s.icon} size={35} /></span>
           <p class="eyebrow" data-reveal>{s.pole}</p>
         </div>
         <p class="big-intro" data-reveal>{s.intro}</p>
@@ -104,7 +105,7 @@ const wa = waLink(`Bonjour AM Engineering, je souhaite des informations sur le $
   .head-cta { margin-top: 10px; }
   .intro-top { display: flex; align-items: center; gap: 16px; }
   .intro-top .eyebrow { margin: 0; }
-  .pole-ico { width: 56px; height: 56px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 14px; background: rgba(234,171,81,.14); color: #b07a20; }
+  .pole-ico { width: 68px; height: 68px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; background: #fff; color: #13233b; box-shadow: 0 0 0 1px #e7e3db, 0 10px 24px -12px rgba(19,35,59,.4); }
   .big-intro { font-size: clamp(22px, 2.2vw, 30px); line-height: 1.45; margin: 24px 0 0; font-weight: 300; }
   .presta-wrap { align-self: center; }
   .presta { list-style: none; margin: 18px 0 0; padding: 0; display: grid; border-top: 1px solid var(--hair-soft); }

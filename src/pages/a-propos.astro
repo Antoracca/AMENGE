@@ -1,4 +1,5 @@
 ---
+import PoleIcon from '../components/PoleIcon.astro';
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
 import { SERVICES, TEAM, TEAM_INTRO, VALUES, STATS, PROCESS, SITE, IMG, img, waLink } from '../data/site';
@@ -59,7 +60,7 @@ import { SERVICES, TEAM, TEAM_INTRO, VALUES, STATS, PROCESS, SITE, IMG, img, waL
         {SERVICES.map((s, i) => (
           <a href={`/services/${s.slug}`} class="pole" data-reveal data-delay={(i % 3) * 80}>
             <div class="pole-top">
-              <span class="pole-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" set:html={s.icon} /></span>
+              <span class="pole-ico" aria-hidden="true"><PoleIcon icon={s.icon} size={30} /></span>
             </div>
             <h3 class="display-md">{s.pole}</h3>
             <p class="body-mute">{s.short}</p>
@@ -119,7 +120,7 @@ import { SERVICES, TEAM, TEAM_INTRO, VALUES, STATS, PROCESS, SITE, IMG, img, waL
   .pole { text-decoration: none; display: grid; gap: 12px; align-content: start; padding: 24px; background: var(--night-soft); border: 1px solid var(--hair-soft); border-radius: var(--r-sm); transition: border-color .3s; }
   .pole:hover { border-color: var(--signal); }
   .pole-top { display: flex; justify-content: space-between; align-items: flex-start; }
-  .pole-ico { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 12px; background: rgba(234,171,81,.14); color: #b07a20; }
+  .pole-ico { width: 60px; height: 60px; display: grid; place-items: center; border-radius: 50%; background: #fff; color: #13233b; box-shadow: 0 0 0 1px #e7e3db, 0 10px 24px -12px rgba(19,35,59,.4); }
   .pole-n { color: var(--mute); font-size: 14px; }
   .pole h3 { margin: 4px 0 0; }
   .pole p { margin: 0; font-size: 15px; line-height: 1.6; }
