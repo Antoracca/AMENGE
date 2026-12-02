@@ -127,6 +127,11 @@ Dernière mise à jour : 2 décembre 2026.
 - Sous la pluie, le goudron devient mouillé et brillant (rugosité de 0.94 à 0.28).
 - Le voile blanc derrière le texte du hero est élargi (`.vignette` dans `index.astro`) pour que le texte reste lisible sur le sol plus sombre.
 
+## Nouveau logo (02/12/2026)
+- Logo officiel fourni par l'utilisateur (`docs/client-2026-12-02/logo-original.jpg`) : monogramme or « AM » avec immeubles, « AM ENGINEERING », « Architecture • Ingénierie • BTP ».
+- Détouré en PNG transparent : `public/logo/logo-am-engineering.png` (texte noir, fonds clairs) et `logo-am-engineering-light.png` (texte blanc, fonds sombres). `Logo.astro` affiche l'un ou l'autre selon `tone`.
+- Favicon, icône Apple et `am-mark.png` refaits à partir du monogramme.
+
 - **À faire valider par le client** :
   - la villa R+1 et la maison R+2 sont des projets d'école (HESTIM) dans son portfolio ;
   - la mission de Casablanca est un suivi de chantier.

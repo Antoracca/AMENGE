@@ -1,30 +1,19 @@
 ---
-// Logo AM Engineering : monogramme or « AM » (fichier client, sans le « + »)
-// et logotype composé en texte, net à toutes les tailles.
+// Logo AM Engineering : fichier officiel du client (logoam.jpg, 02/12/2026),
+// détouré sur fond transparent.
 //  - tone 'white' : texte blanc, pour fonds sombres (menu, pied de page)
-//  - tone 'dark'  : texte bleu nuit, pour fonds clairs
-// La hauteur suit celle du parent (la barre de navigation, le pied de page…).
+//  - tone 'dark'  : texte noir d'origine, pour fonds clairs
+// La hauteur suit celle du parent (--lh : la barre de navigation, le pied de page…).
 interface Props { tone?: 'white' | 'dark'; class?: string }
 const { tone = 'white', class: cls = '' } = Astro.props;
+const src = tone === 'white' ? '/logo/logo-am-engineering-light.png' : '/logo/logo-am-engineering.png';
 ---
 
-<span class:list={['am-logo', tone, cls]} role="img" aria-label="AM Engineering">
-  <img src="/logo/am-mark.png" alt="" width="437" height="192" decoding="async" />
-  <span class="wm" aria-hidden="true">
-    <b>AM <span>Engineering</span></b>
-    <small>Architecture · Ingénierie BTP</small>
-  </span>
+<span class:list={['am-logo', tone, cls]}>
+  <img src={src} alt="AM Engineering — Architecture, Ingénierie, BTP" width="1270" height="220" decoding="async" />
 </span>
 
 <style>
-  .am-logo { height: 100%; display: inline-flex; align-items: center; gap: calc(var(--lh, 38px) * 0.3); white-space: nowrap; }
-  .am-logo img { height: 74%; width: auto; display: block; flex: 0 0 auto; }
-  .wm { display: grid; gap: calc(var(--lh, 38px) * 0.07); padding-left: calc(var(--lh, 38px) * 0.3); border-left: 1.5px solid rgba(234,171,81,.75); line-height: 1; }
-  .wm b { font-family: var(--f-display); font-weight: 700; font-size: calc(var(--lh, 38px) * 0.5); letter-spacing: 0.06em; text-transform: uppercase; }
-  .wm b span { font-weight: 500; letter-spacing: 0.1em; }
-  .wm small { font-family: var(--f-semi); font-weight: 600; font-size: calc(var(--lh, 38px) * 0.215); letter-spacing: 0.24em; text-transform: uppercase; }
-  .white .wm b { color: #fff; }
-  .white .wm small { color: #eaab51; }
-  .dark .wm b { color: #13233b; }
-  .dark .wm small { color: #a8731f; }
+  .am-logo { height: 100%; display: inline-flex; align-items: center; }
+  .am-logo img { height: calc(var(--lh, 38px) * 1.05); width: auto; max-width: none; display: block; }
 </style>
