@@ -85,7 +85,6 @@ const ogImage = new URL(p.cover, Astro.site ?? Astro.url).href;
         <ol class="steps">
           {p.steps.map((s, k) => (
             <li data-reveal data-delay={k * 80}>
-              <span class="num step-n">{String(k + 1).padStart(2, '0')}</span>
               <h3 class="display-md">{s.title}</h3>
               <p class="body-mute">{s.text}</p>
             </li>
@@ -120,9 +119,8 @@ const ogImage = new URL(p.cover, Astro.site ?? Astro.url).href;
                 />
               </button>
               <figcaption>
-                <span class="num">{String(k + 1).padStart(2, '0')}</span>
                 <span>
-                  {st && <i class="micro">Étape {st.n} · {st.title}</i>}
+                  {st && <i class="micro">{st.title}</i>}
                   {g.caption}
                 </span>
               </figcaption>

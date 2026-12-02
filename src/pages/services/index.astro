@@ -22,7 +22,7 @@ const titleOf = (slug: string) => SERVICES.find((s) => s.slug === slug)?.title ?
   <section class="section-tight light">
     <div class="wrap">
       <nav class="fam-nav" aria-label="Les 6 pôles">
-        {SERVICES.map((s) => <a href={`#${s.slug}`} class="chip"><span class="num">{s.n}</span>{s.title}</a>)}
+        {SERVICES.map((s) => <a href={`#${s.slug}`} class="chip">{s.title}</a>)}
       </nav>
     </div>
   </section>
@@ -32,7 +32,7 @@ const titleOf = (slug: string) => SERVICES.find((s) => s.slug === slug)?.title ?
       <div class="wrap pole">
         <div class="pole-copy">
           <div class="pole-top">
-            <span class="num big-n">{s.n}</span>
+            
             <span class="pole-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" set:html={s.icon} /></span>
           </div>
           <p class="eyebrow" data-reveal>{s.pole}</p>

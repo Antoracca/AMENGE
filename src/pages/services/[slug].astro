@@ -16,7 +16,7 @@ const wa = waLink(`Bonjour AM Engineering, je souhaite des informations sur le $
 ---
 
 <Base title={s.pole} description={s.short} image={img(s.image, 1200)}>
-  <PageHead eyebrow={`Pôle ${s.n} · 6 pôles d'expertise`} title={s.title} lead={s.short} image={img(s.image, 2200)} crumbs={[{ href: '/services', label: 'Nos pôles' }]}>
+  <PageHead eyebrow="Pôle d'expertise" title={s.title} lead={s.short} image={img(s.image, 2200)} crumbs={[{ href: '/services', label: 'Nos pôles' }]}>
     <div class="row head-cta" data-reveal data-delay="300">
       <a href={`/devis?service=${s.slug}`} class="btn signal">Demander un devis</a>
       <a href={wa} class="btn" target="_blank" rel="noopener">En parler sur WhatsApp</a>
@@ -49,7 +49,7 @@ const wa = waLink(`Bonjour AM Engineering, je souhaite des informations sur le $
       <h2 class="display-lg" data-split>Ce que vous recevez.</h2>
       <ul class="deliv">
         {s.deliverables.map((d, i) => (
-          <li data-reveal data-delay={i * 60}><span class="num">{String(i + 1).padStart(2, '0')}</span>{d}</li>
+          <li data-reveal data-delay={i * 60}><span class="num" aria-hidden="true">—</span>{d}</li>
         ))}
       </ul>
     </div>
@@ -94,7 +94,7 @@ const wa = waLink(`Bonjour AM Engineering, je souhaite des informations sur le $
 
   <a href={`/services/${next.slug}`} class="next">
     <div class="wrap">
-      <span class="micro">Pôle suivant · {next.n}</span>
+      <span class="micro">Pôle suivant</span>
       <span class="display-xl">{next.title} →</span>
     </div>
   </a>

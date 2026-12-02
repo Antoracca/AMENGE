@@ -103,11 +103,22 @@ Dernière mise à jour : 2 décembre 2026.
   - sur `/configurateur`, il passe en bas à gauche.
 - **Formulaires** : toujours sans envoi réel. Les demandes ne partent que si `PUBLIC_FORM_ENDPOINT` est défini.
 
-## Phase 2 (prochaine étape)
-- **Section « Nos prestations »** : la refaire d'après la vidéo du client (`docs/client-2026-12-02/video/reference-prestations.mp4`, capture d'écran mobile de 21 s).
-  - Chaque prestation est une carte : icône ronde, photo, titre, texte court, « Voir plus ».
-  - « Voir plus » ouvre une fenêtre : description, liste « Nos expertises » avec coches, bouton « Demander un devis ».
-  - Garder ce principe, mais avec notre propre style et nos couleurs.
+## Phase 2 : section « Nos prestations » (faite le 02/12/2026)
+- **Référence** : la vidéo du client (`docs/client-2026-12-02/video/reference-prestations.mp4`, gardée en local, hors Git). Même principe, avec notre propre style.
+- **Composant `src/components/Poles.astro`**, placé dans la section « Six pôles, une seule entreprise » de l'accueil (sous-titre « Nos prestations · 6 pôles »).
+- **Fiches** : photo en bichromie bleu nuit qui passe en couleur au survol, pastille ronde avec l'icône, « Pôle d'expertise », titre, texte court, trois prestations, « Voir le détail ». Des repères d'angle dorés apparaissent au survol.
+  - Ordinateur : 3 colonnes.
+  - Tablette : 2 colonnes.
+  - Téléphone : carrousel à faire glisser, avec points et flèches ; la liste des prestations y est masquée.
+- **Panneau de détail** (`<dialog>`) : il glisse depuis la droite sur ordinateur et monte du bas sur téléphone, où on peut le glisser vers le bas pour le fermer.
+  - Contenu : en-tête photo, introduction, « Nos expertises » (coches), « Ce que vous recevez », « Comment nous travaillons ».
+  - Boutons : « Demander un devis » (`/devis?service=<slug>`, pôle présélectionné), WhatsApp avec un message propre au pôle, lien vers la page du pôle.
+  - Navigation : flèches pour passer d'un pôle à l'autre, aussi avec ← → au clavier.
+  - Fermeture : Échap, clic sur le fond ou bouton.
+  - Le défilement Lenis est mis en pause pendant l'ouverture.
+- **Plus aucune numérotation**, à la demande de l'utilisateur. Retirée partout : fiches et panneau des pôles, menu hamburger (01 à 11), méthode, innovations (A à H), étapes et galerie des réalisations, pages des pôles, `/services`.
+  - Restent les nombres qui sont des quantités : chiffres clés, effectifs de l'équipe, nombre de photos, compteurs du chantier 3D, échelle de 0 à 10 de `/avis`.
+
 - **À faire valider par le client** :
   - la villa R+1 et la maison R+2 sont des projets d'école (HESTIM) dans son portfolio ;
   - la mission de Casablanca est un suivi de chantier.
@@ -130,4 +141,5 @@ Dernière mise à jour : 2 décembre 2026.
 - **Lumière** : il n'aime pas les sites trop sombres et préfère alterner sombre et clair.
 - **Interface** : ni curseur en croix, ni écran de chargement, ni points jaunes clignotants. Il veut une interface discrète, qui ne cache pas l'image.
 - **Contrôles** : tout doit marcher à la souris et au clavier, pas seulement au tactile.
+- **Pas de numérotation** (02/12) : aucune liste ni carte numérotée (01, 02… ou A, B…). Utiliser des icônes, des puces ou des traits.
 - **Mémoire** : il oublie facilement, d'où ce fichier à tenir à jour à la fin de chaque session.

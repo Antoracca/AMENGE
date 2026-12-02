@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Compare from '../components/Compare.astro';
 import { SERVICES, TEAM, TEAM_INTRO, PROCESS, STATS, FAQ, IMG, img } from '../data/site';
+import Poles from '../components/Poles.astro';
 import { PROJECTS, thumb } from '../data/projects';
 import { PHASES } from '../scripts/construction';
 
@@ -143,25 +144,11 @@ const innovations = [
   <section class="section paper expertises">
     <div class="wrap">
       <div class="ex-head">
-        <p class="eyebrow" data-reveal>6 pôles · 1 entreprise</p>
+        <p class="eyebrow" data-reveal>Nos prestations · 6 pôles</p>
         <h2 class="display-xl" data-split>Six pôles,<br />une seule entreprise.</h2>
         <p class="lead ex-lead" data-reveal>De l'étude à la mise en service, nous intervenons sur toute la chaîne technique de vos projets. Moins d'intermédiaires, des délais mieux tenus.</p>
       </div>
-      <div class="families poles" data-families>
-        {SERVICES.map((s, fi) => (
-          <div class="family pole" data-reveal data-delay={(fi % 2) * 80}>
-            <div class="fam-head pole-head">
-              <span class="pole-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" set:html={s.icon} /></span>
-              <h3 class="display-md">{s.title}</h3>
-              <span class="pole-n num">{s.n}</span>
-            </div>
-            <ul class="pole-list">
-              {s.prestations.slice(0, 4).map((p) => <li>{p}</li>)}
-            </ul>
-            <a href={`/services/${s.slug}`} class="ribbon"><span>Découvrir le pôle</span><svg viewBox="0 0 16 16" width="14" height="14"><path d="M1 8h13M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a>
-          </div>
-        ))}
-      </div>
+      <Poles />
       <div class="center"><a href="/services" class="btn">Tous nos pôles</a></div>
     </div>
   </section>
@@ -177,7 +164,7 @@ const innovations = [
       <div class="innov-grid">
         {innovations.map((it, i) => (
           <a href={it.href} class="innov-card corner" data-reveal data-delay={(i % 4) * 90}>
-            <div class="ic-top"><span class="ic-n num">{it.n}</span><span class="chip">{it.tag}</span></div>
+            <div class="ic-top"><span class="chip">{it.tag}</span></div>
             <h3 class="display-md">{it.t}</h3>
             <p class="body-mute">{it.d}</p>
             <span class="ic-go link-arrow"><span>Essayer</span> →</span>
@@ -202,7 +189,7 @@ const innovations = [
           <a href={`/realisations/${p.slug}`} class="work">
             <div class="photo work-img"><img src={thumb(p.cover)} alt={p.title} loading="lazy" class="grade" /></div>
             <div class="work-meta">
-              <span class="micro">{String(i + 1).padStart(2, '0')} · {[p.category, p.period ?? p.year].filter(Boolean).join(' · ')}</span>
+              <span class="micro">{[p.category, p.period ?? p.year].filter(Boolean).join(' · ')}</span>
               <h3 class="display-md">{p.title}</h3>
               <span class="body-mute">{p.place ?? p.summary}</span>
             </div>
@@ -223,7 +210,6 @@ const innovations = [
       <ol class="steps">
         {PROCESS.map((s, i) => (
           <li data-reveal data-delay={i * 70}>
-            <span class="step-n num">{s.n}</span>
             <h3 class="display-md">{s.t}</h3>
             <p class="body-mute">{s.d}</p>
           </li>

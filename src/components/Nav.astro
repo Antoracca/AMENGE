@@ -31,7 +31,7 @@ const path = Astro.url.pathname;
   <div class="menu-grid wrap">
     <nav class="menu-links">
       {[{ href: '/', label: 'Accueil' }, ...NAV, { href: '/devis', label: 'Devis' }, { href: '/rendez-vous', label: 'Rendez-vous' }, { href: '/suivi', label: 'Suivi chantier' }, { href: '/contact', label: 'Contact' }].map((n, i) => (
-        <a href={n.href} style={`--i:${i}`}><span class="micro">{String(i + 1).padStart(2, '0')}</span>{n.label}</a>
+        <a href={n.href} style={`--i:${i}`}>{n.label}</a>
       ))}
     </nav>
     <div class="menu-side">

@@ -34,7 +34,7 @@ const featured = PROJECTS.find((p) => p.featured);
             <p class="lead" data-reveal>{featured.summary}</p>
             {featured.steps && (
               <ol class="feature-steps" data-reveal>
-                {featured.steps.map((s, k) => <li><span class="num">{String(k + 1).padStart(2, '0')}</span>{s.title}</li>)}
+                {featured.steps.map((s, k) => <li><span class="num" aria-hidden="true">—</span>{s.title}</li>)}
               </ol>
             )}
             <span class="btn signal" data-reveal>Voir le chantier en {featured.gallery.length} photos</span>
@@ -66,7 +66,7 @@ const featured = PROJECTS.find((p) => p.featured);
                 <span class="body-mute">{subline(p)}</span>
               </div>
               <div class="facts">
-                <span><b class="num">{String(p.gallery.length).padStart(2, '0')}</b><i class="micro">{isPhoto(p) ? 'Photos' : 'Vues'}</i></span>
+                <span><b class="num">{p.gallery.length}</b><i class="micro">{isPhoto(p) ? 'Photos' : 'Vues'}</i></span>
               </div>
             </div>
           </a>
