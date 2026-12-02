@@ -119,6 +119,14 @@ Dernière mise à jour : 2 décembre 2026.
 - **Plus aucune numérotation**, à la demande de l'utilisateur. Retirée partout : fiches et panneau des pôles, menu hamburger (01 à 11), méthode, innovations (A à H), étapes et galerie des réalisations, pages des pôles, `/services`.
   - Restent les nombres qui sont des quantités : chiffres clés, effectifs de l'équipe, nombre de photos, compteurs du chantier 3D, échelle de 0 à 10 de `/avis`.
 
+## Hero 3D : sol en goudron (fait le 02/12/2026)
+- Le fond « feuille de papier » du début du hero est remplacé par un **vrai sol en enrobé**, à la demande de l'utilisateur.
+- `asphaltTextures()` dans `src/scripts/construction.ts` dessine la texture sur un canvas : grain, gravillons clairs et sombres, taches d'usure, quelques fissures. Elle se raccorde sans couture et sert aussi de relief (`bumpMap`).
+- Un mélange à grande échelle dans le shader (`onBeforeCompile`) casse la répétition du motif.
+- La grille n'est plus qu'un léger tracé à la craie (opacité 0.12).
+- Sous la pluie, le goudron devient mouillé et brillant (rugosité de 0.94 à 0.28).
+- Le voile blanc derrière le texte du hero est élargi (`.vignette` dans `index.astro`) pour que le texte reste lisible sur le sol plus sombre.
+
 - **À faire valider par le client** :
   - la villa R+1 et la maison R+2 sont des projets d'école (HESTIM) dans son portfolio ;
   - la mission de Casablanca est un suivi de chantier.

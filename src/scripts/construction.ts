@@ -113,6 +113,68 @@ function woodTexture() {
   return t;
 }
 
+// Goudron (enrobé bitumineux) généré dans le navigateur : fond gris anthracite, gravillons clairs et
+// sombres, taches d'usure et fines fissures. Raccord sans couture (motif répétable).
+// Renvoie la texture de couleur et une carte de relief tirée du même grain.
+function asphaltTextures(size = 1024) {
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const ctx = c.getContext('2d')!;
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  // dessine une forme à ses 9 positions pour que le motif se raccorde sur les bords
+  const wrap = (draw: (ox: number, oy: number) => void) => { for (const ox of [-size, 0, size]) for (const oy of [-size, 0, size]) draw(ox, oy); };
+
+  ctx.fillStyle = '#7d7f82';
+  ctx.fillRect(0, 0, size, size);
+  // usure : grandes taches plus claires (soleil) et plus sombres (huile, réparations)
+  for (let i = 0; i < 46; i++) {
+    const x = rnd() * size, y = rnd() * size, r = size * (0.05 + rnd() * 0.16);
+    const dark = rnd() < 0.55, a = 0.05 + rnd() * 0.08;
+    wrap((ox, oy) => {
+      const g = ctx.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, r);
+      g.addColorStop(0, dark ? `rgba(40,42,46,${a})` : `rgba(200,200,196,${a})`);
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g; ctx.fillRect(x + ox - r, y + oy - r, r * 2, r * 2);
+    });
+  }
+  // grain fin pixel par pixel
+  const img = ctx.getImageData(0, 0, size, size), d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const n = (rnd() - 0.5) * 34;
+    d[i] += n; d[i + 1] += n; d[i + 2] += n * 1.04;
+  }
+  ctx.putImageData(img, 0, 0);
+  // gravillons : petits éclats clairs (granulats) et sombres (bitume)
+  const chips = Math.round(size * size * 0.012);
+  for (let i = 0; i < chips; i++) {
+    const x = rnd() * size, y = rnd() * size, s = 0.6 + rnd() * rnd() * 2.6, l = rnd();
+    const v = l < 0.45 ? 150 + rnd() * 70 : 25 + rnd() * 35;
+    ctx.fillStyle = `rgba(${v},${v},${v - 4},${0.55 + rnd() * 0.4})`;
+    ctx.beginPath(); ctx.ellipse(x, y, s, s * (0.6 + rnd() * 0.4), rnd() * Math.PI, 0, Math.PI * 2); ctx.fill();
+  }
+  // fissures fines (marche aléatoire)
+  ctx.lineCap = 'round';
+  for (let k = 0; k < 5; k++) {
+    let x = rnd() * size, y = rnd() * size, a = rnd() * Math.PI * 2;
+    const pts: [number, number][] = [[x, y]];
+    const len = 30 + rnd() * 90;
+    for (let j = 0; j < len; j++) { a += (rnd() - 0.5) * 0.7; x += Math.cos(a) * 3; y += Math.sin(a) * 3; pts.push([x, y]); }
+    const w = 0.8 + rnd() * 1.2;
+    wrap((ox, oy) => {
+      ctx.strokeStyle = 'rgba(22,22,24,.55)'; ctx.lineWidth = w;
+      ctx.beginPath(); pts.forEach(([px, py], j) => (j ? ctx.lineTo(px + ox, py + oy) : ctx.moveTo(px + ox, py + oy))); ctx.stroke();
+    });
+  }
+  const map = new THREE.CanvasTexture(c);
+  map.wrapS = map.wrapT = THREE.RepeatWrapping;
+  map.colorSpace = THREE.SRGBColorSpace;
+  // relief : même dessin, en données (pas de conversion sRGB)
+  const bump = new THREE.CanvasTexture(c);
+  bump.wrapS = bump.wrapT = THREE.RepeatWrapping;
+  return { map, bump };
+}
+
 function bubble(text: string) {
   const c = document.createElement('canvas');
   c.width = c.height = 128;
@@ -244,8 +306,11 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
 
   // ---------- Matériaux ----------
   const concreteTex = noiseTexture(150, 26, 256, 3);
+  // sol en goudron (enrobé) au lieu d'un fond uni : texture répétée tous les ~4,5 m
+  const asphalt = asphaltTextures(small ? 512 : 1024);
+  for (const t of [asphalt.map, asphalt.bump]) { t.repeat.set(70, 70); t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); }
   const MAT = {
-    ground: new THREE.MeshStandardMaterial({ color: 0xeeedea, roughness: 1 }),
+    ground: new THREE.MeshStandardMaterial({ color: 0xffffff, map: asphalt.map, bumpMap: asphalt.bump, bumpScale: 1.4, roughness: 0.94 }),
     earth: new THREE.MeshStandardMaterial({ color: 0x3a2516, roughness: 1, transparent: true, opacity: 0 }),
     concrete: new THREE.MeshStandardMaterial({ color: 0xb9b6b0, map: concreteTex, roughness: 0.92 }),
     block: new THREE.MeshStandardMaterial({ color: 0x9d9a94, map: noiseTexture(140, 50, 128, 1), roughness: 0.97 }),
@@ -281,13 +346,20 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
   const shadow = (o: THREE.Object3D) => o.traverse((c) => { if ((c as THREE.Mesh).isMesh) { c.castShadow = true; c.receiveShadow = true; } });
 
   // ---------- Sol, grille, parcelle ----------
+  MAT.ground.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      vec2 macroUv = vMapUv * 0.091 + vec2(0.37, 0.11);
+      float macro = texture2D(map, macroUv).r * 0.6 + texture2D(map, vMapUv * 0.023 + 0.5).r * 0.4;
+      diffuseColor.rgb *= mix(0.72, 1.25, smoothstep(0.32, 0.62, macro));`);
+  };
   const ground = new THREE.Mesh(new THREE.CircleGeometry(160, 64), MAT.ground);
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   scene.add(ground);
 
-  const grid = new THREE.GridHelper(84, 84, 0x8e9aab, 0xc3cad4);
+  const grid = new THREE.GridHelper(84, 84, 0xf4f1ea, 0xe9e6df);
   (grid.material as THREE.Material).transparent = true;
+  const GRID_OP = 0.12; // tracé à la craie, à peine visible sur le goudron
   grid.position.y = 0.004;
   scene.add(grid);
 
@@ -1366,7 +1438,7 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
     rainTop: C(0x7d8794), rainHor: C(0xb9bdc0), rainBot: C(0x9ea19f),
     nightTop: C(0x08111f), nightHor: C(0x1b2a44), nightBot: C(0x0d1420),
     dawnTop: C(0x14284a), dawnHor: C(0xf2a65a), dawnBot: C(0x3a2a1c),
-    groundDay: C(0xeeedea), groundNight: C(0x1a2131), groundDawn: C(0x8f7458), groundTech: C(0xd3deea),
+    groundDay: C(0xb9bbbe), groundNight: C(0x1a2131), groundDawn: C(0x8f7458), groundTech: C(0xd3deea),
   };
   const applyExtras = (P: number, o: number) => {
     // hologramme : le plan se dresse en murs, puis s'efface
@@ -1433,7 +1505,7 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
     rainMat.opacity = 0.5 * rainK;
     sun.intensity *= 1 - 0.7 * rainK;
     hemi.intensity *= 1 - 0.35 * rainK;
-    MAT.ground.roughness = lerp(1, 0.3, rainK);
+    MAT.ground.roughness = lerp(0.94, 0.28, rainK);
 
     // « Sous la peau » : radiographie de la villa (pas de coupe : les murs deviennent translucides)
     const cIn2 = ease(seg(P, 0.722, 0.745)), cOut2 = ease(seg(P, 0.78, 0.8));
@@ -1764,7 +1836,7 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
     (laser.material as THREE.MeshBasicMaterial).opacity = Math.sin(ls * Math.PI) * 0.9;
     (laserGlow.material as THREE.MeshBasicMaterial).opacity = Math.sin(ls * Math.PI) * 0.12;
     (plot.material as THREE.LineDashedMaterial).opacity = 0.8 * seg(p, 0.03, 0.09) * (1 - seg(p, 0.86, 0.95) * 0.7);
-    (grid.material as THREE.Material).opacity = 1 - seg(p, 0.78, 0.92) * 0.85;
+    (grid.material as THREE.Material).opacity = GRID_OP * (1 - seg(p, 0.78, 0.92) * 0.85);
 
     // 01 implantation
     const pl = seg(p, 0.095, 0.185);
