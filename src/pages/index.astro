@@ -478,11 +478,13 @@ const innovations = [
 
   /* ---------- Works ---------- */
   .works { position: relative; }
-  .works-pin { height: 100vh; height: 100svh; display: flex; flex-direction: column; justify-content: center; gap: clamp(18px, 4vh, 40px); overflow: hidden; padding-top: var(--nav-h); box-sizing: border-box; }
+  .works-pin { height: 100vh; height: 100svh; display: flex; flex-direction: column; justify-content: safe center; gap: clamp(14px, 3.2vh, 40px); overflow: hidden; padding-top: var(--nav-h); padding-bottom: clamp(28px, 6vh, 64px); box-sizing: border-box; }
   .works-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; }
   .works-head h2 { margin-top: 10px; font-size: clamp(30px, min(5vw, 7.5vh), 80px); }
   .works-track { display: flex; gap: 28px; padding-left: var(--gutter); will-change: transform; }
-  .work { flex: 0 0 auto; width: min(560px, 78vw, calc((100svh - var(--nav-h) - 360px) * 1.333)); min-width: 280px; text-decoration: none; }
+  .work { flex: 0 0 auto; width: min(560px, 78vw, calc((100svh - var(--nav-h) - 500px) * 1.333)); min-width: 260px; text-decoration: none; }
+  .work-meta h3 { font-size: clamp(18px, min(1.6vw, 3.2vh), 26px); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .work-meta .body-mute { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .work-img { aspect-ratio: 4 / 3; }
   .work-meta { display: grid; gap: 6px; padding-top: 18px; }
   .work-more { display: grid; place-items: center; width: min(320px, 60vw); border: 1px solid var(--hair); border-radius: var(--r-xs); align-self: stretch; transition: border-color .4s; }
