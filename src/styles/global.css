@@ -358,3 +358,16 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .light .marquee-track span, .paper .marquee-track span { color: #0b0b0d; }
 .light .stat-num, .paper .stat-num { color: #0b0b0d; }
+
+/* ---------- Dévoilement des photos (réalisations) ----------
+   Rideau qui s'ouvre de bas en haut + léger zoom arrière, liseré or qui balaie.
+   Uniquement clip-path et transform (GPU) : fluide même sur téléphone modeste.
+   Activé par ui.ts (html.pr-on) ; rien ne change sans JavaScript ou en mouvement réduit. */
+.pr-on [data-pr] { clip-path: inset(100% 0 0 0); }
+.pr-on [data-pr] img { transform: scale(1.16); }
+.pr-on [data-pr].pr-in { clip-path: inset(0 0 0 0); transition: clip-path .85s cubic-bezier(.77,0,.18,1) var(--pr-d, 0ms); }
+.pr-on [data-pr].pr-in img { transform: scale(1.02); transition: transform 1.25s cubic-bezier(.22,1,.36,1) var(--pr-d, 0ms), filter 1.2s var(--ease); }
+.pr-on [data-pr].pr-in:hover img, .pr-on a:hover > [data-pr].pr-in img { transform: scale(1.06); transition: transform .9s var(--ease), filter 1.2s var(--ease); }
+.pr-on [data-pr]::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--signal); transform: scaleX(0); transform-origin: left; pointer-events: none; z-index: 1; }
+.pr-on [data-pr].pr-in::after { animation: pr-line 1.1s cubic-bezier(.77,0,.18,1) var(--pr-d, 0ms) both; }
+@keyframes pr-line { 0% { transform: scaleX(0); transform-origin: left; } 45% { transform: scaleX(1); transform-origin: left; } 55% { transform: scaleX(1); transform-origin: right; } 100% { transform: scaleX(0); transform-origin: right; } }

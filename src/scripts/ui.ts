@@ -40,6 +40,29 @@ document.querySelectorAll('[data-reveal]').forEach((el, i) => {
   io.observe(el);
 });
 
+// ---------- Dévoilement des photos [data-pr] ----------
+// On attend que l'image soit décodée (au plus 700 ms) pour ne jamais dévoiler un cadre vide,
+// et on décale légèrement les photos qui entrent ensemble dans l'écran.
+const prEls = document.querySelectorAll<HTMLElement>('[data-pr]');
+if (prEls.length && !reduce && 'IntersectionObserver' in window) {
+  document.documentElement.classList.add('pr-on');
+  const ready = (img: HTMLImageElement | null) => !img || img.complete ? Promise.resolve() :
+    Promise.race([img.decode().catch(() => {}), new Promise((r) => setTimeout(r, 700))]);
+  const pio = new IntersectionObserver((entries) => {
+    let k = 0;
+    entries.forEach((en) => {
+      if (!en.isIntersecting) return;
+      // on observe le parent : le clip-path de la photo la rendrait « invisible » pour l'observateur
+      const el = targets.get(en.target)!;
+      pio.unobserve(en.target);
+      el.style.setProperty('--pr-d', `${Math.min(k++, 3) * 90}ms`);
+      ready(el.querySelector('img')).then(() => requestAnimationFrame(() => el.classList.add('pr-in')));
+    });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+  const targets = new Map<Element, HTMLElement>();
+  prEls.forEach((el) => { const t = el.parentElement ?? el; targets.set(t, el); pio.observe(t); });
+}
+
 // ---------- Compteurs ----------
 const cio = new IntersectionObserver((entries) => {
   entries.forEach((en) => {

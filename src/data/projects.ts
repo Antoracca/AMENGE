@@ -297,26 +297,4 @@ export const PROJECTS: Project[] = [
       'Étude d’un bâtiment R+2 avec sous-sol : organisation des niveaux, choix structurels et cohérence d’ensemble, en béton armé.',
     services: ['Ingénierie structure', 'Architecture & conception'],
   },
-  {
-    slug: 'suivi-chantier-casablanca',
-    title: 'Suivi de chantier — immeuble R+18 à Casablanca',
-    category: 'Suivi de chantier',
-    place: 'Casablanca, Maroc',
-    year: 2024,
-    period: 'Déc. 2023 – mai 2024',
-    cover: `${BASE}/suivi-chantier-casablanca/${n(1)}`,
-    gallery: shots('suivi-chantier-casablanca', [
-      [n(1), 960, 1280, 'Cour intérieure du chantier'],
-      [n(2), 960, 1280, 'L’immeuble en cours de gros œuvre'],
-      [n(3), 960, 1280, 'Façades et balcons'],
-      [n(4), 960, 1280, 'Toiture-terrasse : travaux d’étanchéité'],
-    ]),
-    summary:
-      'Mission d’ingénieur de chantier sur un immeuble R+18 avec quatre sous-sols : suivi d’exécution, contrôle de l’étanchéité en toiture-terrasse et coordination du gros œuvre.',
-    body: [
-      'Cette mission de suivi a été menée au sein de l’entreprise générale chargée de la construction de l’immeuble. Elle couvrait le suivi d’exécution des travaux, le contrôle de l’étanchéité de la toiture-terrasse et la coordination du gros œuvre.',
-      'Une expérience de grand chantier urbain que l’équipe met aujourd’hui au service de ses propres projets.',
-    ],
-    services: ['Maîtrise d’œuvre & OPC', 'Gros œuvre'],
-  },
 ];

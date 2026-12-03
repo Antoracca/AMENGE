@@ -105,7 +105,7 @@ const ogImage = new URL(p.cover, Astro.site ?? Astro.url).href;
           const st = stepOf(k);
           return (
             <figure class="shot" data-reveal data-delay={(k % 3) * 80}>
-              <button type="button" class="shot-btn" data-lb={k} aria-label={`Agrandir : ${g.caption ?? `vue ${k + 1}`}`}>
+              <button type="button" class="shot-btn" data-pr data-lb={k} aria-label={`Agrandir : ${g.caption ?? `vue ${k + 1}`}`}>
                 <img
                   src={thumb(g.src)}
                   srcset={`${thumb(g.src)} 800w, ${g.src} ${g.w}w`}
@@ -193,7 +193,7 @@ const ogImage = new URL(p.cover, Astro.site ?? Astro.url).href;
   .gallery.portrait { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .gallery.single { grid-template-columns: minmax(0, 760px); justify-content: center; }
   .shot { margin: 0; display: grid; gap: 12px; }
-  .shot-btn { all: unset; display: block; cursor: zoom-in; border-radius: var(--r-xs); overflow: hidden; background: #e7e5df; }
+  .shot-btn { all: unset; position: relative; display: block; cursor: zoom-in; border-radius: var(--r-xs); overflow: hidden; background: #e7e5df; }
   .shot-btn:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
   .shot img { display: block; width: 100%; height: auto; transition: transform 1s var(--ease); }
   .shot-btn:hover img { transform: scale(1.03); }
@@ -247,7 +247,8 @@ const ogImage = new URL(p.cover, Astro.site ?? Astro.url).href;
       const src = imgs[cur];
       big.src = src.dataset.full ?? src.src;
       big.alt = src.alt;
-      cap.textContent = `${String(cur + 1).padStart(2, '0')} / ${String(imgs.length).padStart(2, '0')} — ${src.alt}`;
+      cap.textContent = src.alt;
+      big.animate?.([{ opacity: 0, transform: 'scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.22,1,.36,1)' });
     };
     document.querySelectorAll<HTMLButtonElement>('[data-lb]').forEach((b) => b.addEventListener('click', () => {
       show(Number(b.dataset.lb));

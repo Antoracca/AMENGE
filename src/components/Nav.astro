@@ -27,7 +27,7 @@ const path = Astro.url.pathname;
   </div>
 </header>
 
-<div class="menu" id="site-menu" data-menu aria-hidden="true">
+<div class="menu" id="site-menu" data-menu data-lenis-prevent aria-hidden="true">
   <div class="menu-grid wrap">
     <nav class="menu-links">
       {[{ href: '/', label: 'Accueil' }, ...NAV, { href: '/devis', label: 'Devis' }, { href: '/rendez-vous', label: 'Rendez-vous' }, { href: '/suivi', label: 'Suivi chantier' }, { href: '/contact', label: 'Contact' }].map((n, i) => (
@@ -87,12 +87,12 @@ const path = Astro.url.pathname;
   :global(.menu-open) .burger span:first-child { transform: translateY(4px) rotate(45deg); }
   :global(.menu-open) .burger span:last-child { transform: translateY(-4px) rotate(-45deg); }
 
-  .menu { position: fixed; inset: 0; z-index: 85; background: linear-gradient(160deg, #13233b 0%, #0b1626 70%); padding-top: calc(var(--nav-h) + 24px); clip-path: inset(0 0 100% 0); visibility: hidden; transition: clip-path .8s var(--ease), visibility 0s linear .8s; overflow-y: auto; overscroll-behavior: contain; }
+  .menu { position: fixed; inset: 0; z-index: 85; background: linear-gradient(160deg, #13233b 0%, #0b1626 70%); padding-top: calc(var(--nav-h) + 24px); clip-path: inset(0 0 100% 0); visibility: hidden; transition: clip-path .8s var(--ease), visibility 0s linear .8s; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
   :global(.menu-open) .menu { transition: clip-path .8s var(--ease), visibility 0s; }
   :global(.menu-open) .menu { clip-path: inset(0 0 0 0); visibility: visible; }
   .menu-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 40px; padding-bottom: 48px; }
   .menu-links { display: grid; }
-  .menu-links a { font-family: var(--f-display); font-weight: 700; text-transform: uppercase; font-size: clamp(30px, 5vw, 56px); letter-spacing: 1px; line-height: 1.12; text-decoration: none; display: flex; align-items: baseline; gap: 16px; border-bottom: 1px solid var(--hair-soft); padding-block: 6px; opacity: 0; transform: translateY(30px); transition: opacity .6s, transform .6s var(--ease), color .3s; transition-delay: calc(var(--i) * 40ms + 150ms); }
+  .menu-links a { font-family: var(--f-display); font-weight: 700; text-transform: uppercase; font-size: clamp(22px, min(5vw, 4.4dvh), 56px); letter-spacing: 1px; line-height: 1.12; text-decoration: none; display: flex; align-items: baseline; gap: 16px; border-bottom: 1px solid var(--hair-soft); padding-block: 6px; opacity: 0; transform: translateY(30px); transition: opacity .6s, transform .6s var(--ease), color .3s; transition-delay: calc(var(--i) * 40ms + 150ms); }
   .menu-links a:hover { color: var(--signal); }
   :global(.menu-open) .menu-links a { opacity: 1; transform: none; }
   .menu-side { display: grid; align-content: start; gap: 16px; }
@@ -104,7 +104,14 @@ const path = Astro.url.pathname;
     .burger { display: block; }
   }
   @media (max-width: 760px) {
-    .menu-grid { grid-template-columns: 1fr; }
+    /* téléphone : le menu tient dans l'écran visible (dvh), le contact reste collé en bas */
+    .menu { padding-top: calc(var(--nav-h) + 8px); display: flex; flex-direction: column; }
+    .menu-grid { grid-template-columns: 1fr; gap: 0; padding-bottom: 0; flex: 1 0 auto; min-height: calc(100dvh - var(--nav-h) - 8px); align-content: space-between; }
+    .menu-links a { padding-block: 4px; }
+    .menu-side { position: sticky; bottom: 0; margin-inline: calc(var(--gutter) * -1); padding: 14px var(--gutter) calc(14px + env(safe-area-inset-bottom)); background: #0b1626; border-top: 1px solid var(--hair-soft); grid-template-columns: 1fr auto; align-items: center; gap: 4px 16px; }
+    .menu-side .eyebrow { grid-column: 1 / -1; margin: 0; }
+    .menu-side a.display-md { font-size: clamp(20px, 6vw, 26px); white-space: nowrap; }
+    .menu-side .body-mute { display: none; }
     .brand { height: 34px; }
     .brand :global(.am-logo) { --lh: 34px; }
     .brand :global(.wm small) { display: none; }

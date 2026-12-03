@@ -27,7 +27,7 @@ const featured = PROJECTS.find((p) => p.featured);
     <section class="section-tight">
       <div class="wrap-wide">
         <a href={`/realisations/${featured.slug}`} class="feature">
-          <div class="photo feature-img"><img src={featured.cover} alt={featured.title} class="grade" width="960" height="1280" /></div>
+          <div class="photo feature-img" data-pr><img src={featured.cover} alt={featured.title} class="grade" width="960" height="1280" /></div>
           <div class="feature-copy">
             <p class="eyebrow" data-reveal>Chantier livré · {[featured.place, when(featured)].filter(Boolean).join(' · ')}</p>
             <h2 class="display-lg" data-split>{featured.title}</h2>
@@ -58,7 +58,7 @@ const featured = PROJECTS.find((p) => p.featured);
       <div class="masonry" data-grid>
         {PROJECTS.map((p, i) => (
           <a href={`/realisations/${p.slug}`} class:list={['item', { tall: i % 3 === 0 }]} data-cat={p.category} data-reveal data-delay={(i % 3) * 80}>
-            <div class="photo"><img src={thumb(p.cover)} alt={p.title} loading="lazy" decoding="async" class="grade" /></div>
+            <div class="photo" data-pr><img src={thumb(p.cover)} alt={p.title} loading="lazy" decoding="async" class="grade" /></div>
             <div class="meta">
               <div>
                 <span class="micro">{[p.category, when(p)].filter(Boolean).join(' · ')}</span>

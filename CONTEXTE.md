@@ -87,7 +87,7 @@ Dernière mise à jour : 2 décembre 2026.
   - `/devis` s'ouvre sur « Démarrer mon projet. », sans promesses chiffrées.
 - **Réalisations** (`src/data/projects.ts`) : 13 vrais projets.
   - Le quai de bateau d'Abatta (Abidjan) est mis en avant, avec 11 photos de chantier dans `public/img/projets/quai-abatta/`.
-  - Les 12 autres viennent du portfolio : CYPECAD, villa R+1, maison R+2, DIALux, salle de réunion, cabinet médical, CADEX Sénégal, structure mixte, étude économique, hangar Advance Steel, R+2 avec sous-sol, suivi de chantier R+18 à Casablanca.
+  - Les autres viennent du portfolio : CYPECAD, villa R+1, maison R+2, DIALux, salle de réunion, cabinet médical, CADEX Sénégal, structure mixte, étude économique, hangar Advance Steel, R+2 avec sous-sol, suivi de chantier R+18 à Casablanca.
   - Images optimisées dans `public/img/projets/<slug>/`, avec des vignettes dans `thumbs/`.
   - Les champs facultatifs restent vides : aucun budget, surface ni durée inventés.
 - **6 pôles** (liste du client) : ils remplacent les 16 services fictifs (`/services/<slug>`).
@@ -132,9 +132,13 @@ Dernière mise à jour : 2 décembre 2026.
 - Détouré en PNG transparent : `public/logo/logo-am-engineering.png` (texte noir, fonds clairs) et `logo-am-engineering-light.png` (texte blanc, fonds sombres). `Logo.astro` affiche l'un ou l'autre selon `tone`.
 - Favicon, icône Apple et `am-mark.png` refaits à partir du monogramme.
 
+## Retours du client (03/12/2026)
+- **Menu mobile** : sur téléphone (iPhone 14 Pro Max notamment), le numéro était coupé en bas. Le menu tient maintenant dans l'écran visible (`dvh`), le contact (numéro + WhatsApp) est collé en bas avec la marge de sécurité de l'iPhone, et le menu défile au doigt si besoin (`data-lenis-prevent`). Vérifié en 430×740 et 360×560.
+- **Réalisations** : le suivi de chantier R+18 à Casablanca est supprimé (fiche et photos). Il reste 12 projets.
+- **Animation des photos** (`[data-pr]`, CSS dans `global.css`, script dans `ui.ts`) : rideau qui s'ouvre de bas en haut, léger zoom arrière et liseré or, au défilement. Grille, photo vedette et galeries des fiches. Seulement clip-path et transform ; l'image est attendue au plus 700 ms avant le dévoilement ; désactivé en mouvement réduit. La visionneuse fait un fondu à chaque photo et n'affiche plus de numéro.
+
 - **À faire valider par le client** :
   - la villa R+1 et la maison R+2 sont des projets d'école (HESTIM) dans son portfolio ;
-  - la mission de Casablanca est un suivi de chantier.
 - **Nettoyage** : `assistant.ts` et `Assistant.astro` (inutilisés) contiennent encore d'anciennes données fictives.
 
 ## À faire plus tard (demandé par l'utilisateur)
