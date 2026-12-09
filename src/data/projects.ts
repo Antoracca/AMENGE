@@ -1,9 +1,12 @@
 // Réalisations d’AM Engineering (séparées de site.ts).
-// Sources : portfolio de l’équipe (études 2024 – 2026) et photos du chantier d’Abatta.
+// Sources : portfolio de l’équipe (études 2024 – 2026), photos du quai d’Abatta,
+// et photos envoyées par le client le 09/12/2026 (dalle à Ebimpé, réhabilitation à Abatta).
 // Règle : aucun chiffre inventé. Les champs inconnus restent vides et ne s’affichent pas.
 
 export type Category =
   | 'Ouvrage maritime'
+  | 'Gros œuvre'
+  | 'Réhabilitation'
   | 'Structure'
   | 'Conception'
   | 'Étude économique'
@@ -70,6 +73,40 @@ const QUAI = shots('quai-abatta', [
   ['11-escalier-fini.jpg', 960, 1280, 'L’escalier terminé, vers les villas'],
 ]);
 
+const DALLE = shots('dalle-ebimpe', [
+  ['01-coffrage.jpg', 1020, 471, 'Coffrage bois posé sur les murs en agglos'],
+  ['02-coffrage-murs.jpg', 1080, 499, 'Coffrage des poutres et attentes des poteaux'],
+  ['03-hourdis.jpg', 1020, 471, 'Pose des hourdis entre les poutrelles'],
+  ['04-ferraillage-gaines.jpg', 1020, 471, 'Treillis soudé et gaines électriques sur les hourdis'],
+  ['05-reservations.jpg', 1020, 471, 'Réservations en PVC et réseaux avant le coulage'],
+  ['06-escalier.jpg', 499, 1080, 'Escalier en béton coulé avec la dalle'],
+  ['07-dalle-coulee.jpg', 1020, 471, 'La dalle coulée, attentes prêtes pour le niveau suivant'],
+]);
+
+const REHAB = shots('rehabilitation-abatta', [
+  ['01-tranchee.jpg', 471, 1020, 'Dépose de l’ancien revêtement le long du mur'],
+  ['02-tranchee-mur.jpg', 471, 1020, 'Tranchée ouverte au pied de la façade'],
+  ['03-herisson.jpg', 471, 1020, 'Hérisson de pierres en fond de tranchée'],
+  ['04-herisson-angle.jpg', 471, 1020, 'Hérisson en angle de bâtiment'],
+  ['05-chape-mur.jpg', 471, 1020, 'Chape coulée le long du mur'],
+  ['06-forme-sable.jpg', 1020, 471, 'Forme en sable avant la chape de l’allée'],
+  ['07-chape-allee.jpg', 471, 1020, 'Chape de l’allée centrale'],
+  ['08-pose-bande.jpg', 471, 1020, 'Début de la pose de la bande en carreaux'],
+  ['09-carrelage-mur.jpg', 471, 1020, 'Carrelage posé le long de la façade'],
+  ['10-carrelage-joints.jpg', 471, 1020, 'Carrelage neuf raccordé à l’existant'],
+  ['11-bande-finie.jpg', 471, 1020, 'Bande en carreaux terminée'],
+  ['12-bande-entree.jpg', 471, 1020, 'L’allée d’entrée terminée'],
+  ['13-peinture-portes.jpg', 1020, 471, 'Reprise des façades et des portes'],
+  ['14-protection-portes.jpg', 471, 1020, 'Encadrements protégés pendant la peinture'],
+  ['15-portes-reprise.jpg', 471, 1020, 'Portes en cours de reprise'],
+  ['16-cour-protections.jpg', 471, 1020, 'La cour pendant les finitions'],
+  ['17-cour-lumiere.jpg', 471, 1020, 'Façades repeintes côté cour'],
+  ['18-facade-fenetre.jpg', 471, 1020, 'Façade repeinte et sol carrelé'],
+  ['19-facade-pignon.jpg', 471, 1020, 'Pignon repeint'],
+  ['20-allee-laterale.jpg', 471, 1020, 'Allée latérale terminée'],
+  ['21-cour-arriere.jpg', 471, 1020, 'Cour arrière carrelée'],
+]);
+
 export const PROJECTS: Project[] = [
   {
     slug: 'quai-abatta',
@@ -94,6 +131,50 @@ export const PROJECTS: Project[] = [
       { title: 'L’escalier', text: 'Un escalier en béton armé, tenu par des murets latéraux, descend de la berge au ponton. Il est ensuite revêtu d’un carrelage grès gris clair.', shots: [5, 6, 7, 9, 10] },
     ],
     services: ['Génie civil & VRD', 'Gros œuvre', 'Second œuvre & finitions'],
+  },
+  {
+    slug: 'dalle-ebimpe',
+    title: 'Réalisation d’une dalle à hourdis',
+    category: 'Gros œuvre',
+    place: 'Ebimpé',
+    cover: DALLE[4].src,
+    gallery: DALLE,
+    summary:
+      'Coffrage, hourdis, ferraillage, réseaux et coulage d’une dalle en béton armé, escalier compris, sur un bâtiment en construction à Ebimpé.',
+    body: [
+      'Le chantier porte sur la dalle d’un bâtiment en construction. Elle est réalisée en hourdis, avec ses poutres, son escalier en béton et les réseaux noyés dans l’épaisseur.',
+      'Les photos suivent le chantier dans l’ordre, du coffrage posé sur les murs jusqu’à la dalle coulée.',
+    ],
+    steps: [
+      { title: 'Le coffrage', text: 'Un coffrage en bois est posé sur les murs en agglos. Il dessine les poutres et laisse dépasser les attentes des poteaux.', shots: [0, 1] },
+      { title: 'Les hourdis', text: 'Les hourdis sont posés rang par rang entre les poutrelles, sur toute la surface du plancher.', shots: [2] },
+      { title: 'Ferraillage et réseaux', text: 'Un treillis soudé couvre les hourdis. Les gaines électriques et les réservations en PVC sont placées avant le coulage.', shots: [3, 4] },
+      { title: 'L’escalier', text: 'L’escalier en béton est coffré et coulé avec la dalle.', shots: [5] },
+      { title: 'Le coulage', text: 'La dalle est coulée. Les attentes restent en place pour le niveau suivant.', shots: [6] },
+    ],
+    services: ['Gros œuvre', 'Génie civil & VRD'],
+  },
+  {
+    slug: 'rehabilitation-abatta',
+    title: 'Réfection des sols et des façades d’une résidence',
+    category: 'Réhabilitation',
+    place: 'Abatta, Abidjan',
+    cover: REHAB[11].src,
+    gallery: REHAB,
+    summary:
+      'Reprise des sols extérieurs, des façades et des portes d’une résidence à Abatta : tranchées, hérisson, chapes, carrelage et peinture.',
+    body: [
+      'Le chantier remet en état les abords et les façades d’une résidence. Les anciens revêtements sont déposés au pied des murs, le sol est refait couche par couche, puis carrelé. Les façades et les portes sont reprises.',
+      'Les photos suivent le chantier dans l’ordre, de la dépose jusqu’aux allées terminées.',
+    ],
+    steps: [
+      { title: 'La dépose', text: 'L’ancien revêtement est retiré au pied des façades. Une tranchée est ouverte le long des murs.', shots: [0, 1] },
+      { title: 'Le hérisson', text: 'Un lit de pierres est mis en place au fond de la tranchée pour assainir et porter le nouveau sol.', shots: [2, 3] },
+      { title: 'Les chapes', text: 'Une forme en sable puis une chape sont réalisées, le long des murs et dans l’allée centrale.', shots: [4, 5, 6] },
+      { title: 'Le carrelage', text: 'Le carrelage neuf est posé et raccordé à l’existant. Une bande en carreaux façon brique marque l’allée d’entrée.', shots: [7, 8, 9, 10, 11] },
+      { title: 'Façades et portes', text: 'Les façades sont repeintes. Les portes sont reprises, encadrements protégés pendant les travaux.', shots: [12, 13, 14, 15, 16, 17, 18, 19, 20] },
+    ],
+    services: ['Gros œuvre', 'Second œuvre & finitions'],
   },
   {
     slug: 'cypecad-dalles-post-tension',

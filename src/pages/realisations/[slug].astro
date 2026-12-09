@@ -11,7 +11,7 @@ const i = PROJECTS.findIndex((x) => x.slug === p.slug);
 const next = PROJECTS[(i + 1) % PROJECTS.length];
 
 const when = p.period ?? (p.year ? String(p.year) : undefined);
-const isPhoto = p.category === 'Ouvrage maritime' || p.category === 'Suivi de chantier';
+const isPhoto = p.steps !== undefined || p.category === 'Suivi de chantier';
 
 // Faits affichés seulement s’ils existent.
 const facts = [

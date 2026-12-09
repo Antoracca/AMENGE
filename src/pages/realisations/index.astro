@@ -4,22 +4,22 @@ import PageHead from '../../components/PageHead.astro';
 import { PROJECTS, thumb, type Category, type Project } from '../../data/projects';
 
 // Ordre d’affichage des filtres : seules les catégories réellement utilisées apparaissent.
-const ORDER: Category[] = ['Ouvrage maritime', 'Suivi de chantier', 'Structure', 'Charpente métallique', 'Conception', 'Étude économique', 'Électricité', 'Rendu 3D'];
+const ORDER: Category[] = ['Ouvrage maritime', 'Gros œuvre', 'Réhabilitation', 'Suivi de chantier', 'Structure', 'Charpente métallique', 'Conception', 'Étude économique', 'Électricité', 'Rendu 3D'];
 const used = new Set(PROJECTS.map((p) => p.category));
 const cats = ['Tous', ...ORDER.filter((c) => used.has(c))];
 const count = (c: string) => (c === 'Tous' ? PROJECTS.length : PROJECTS.filter((p) => p.category === c).length);
 
 const when = (p: Project) => p.period ?? (p.year ? String(p.year) : '');
-const isPhoto = (p: Project) => p.category === 'Ouvrage maritime' || p.category === 'Suivi de chantier';
+const isPhoto = (p: Project) => p.steps !== undefined || p.category === 'Suivi de chantier';
 const subline = (p: Project) => p.place ?? (p.tools?.length ? p.tools.join(' · ') : p.services.slice(0, 2).join(' · '));
 const featured = PROJECTS.find((p) => p.featured);
 ---
 
-<Base title="Réalisations" description="Un quai de bateau construit sur la lagune Ébrié à Abatta, et les études d’AM Engineering : structure, charpente métallique, conception, électricité et rendus 3D.">
+<Base title="Réalisations" description="Nos chantiers à Abatta et à Ebimpé (quai de bateau, dalle, réhabilitation) et les études d’AM Engineering : structure, charpente métallique, conception, électricité et rendus 3D.">
   <PageHead
     eyebrow="Portfolio"
     title="Réalisations."
-    lead="Un chantier livré au bord de la lagune Ébrié, et les études qui font notre quotidien : structure, charpente métallique, conception, électricité, rendus 3D. Chaque fiche montre le travail tel qu’il a été mené."
+    lead="Des chantiers menés à Abatta et à Ebimpé, et les études qui font notre quotidien : structure, charpente métallique, conception, électricité, rendus 3D. Chaque fiche montre le travail tel qu’il a été mené."
     image={featured ? featured.cover : undefined}
   />
 

@@ -1,7 +1,7 @@
 # AM Engineering : contexte du projet
 
 À lire en premier à chaque reprise. Ce fichier dit où on en est, ce qui est fait et ce qui reste, pour ne pas refaire deux fois le même travail.
-Dernière mise à jour : 2 décembre 2026.
+Dernière mise à jour : 9 décembre 2026.
 
 ## Le projet
 - **Client** : site vitrine d'AM Engineering (le « + » a été abandonné), cabinet BTP, construction et architecture en Côte d'Ivoire. Le fondateur est un ami de l'utilisateur, avec un double diplôme d'architecte et d'ingénieur d'État.
@@ -21,7 +21,7 @@ Dernière mise à jour : 2 décembre 2026.
 ## Pages (toutes construites)
 - **Accueil** : `/`
 - **Expertises** : `/services` et `/services/[slug]` (16 services)
-- **Réalisations** : `/realisations` et `/realisations/[slug]` (9 projets)
+- **Réalisations** : `/realisations` et `/realisations/[slug]` (14 projets)
 - **Simulateur 3D** : `/configurateur`
 - **Visite** :
   - `/visite` : visite 360° en photos réelles
@@ -137,7 +137,17 @@ Dernière mise à jour : 2 décembre 2026.
 - **Réalisations** : le suivi de chantier R+18 à Casablanca est supprimé (fiche et photos). Il reste 12 projets.
 - **Animation des photos** (`[data-pr]`, CSS dans `global.css`, script dans `ui.ts`) : rideau qui s'ouvre de bas en haut, léger zoom arrière et liseré or, au défilement. Grille, photo vedette et galeries des fiches. Seulement clip-path et transform ; l'image est attendue au plus 700 ms avant le dévoilement ; désactivé en mouvement réduit. La visionneuse fait un fondu à chaque photo et n'affiche plus de numéro.
 
+## Deux nouveaux chantiers (09/12/2026)
+- Photos envoyées par mail par le client (« Images réalisation »), ajoutées dans `src/data/projects.ts`, juste après le quai :
+  - **Dalle à hourdis à Ebimpé** (`/realisations/dalle-ebimpe`, catégorie « Gros œuvre ») : 7 photos, 5 étapes (coffrage, hourdis, ferraillage et réseaux, escalier, coulage).
+  - **Réfection des sols et des façades d'une résidence à Abatta** (`/realisations/rehabilitation-abatta`, catégorie « Réhabilitation ») : 21 photos, 5 étapes (dépose, hérisson, chapes, carrelage, façades et portes).
+- Images dans `public/img/projets/<slug>/` (originaux du mail, de 1020 à 1080 px, recompressés) avec vignettes dans `thumbs/`.
+- Les textes décrivent seulement ce que montrent les photos. Année, surface, durée et budget restent vides.
+- Une fiche avec des étapes (`steps`) compte maintenant ses images en « photos » et non en « vues ».
+- Il y a désormais 14 réalisations.
+
 - **À faire valider par le client** :
+  - les titres et textes des deux nouveaux chantiers (Ebimpé, Abatta) ;
   - la villa R+1 et la maison R+2 sont des projets d'école (HESTIM) dans son portfolio ;
 - **Nettoyage** : `assistant.ts` et `Assistant.astro` (inutilisés) contiennent encore d'anciennes données fictives.
 
