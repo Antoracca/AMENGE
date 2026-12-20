@@ -152,12 +152,17 @@ Dernière mise à jour : 20 décembre 2026.
 - **Nettoyage** : `assistant.ts` et `Assistant.astro` (inutilisés) contiennent encore d'anciennes données fictives.
 
 ## Réalisations : fond qui défile (20/12/2026)
-- Demande du client : l'arrière-plan de l'en-tête de `/realisations` change au fur et à mesure avec les images des projets, avec une entrée et une sortie de bas en haut qui durent 2 secondes.
-- `PageHead.astro` accepte maintenant `slides` (photo, nom du projet, lien). Avec au moins deux photos, il affiche le fond qui défile ; sinon il garde l'image fixe (`image`) comme avant. Seule `/realisations` l'utilise.
+- Demande du client : l'arrière-plan de l'en-tête de `/realisations` change avec les images des projets, en entrant et sortant de bas en haut.
+- Deuxième retour du même jour : c'était trop lent, il voulait quelque chose de spectaculaire. Version actuelle :
+  - chaque photo arrive en **8 lamelles verticales** qui montent du bas en vague, de gauche à droite, une sur deux un peu en retard, comme un chantier qui s'élève ; chaque lamelle porte un liseré or lumineux en tête ;
+  - la photo précédente part vers le haut, en lamelles aussi, et s'assombrit ;
+  - une photo toutes les 3,6 s ; la vague dure environ 1,4 s (1 s par lamelle + décalage) ;
+  - zoom lent pendant l'affichage, et sur ordinateur le fond suit légèrement la souris.
+- `PageHead.astro` accepte `slides` (photo, nom du projet, lien) : avec au moins deux photos, il affiche ce fond ; sinon il garde l'image fixe (`image`). Seule `/realisations` l'utilise. Réglages `HOLD`, `DUR`, `STRIPS` et `delay()` dans `PageHead.astro`.
 - Une photo par projet (14) : la couverture, ou la première photo en paysage si la couverture est en portrait.
-- Toutes les 6 s, la photo suivante monte du bas pendant que l'actuelle sort par le haut en s'assombrissant (2 s, courbe douce, léger effet de profondeur sur l'image). Réglages `HOLD` et `DUR` dans le script de `PageHead.astro`.
-- En bas à droite, le nom du projet affiché, avec un trait or qui se remplit jusqu'à la photo suivante ; un clic ouvre la fiche.
-- Les photos se chargent une à une (la suivante est préchargée) ; le défilement se met en pause quand l'en-tête est hors écran ou l'onglet caché, et s'arrête en mouvement réduit.
+- En bas à droite : le nom du projet, avec un trait or qui se remplit jusqu'à la photo suivante ; un clic ouvre la fiche.
+- Les photos sont chargées une à une avant d'être affichées (variable CSS `--img`) ; pause hors écran ou onglet caché ; arrêt en mouvement réduit.
+- **Grille** : sur ordinateur, les photos s'inclinent en 3D en suivant la souris, avec un reflet doré.
 
 ## À faire plus tard (demandé par l'utilisateur)
 - **Maquette 3D** (`/visite/maquette`) : on la laisse telle quelle pour l'instant, à retravailler plus tard.

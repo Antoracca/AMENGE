@@ -3,18 +3,26 @@
 export type Slide = { src: string; label?: string; href?: string };
 interface Props { eyebrow: string; title: string; lead?: string; image?: string; slides?: Slide[]; short?: boolean; crumbs?: { href: string; label: string }[] }
 const { eyebrow, title, lead, image, slides = [], short = false, crumbs = [] } = Astro.props;
+// Le fond qui défile est découpé en lamelles verticales qui montent en vague, comme un chantier qui s’élève.
+const STRIPS = 8;
+const delay = (k: number) => k * 55 + (k % 2) * 70; // vague de gauche à droite, une lamelle sur deux un peu en retard
 ---
 
 <section class:list={['page-head', { short }]}>
   {slides.length > 1 ? (
     <div class="bg bg-slides" data-slides={JSON.stringify(slides.map(({ label, href }) => ({ label, href })))}>
       <div class="slides" data-parallax="10">
-        {slides.map((s, i) => (
-          <div class:list={['slide', { on: i === 0 }]} aria-hidden="true">
-            <img src={s.src} alt="" decoding="async" loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} />
-          </div>
-        ))}
+        <div class="slides-move" data-slides-move>
+          {slides.map((s, i) => (
+            <div class:list={['slide', { on: i === 0 }]} data-src={s.src} style={i === 0 ? `--img:url('${s.src}')` : undefined} aria-hidden="true">
+              {Array.from({ length: STRIPS }, (_, k) => (
+                <div class="strip" style={`--k:${k};--n:${STRIPS};--d:${delay(k)}ms`}><div class="strip-in"></div></div>
+              ))}
+            </div>
+          ))}
+        </div>
       </div>
+      {slides[0] && <link rel="preload" as="image" href={slides[0].src} fetchpriority="high" />}
     </div>
   ) : image ? <div class="bg"><img src={image} alt="" data-parallax="10" /></div> : <div class="bg bp-grid"></div>}
   {slides.length > 1 && (
@@ -37,28 +45,36 @@ const { eyebrow, title, lead, image, slides = [], short = false, crumbs = [] } =
 </section>
 
 <style>
-  /* Fond qui défile : chaque photo entre par le bas et sort par le haut, en 2 s. */
+  /* Fond qui défile : chaque photo arrive en 8 lamelles qui montent du bas en vague (liseré or en tête),
+     pendant que la précédente part vers le haut. Zoom lent pendant l’affichage, et léger suivi de la souris. */
   .bg-slides { overflow: hidden; background: #000; }
   .slides { position: absolute; inset: -6% 0; z-index: 0; }
-  .slide { position: absolute; inset: 0; overflow: hidden; transform: translate3d(0, 100%, 0); visibility: hidden; will-change: transform; }
-  .slide img { transform: translate3d(0, -55%, 0) scale(1.12); will-change: transform; }
-  .slide.on { transform: none; visibility: visible; z-index: 1; }
-  .slide.on img { transform: scale(1.08); }
-  .slide.in, .slide.out { visibility: visible; transition: transform 2s cubic-bezier(0.77, 0, 0.175, 1); }
-  .slide.in img, .slide.out img { transition: transform 2s cubic-bezier(0.77, 0, 0.175, 1), filter 2s ease; }
+  .slides-move { position: absolute; inset: -24px; transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1); }
+  .slide { position: absolute; inset: 0; visibility: hidden; container-type: size; }
+  .slide.on, .slide.in, .slide.out { visibility: visible; }
+  .slide.on, .slide.out { animation: slide-kb 5s linear both; }
   .slide.in { z-index: 2; }
-  .slide.out { transform: translate3d(0, -100%, 0); z-index: 1; }
-  .slide.out img { transform: translate3d(0, 55%, 0) scale(1.12); filter: saturate(0.7) brightness(0.2) contrast(1.1); }
+  .slide.out { z-index: 1; }
+  @keyframes slide-kb { from { transform: scale(1.02); } to { transform: scale(1.1); } }
+  .strip { position: absolute; top: 0; bottom: 0; left: calc(var(--k) * 100cqw / var(--n)); width: calc(100cqw / var(--n) + 1px); overflow: hidden; transform: translate3d(0, 101%, 0); will-change: transform; }
+  .strip-in { position: absolute; top: 0; bottom: 0; left: calc(var(--k) * -100cqw / var(--n)); width: 100cqw; background: #000 var(--img) center / cover no-repeat; filter: saturate(0.75) brightness(0.48) contrast(1.1); transform: translate3d(0, -35%, 0); will-change: transform; }
+  .strip::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--signal); box-shadow: 0 0 18px 2px rgba(234, 171, 81, 0.55); opacity: 0; }
+  .slide.on .strip, .slide.on .strip-in { transform: none; }
+  .slide.in .strip, .slide.out .strip, .slide.in .strip-in, .slide.out .strip-in { transition: transform 1s cubic-bezier(0.76, 0, 0.24, 1) var(--d), filter 1s ease var(--d); }
+  .slide.in .strip::after { animation: strip-edge 1s ease var(--d) both; }
+  @keyframes strip-edge { 0% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; } }
+  .slide.out .strip { transform: translate3d(0, -101%, 0); }
+  .slide.out .strip-in { transform: translate3d(0, 35%, 0); filter: saturate(0.6) brightness(0.15) contrast(1.1); }
   .slide-tag { position: absolute; z-index: 3; right: clamp(20px, 4vw, 56px); bottom: clamp(20px, 3vw, 36px); display: flex; align-items: center; gap: 12px; color: rgba(255,255,255,.72); text-decoration: none; max-width: min(46vw, 420px); }
   .slide-tag:hover { color: #fff; }
-  .slide-tag [data-slide-label] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: opacity .5s ease, transform .5s ease; }
+  .slide-tag [data-slide-label] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: opacity .35s ease, transform .35s ease; }
   .slide-tag.swap [data-slide-label] { opacity: 0; transform: translateY(-8px); }
   .slide-bar { flex: none; width: 44px; height: 1px; background: rgba(255,255,255,.25); overflow: hidden; }
   .slide-bar i { display: block; height: 100%; background: var(--signal); transform-origin: left; transform: scaleX(0); }
   .slide-tag.run .slide-bar i { animation: slide-run var(--slide-hold, 6s) linear forwards; }
   @keyframes slide-run { to { transform: scaleX(1); } }
   @media (max-width: 640px) { .slide-tag { left: 20px; right: 20px; max-width: none; justify-content: flex-end; } }
-  @media (prefers-reduced-motion: reduce) { .slide.in, .slide.out, .slide.in img, .slide.out img { transition-duration: .01s; } }
+  @media (prefers-reduced-motion: reduce) { .slide.on, .slide.out { animation: none; } }
   .ph-title { margin: 18px 0 26px; font-size: clamp(44px, min(8vw, 13vh), 120px); }
   .crumbs { display: flex; gap: 10px; margin-bottom: 26px; }
   .crumbs a { text-decoration: none; }
@@ -67,12 +83,13 @@ const { eyebrow, title, lead, image, slides = [], short = false, crumbs = [] } =
 
 <script>
   // Fond de la page Réalisations : les photos des projets se succèdent.
-  // Toutes les HOLD ms, la suivante monte du bas pendant que l’actuelle sort par le haut (2 s).
+  // Toutes les HOLD ms, la suivante monte du bas en lamelles (≈ 1,4 s) pendant que l’actuelle sort par le haut.
   const root = document.querySelector<HTMLElement>('[data-slides]');
   if (root) {
-    const HOLD = 6000; // temps d’affichage d’une photo, transition comprise
-    const DUR = 2000;  // durée de l’entrée / sortie demandée par le client
+    const HOLD = 3600; // temps entre deux photos, transition comprise
+    const DUR = 1450;  // durée de la vague complète (1 s par lamelle + décalage)
     const slides = Array.from(root.querySelectorAll<HTMLElement>('.slide'));
+    const move = root.querySelector<HTMLElement>('[data-slides-move]');
     const tag = document.querySelector<HTMLAnchorElement>('[data-slide-tag]');
     const label = tag?.querySelector<HTMLElement>('[data-slide-label]');
     const data = JSON.parse(root.dataset.slides || '[]') as { label?: string; href?: string }[];
@@ -80,14 +97,20 @@ const { eyebrow, title, lead, image, slides = [], short = false, crumbs = [] } =
     let cur = 0, timer = 0, busy = false, visible = true;
     tag?.style.setProperty('--slide-hold', HOLD + 'ms');
 
-    const ready = (img: HTMLImageElement) =>
-      img.complete && img.naturalWidth ? Promise.resolve() : new Promise<void>((r) => {
-        img.loading = 'eager';
-        img.addEventListener('load', () => r(), { once: true });
-        img.addEventListener('error', () => r(), { once: true });
-      });
-    // Précharge la photo suivante pendant que la courante est affichée.
-    const preload = (i: number) => { const img = slides[i].querySelector('img')!; img.loading = 'eager'; };
+    // Charge la photo d’une lamelle avant de l’afficher (jamais de cadre vide).
+    const loaded = new Map<number, Promise<void>>();
+    const load = (i: number) => {
+      if (!loaded.has(i)) {
+        const src = slides[i].dataset.src!;
+        loaded.set(i, new Promise<void>((r) => {
+          const im = new Image();
+          im.onload = im.onerror = () => { slides[i].style.setProperty('--img', `url('${src}')`); r(); };
+          im.src = src;
+        }));
+      }
+      return loaded.get(i)!;
+    };
+    load(0);
 
     const restartBar = () => { if (!tag) return; tag.classList.remove('run'); void tag.offsetWidth; tag.classList.add('run'); };
 
@@ -96,9 +119,9 @@ const { eyebrow, title, lead, image, slides = [], short = false, crumbs = [] } =
       busy = true;
       const next = (cur + 1) % slides.length;
       const a = slides[cur], b = slides[next];
-      await ready(b.querySelector('img')!);
-      b.classList.add('in');            // part de translateY(100%)
-      void b.offsetWidth;                // force le point de départ
+      await load(next);
+      b.classList.add('in');
+      void b.offsetWidth; // point de départ : lamelles sous le cadre
       a.classList.add('out');
       a.classList.remove('on');
       b.classList.add('on');
@@ -108,7 +131,7 @@ const { eyebrow, title, lead, image, slides = [], short = false, crumbs = [] } =
           label.textContent = data[next]?.label ?? '';
           tag.href = data[next]?.href ?? '#';
           tag.classList.remove('swap');
-        }, DUR / 2);
+        }, 450);
       }
       restartBar();
       setTimeout(() => {
@@ -116,7 +139,7 @@ const { eyebrow, title, lead, image, slides = [], short = false, crumbs = [] } =
         b.classList.remove('in');
         cur = next;
         busy = false;
-        preload((cur + 1) % slides.length);
+        load((cur + 1) % slides.length);
       }, DUR + 50);
     };
 
@@ -127,9 +150,20 @@ const { eyebrow, title, lead, image, slides = [], short = false, crumbs = [] } =
       timer = window.setInterval(go, HOLD);
     };
 
+    // Le fond suit doucement la souris (ordinateur seulement).
+    if (move && !reduce && matchMedia('(pointer: fine)').matches) {
+      const head = root.closest<HTMLElement>('.page-head')!;
+      head.addEventListener('pointermove', (e) => {
+        const r = head.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+        move.style.transform = `translate3d(${(-x * 22).toFixed(1)}px, ${(-y * 16).toFixed(1)}px, 0)`;
+      });
+      head.addEventListener('pointerleave', () => { move.style.transform = ''; });
+    }
+
     // En pause hors écran ou onglet caché : pas de travail inutile.
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; schedule(); }).observe(root);
     document.addEventListener('visibilitychange', schedule);
-    preload(1);
+    load(1);
   }
 </script>
