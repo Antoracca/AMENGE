@@ -153,12 +153,13 @@ Dernière mise à jour : 20 décembre 2026.
 
 ## Réalisations : fond qui défile (20/12/2026)
 - Demande du client : l'arrière-plan de l'en-tête de `/realisations` change avec les images des projets, en entrant et sortant de bas en haut.
-- Deuxième retour du même jour : c'était trop lent, il voulait quelque chose de spectaculaire. Version actuelle :
-  - chaque photo arrive en **8 lamelles verticales** qui montent du bas en vague, de gauche à droite, une sur deux un peu en retard, comme un chantier qui s'élève ; chaque lamelle porte un liseré or lumineux en tête ;
-  - la photo précédente part vers le haut, en lamelles aussi, et s'assombrit ;
-  - une photo toutes les 3,6 s ; la vague dure environ 1,4 s (1 s par lamelle + décalage) ;
-  - zoom lent pendant l'affichage, et sur ordinateur le fond suit légèrement la souris.
-- `PageHead.astro` accepte `slides` (photo, nom du projet, lien) : avec au moins deux photos, il affiche ce fond ; sinon il garde l'image fixe (`image`). Seule `/realisations` l'utilise. Réglages `HOLD`, `DUR`, `STRIPS` et `delay()` dans `PageHead.astro`.
+- Deuxième et troisième retours du même jour : trop lent, pas assez créatif, il veut des présentations différentes qui impressionnent. Version actuelle :
+  - **moteur WebGL** (`src/scripts/slides-gl.ts`, un seul shader) avec **7 transitions qui s'enchaînent**, toutes du bas vers le haut et avec des accents or : lamelles en vague, vague liquide, braise dorée (la photo brûle), iris doré qui s'ouvre depuis le bas, mosaïque de carreaux, glitch (bandes et couleurs décalées), poussée avec flou de mouvement ;
+  - **une photo toutes les 2,6 s**, transition de 1,1 s ; zoom lent et léger suivi de la souris ;
+  - le nom du projet s'écrit lettre par lettre (lettres or qui montent) ;
+  - sans WebGL ou en mouvement réduit : l'ancienne version CSS en 8 lamelles reste en secours ;
+  - contrôle visuel : `document.querySelector('[data-slides]').__gl.freeze(photo, effet, avancement)` fige une transition.
+- `PageHead.astro` accepte `slides` (photo, nom du projet, lien) : avec au moins deux photos, il affiche ce fond ; sinon il garde l'image fixe (`image`). Seule `/realisations` l'utilise. Réglages `HOLD` et `DUR` dans le script de `PageHead.astro`, effets dans `slides-gl.ts`.
 - Une photo par projet (14) : la couverture, ou la première photo en paysage si la couverture est en portrait.
 - En bas à droite : le nom du projet, avec un trait or qui se remplit jusqu'à la photo suivante ; un clic ouvre la fiche.
 - Les photos sont chargées une à une avant d'être affichées (variable CSS `--img`) ; pause hors écran ou onglet caché ; arrêt en mouvement réduit.

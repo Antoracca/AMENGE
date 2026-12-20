@@ -22,6 +22,7 @@ const delay = (k: number) => k * 55 + (k % 2) * 70; // vague de gauche à droite
           ))}
         </div>
       </div>
+      <canvas class="slides-gl" data-slides-gl aria-hidden="true"></canvas>
       {slides[0] && <link rel="preload" as="image" href={slides[0].src} fetchpriority="high" />}
     </div>
   ) : image ? <div class="bg"><img src={image} alt="" data-parallax="10" /></div> : <div class="bg bp-grid"></div>}
@@ -65,10 +66,17 @@ const delay = (k: number) => k * 55 + (k % 2) * 70; // vague de gauche à droite
   @keyframes strip-edge { 0% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; } }
   .slide.out .strip { transform: translate3d(0, -101%, 0); }
   .slide.out .strip-in { transform: translate3d(0, 35%, 0); filter: saturate(0.6) brightness(0.15) contrast(1.1); }
+  .slides-gl { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; opacity: 0; transition: opacity .6s ease; }
+  .bg-slides.gl .slides-gl { opacity: 1; }
+  .bg-slides.gl .slides { visibility: hidden; }
+  .bg-slides::after { z-index: 2; }
   .slide-tag { position: absolute; z-index: 3; right: clamp(20px, 4vw, 56px); bottom: clamp(20px, 3vw, 36px); display: flex; align-items: center; gap: 12px; color: rgba(255,255,255,.72); text-decoration: none; max-width: min(46vw, 420px); }
   .slide-tag:hover { color: #fff; }
-  .slide-tag [data-slide-label] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: opacity .35s ease, transform .35s ease; }
-  .slide-tag.swap [data-slide-label] { opacity: 0; transform: translateY(-8px); }
+  .slide-tag [data-slide-label] { overflow: hidden; white-space: nowrap; display: inline-flex; padding: 2px 0; }
+  .slide-tag [data-slide-label] :global(.ch) { display: inline-block; white-space: pre; animation: ch-in .55s cubic-bezier(.22,1,.36,1) both; animation-delay: calc(min(var(--c), 40) * 16ms); }
+  .slide-tag.swap [data-slide-label] :global(.ch) { animation: ch-out .28s cubic-bezier(.55,0,.75,0) both; animation-delay: calc(min(var(--c), 20) * 6ms); }
+  @keyframes ch-in { from { transform: translateY(110%); opacity: 0; color: var(--signal); } 60% { color: var(--signal); } to { transform: none; opacity: 1; } }
+  @keyframes ch-out { to { transform: translateY(-110%); opacity: 0; } }
   .slide-bar { flex: none; width: 44px; height: 1px; background: rgba(255,255,255,.25); overflow: hidden; }
   .slide-bar i { display: block; height: 100%; background: var(--signal); transform-origin: left; transform: scaleX(0); }
   .slide-tag.run .slide-bar i { animation: slide-run var(--slide-hold, 6s) linear forwards; }
@@ -82,57 +90,90 @@ const delay = (k: number) => k * 55 + (k % 2) * 70; // vague de gauche à droite
 </style>
 
 <script>
-  // Fond de la page Réalisations : les photos des projets se succèdent.
-  // Toutes les HOLD ms, la suivante monte du bas en lamelles (≈ 1,4 s) pendant que l’actuelle sort par le haut.
+  // Fond de la page Réalisations : les photos des projets se succèdent vite, chaque fois avec
+  // une présentation différente (WebGL, voir slides-gl.ts). Sans WebGL : lamelles en CSS.
+  import { createSlidesGL } from '../scripts/slides-gl';
+
   const root = document.querySelector<HTMLElement>('[data-slides]');
   if (root) {
-    const HOLD = 3600; // temps entre deux photos, transition comprise
-    const DUR = 1450;  // durée de la vague complète (1 s par lamelle + décalage)
+    const HOLD = 2600; // temps entre deux photos, transition comprise
+    const DUR = 1100;  // durée d’une transition
     const slides = Array.from(root.querySelectorAll<HTMLElement>('.slide'));
+    const srcs = slides.map((s) => s.dataset.src!);
     const move = root.querySelector<HTMLElement>('[data-slides-move]');
     const tag = document.querySelector<HTMLAnchorElement>('[data-slide-tag]');
     const label = tag?.querySelector<HTMLElement>('[data-slide-label]');
     const data = JSON.parse(root.dataset.slides || '[]') as { label?: string; href?: string }[];
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let cur = 0, timer = 0, busy = false, visible = true;
+    let cur = 0, timer = 0, busy = false, visible = true, fxi = 0;
     tag?.style.setProperty('--slide-hold', HOLD + 'ms');
 
-    // Charge la photo d’une lamelle avant de l’afficher (jamais de cadre vide).
+    // Nom du projet écrit lettre par lettre.
+    const write = (text: string) => {
+      if (!label) return;
+      label.textContent = '';
+      [...text].forEach((c, i) => {
+        const s = document.createElement('span');
+        s.className = 'ch';
+        s.style.setProperty('--c', String(i));
+        s.textContent = c;
+        label.appendChild(s);
+      });
+    };
+    write(data[0]?.label ?? '');
+
+    const canvas = root.querySelector<HTMLCanvasElement>('[data-slides-gl]');
+    const gl = !reduce && canvas ? createSlidesGL(canvas, srcs) : null;
+    (root as any).__gl = gl;
+    if (gl) gl.show(0).then(() => { root.classList.add('gl'); if (visible) gl.start(); gl.load(1); }).catch(() => {});
+
+    // Version CSS de secours : chaque photo est chargée avant d’être affichée.
     const loaded = new Map<number, Promise<void>>();
     const load = (i: number) => {
       if (!loaded.has(i)) {
-        const src = slides[i].dataset.src!;
         loaded.set(i, new Promise<void>((r) => {
           const im = new Image();
-          im.onload = im.onerror = () => { slides[i].style.setProperty('--img', `url('${src}')`); r(); };
-          im.src = src;
+          im.onload = im.onerror = () => { slides[i].style.setProperty('--img', `url('${srcs[i]}')`); r(); };
+          im.src = srcs[i];
         }));
       }
       return loaded.get(i)!;
     };
-    load(0);
+    if (!gl) { load(0); load(1); }
 
     const restartBar = () => { if (!tag) return; tag.classList.remove('run'); void tag.offsetWidth; tag.classList.add('run'); };
+
+    const relabel = (i: number) => {
+      if (!tag) return;
+      tag.classList.add('swap');
+      setTimeout(() => {
+        tag.classList.remove('swap');
+        write(data[i]?.label ?? '');
+        tag.href = data[i]?.href ?? '#';
+      }, 300);
+    };
 
     const go = async () => {
       if (busy) return;
       busy = true;
       const next = (cur + 1) % slides.length;
+      if (gl && root.classList.contains('gl')) {
+        relabel(next);
+        restartBar();
+        try { await gl.transition(next, fxi++, DUR); } catch { /* image introuvable : on passe */ }
+        cur = next;
+        busy = false;
+        gl.load((cur + 1) % slides.length).catch(() => {});
+        return;
+      }
       const a = slides[cur], b = slides[next];
       await load(next);
       b.classList.add('in');
-      void b.offsetWidth; // point de départ : lamelles sous le cadre
+      void b.offsetWidth;
       a.classList.add('out');
       a.classList.remove('on');
       b.classList.add('on');
-      if (tag && label) {
-        tag.classList.add('swap');
-        setTimeout(() => {
-          label.textContent = data[next]?.label ?? '';
-          tag.href = data[next]?.href ?? '#';
-          tag.classList.remove('swap');
-        }, 450);
-      }
+      relabel(next);
       restartBar();
       setTimeout(() => {
         a.classList.remove('out');
@@ -140,30 +181,32 @@ const delay = (k: number) => k * 55 + (k % 2) * 70; // vague de gauche à droite
         cur = next;
         busy = false;
         load((cur + 1) % slides.length);
-      }, DUR + 50);
+      }, 1500);
     };
 
     const schedule = () => {
       clearInterval(timer);
-      if (reduce || !visible || document.hidden) { tag?.classList.remove('run'); return; }
+      const on = visible && !document.hidden;
+      if (gl) on ? gl.start() : gl.stop();
+      if (reduce || !on) { tag?.classList.remove('run'); return; }
       restartBar();
       timer = window.setInterval(go, HOLD);
     };
 
     // Le fond suit doucement la souris (ordinateur seulement).
-    if (move && !reduce && matchMedia('(pointer: fine)').matches) {
+    if (!reduce && matchMedia('(pointer: fine)').matches) {
       const head = root.closest<HTMLElement>('.page-head')!;
       head.addEventListener('pointermove', (e) => {
         const r = head.getBoundingClientRect();
         const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-        move.style.transform = `translate3d(${(-x * 22).toFixed(1)}px, ${(-y * 16).toFixed(1)}px, 0)`;
+        gl?.mouse(-x, y);
+        if (move) move.style.transform = `translate3d(${(-x * 22).toFixed(1)}px, ${(-y * 16).toFixed(1)}px, 0)`;
       });
-      head.addEventListener('pointerleave', () => { move.style.transform = ''; });
+      head.addEventListener('pointerleave', () => { gl?.mouse(0, 0); if (move) move.style.transform = ''; });
     }
 
-    // En pause hors écran ou onglet caché : pas de travail inutile.
+    // En pause hors écran ou onglet caché.
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; schedule(); }).observe(root);
     document.addEventListener('visibilitychange', schedule);
-    load(1);
   }
 </script>
