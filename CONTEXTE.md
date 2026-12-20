@@ -148,6 +148,7 @@ Dernière mise à jour : 20 décembre 2026.
   - à la souris : les points s'allument autour du pointeur, coordonnées en direct en haut à droite, légère inclinaison 3D. Pas de curseur en croix (préférence de l'utilisateur) ;
   - fleuves (Comoé, Bandama, Sassandra…), lacs de Kossou et de Buyo, pays voisins, graticule, échelle 100 km, Nord, golfe de Guinée ;
   - sur téléphone, les petites villes n'ont pas d'étiquette (sauf celle choisie) et les puces défilent sur une ligne.
+- **Version claire** (20/12, demande de l'utilisateur) : carte sur fond blanc, couleurs sobres, peu d'effets. Pays en blanc, voisins et mer en gris très clair, contour et villes en encre, trame de points grise discrète. L'or est réservé au pointeur d'Abidjan et à la ville choisie. L'utilisateur ne veut ni carte noire ni rendu trop saturé.
 - **À valider** : les phrases de chaque ville sont volontairement sobres (pas de chiffres de population). Ajouter une ville : une ligne dans `CITIES` de `CiMap.astro` (nom, latitude, longitude, région, rôle, décalage de l'étiquette).
 
 ## Deux nouveaux chantiers (09/12/2026)

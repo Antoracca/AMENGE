@@ -80,29 +80,21 @@ const cityData = JSON.stringify(pts.map(({ id, name, region, role, x, y, km, cap
       <svg class="cim-svg" viewBox={`0 0 ${M.w} ${M.h}`} aria-hidden="true">
         <defs>
           <pattern id="cim-swell" width="14" height="9" patternUnits="userSpaceOnUse">
-            <path d="M0 4.5 Q3.5 2.5 7 4.5 T14 4.5" fill="none" stroke="rgba(160,190,225,.11)" stroke-width="1" />
+            <path d="M0 4.5 Q3.5 2.5 7 4.5 T14 4.5" fill="none" stroke="rgba(90,110,135,.10)" stroke-width="1" />
           </pattern>
           <mask id="cim-sea">
             <rect width={M.w} height={M.h} fill="#fff" />
             <path d={M.civ} fill="#000" />
             {M.neighbors.map((n) => <path d={n.d} fill="#000" />)}
           </mask>
-          <radialGradient id="cim-halo" cx={ax / M.w} cy={ay / M.h} r="0.75">
-            <stop offset="0" stop-color="#eaab51" stop-opacity=".16" />
-            <stop offset=".45" stop-color="#eaab51" stop-opacity=".04" />
-            <stop offset="1" stop-color="#eaab51" stop-opacity="0" />
-          </radialGradient>
         </defs>
         <g mask="url(#cim-sea)">
-          <rect width={M.w} height={M.h} fill="#060b12" />
+          <rect width={M.w} height={M.h} fill="#eef1f4" />
           <rect width={M.w} height={M.h} fill="url(#cim-swell)" />
-          <path d={M.civ} fill="none" stroke="rgba(120,170,230,.07)" stroke-width="70" stroke-linejoin="round" />
-          <path d={M.civ} fill="none" stroke="rgba(120,170,230,.07)" stroke-width="36" stroke-linejoin="round" />
-          <path d={M.civ} fill="none" stroke="rgba(120,170,230,.10)" stroke-width="12" stroke-linejoin="round" />
+          <path d={M.civ} fill="none" stroke="rgba(90,110,135,.06)" stroke-width="40" stroke-linejoin="round" />
         </g>
         {M.neighbors.map((n) => <path class="cim-nb" d={n.d} />)}
-        <path d={M.civ} fill="#0c0c10" />
-        <rect width={M.w} height={M.h} fill="url(#cim-halo)" />
+        <path d={M.civ} fill="#ffffff" />
         <g class="cim-grat">
           {lons.map((l) => { const [x] = px(l, 0); return <><line x1={x} x2={x} y1="0" y2={M.h} /><text class="cim-tick" x={x + 5} y={M.h - 10}>{-l}°O</text></>; })}
           {lats.map((l) => { const [, y] = px(0, l); return <><line x1="0" x2={M.w} y1={y} y2={y} /><text class="cim-tick" x="8" y={y - 6}>{l}°N</text></>; })}
@@ -121,7 +113,6 @@ const cityData = JSON.stringify(pts.map(({ id, name, region, role, x, y, km, cap
           {M.lakes.map((l) => <path class="cim-lake" d={l.d} />)}
         </g>
         <path class="cim-border" d={M.civ} aria-hidden="true" />
-        <path class="cim-border-glow" d={M.civ} aria-hidden="true" />
         <g class="cim-arcs" aria-hidden="true">
           {others.map((c, i) => <path class="cim-arc" data-arc={c.id} d={c.arc} pathLength="1" style={`--i:${i}`} />)}
         </g>
@@ -181,15 +172,13 @@ const cityData = JSON.stringify(pts.map(({ id, name, region, role, x, y, km, cap
 
 <style>
   .cim {
-    --gold: #eaab51;
-    position: relative; color: #f0f0fa; background: #08080b; border-radius: var(--r-sm); overflow: hidden;
-    border: 1px solid #1d1d22; box-shadow: 0 40px 80px -40px rgba(0, 0, 0, .55);
-    background-image: linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
-    background-size: 24px 24px;
+    --gold: #c9913f;
+    position: relative; color: #1b1b1f; background: #ffffff; border-radius: var(--r-sm); overflow: hidden;
+    border: 1px solid #e2e0da; box-shadow: 0 30px 60px -40px rgba(0, 0, 0, .18);
   }
   .cim-k { font-family: var(--f-semi); font-size: 10.5px; letter-spacing: 1.8px; text-transform: uppercase; color: #8a8a92; margin: 0; }
   .cim-head { display: flex; justify-content: space-between; gap: 12px; padding: 14px 18px 0; position: relative; z-index: 2; }
-  .cim-live { font-variant-numeric: tabular-nums; color: var(--gold); opacity: 0; transition: opacity .3s; }
+  .cim-live { font-variant-numeric: tabular-nums; color: #6d6d75; opacity: 0; transition: opacity .3s; }
   .cim.hover .cim-live { opacity: 1; }
 
   .cim-stage { position: relative; perspective: 1600px; padding: 4px 10px 0; }
@@ -197,67 +186,65 @@ const cityData = JSON.stringify(pts.map(({ id, name, region, role, x, y, km, cap
   .cim-svg, .cim-dots { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .cim-svg { --s: 1; overflow: visible; }
 
-  .cim-nb { fill: #111116; stroke: #2a2a31; stroke-width: 1; }
-  .cim-nbl { font-family: var(--f-semi); font-size: calc(var(--s) * 10px); letter-spacing: calc(var(--s) * 2.4px); text-transform: uppercase; fill: #4b4b54; }
-  .cim-sea-l { font-family: var(--f-body); font-style: italic; font-size: calc(var(--s) * 12px); letter-spacing: calc(var(--s) * 1.2px); fill: rgba(150,180,215,.45); }
-  .cim-grat line { stroke: rgba(255,255,255,.05); stroke-width: 1; stroke-dasharray: 2 6; }
-  .cim-tick { font-family: var(--f-semi); font-size: calc(var(--s) * 9px); fill: #45454d; letter-spacing: .5px; }
+  .cim-nb { fill: #f4f2ee; stroke: #dedbd4; stroke-width: 1; }
+  .cim-nbl { font-family: var(--f-semi); font-size: calc(var(--s) * 10px); letter-spacing: calc(var(--s) * 2.4px); text-transform: uppercase; fill: #a9a7a1; }
+  .cim-sea-l { font-family: var(--f-body); font-style: italic; font-size: calc(var(--s) * 12px); letter-spacing: calc(var(--s) * 1.2px); fill: #8e9aa8; }
+  .cim-grat line { stroke: rgba(0,0,0,.06); stroke-width: 1; stroke-dasharray: 2 6; }
+  .cim-tick { font-family: var(--f-semi); font-size: calc(var(--s) * 9px); fill: #aaa8a2; letter-spacing: .5px; }
 
-  .cim-river { fill: none; stroke: rgba(110,165,230,.38); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
-  .cim-lake { fill: rgba(110,165,230,.28); stroke: rgba(110,165,230,.5); stroke-width: .8; }
-  .cim-border { fill: none; stroke: var(--gold); stroke-width: 1.6; stroke-linejoin: round; stroke-dasharray: 6000; stroke-dashoffset: 6000; transition: stroke-dashoffset 2.6s cubic-bezier(.6,.1,.2,1); }
-  .cim-border-glow { fill: none; stroke: var(--gold); stroke-width: 7; opacity: 0; filter: blur(6px); transition: opacity 1.5s 1.6s; }
+  .cim-river { fill: none; stroke: #b5c3d2; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+  .cim-lake { fill: #dbe3ec; stroke: #b5c3d2; stroke-width: .8; }
+  .cim-border { fill: none; stroke: #2b2b31; stroke-width: 1.3; stroke-linejoin: round; stroke-dasharray: 6000; stroke-dashoffset: 6000; transition: stroke-dashoffset 2.6s cubic-bezier(.6,.1,.2,1); }
   .cim.in .cim-border { stroke-dashoffset: 0; }
-  .cim.in .cim-border-glow { opacity: .22; }
 
-  .cim-arc { fill: none; stroke: var(--gold); stroke-width: 1.1; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: .38; transition: stroke-dashoffset 1.2s var(--ease), opacity .35s, stroke-width .35s; transition-delay: calc(1.4s + var(--i) * 90ms), 0s, 0s; }
+  .cim-arc { fill: none; stroke: #b9b6ae; stroke-width: 1; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: .6; transition: stroke-dashoffset 1.2s var(--ease), opacity .35s, stroke-width .35s; transition-delay: calc(1.4s + var(--i) * 90ms), 0s, 0s; }
   .cim.in .cim-arc { stroke-dashoffset: 0; }
-  .cim.has-sel .cim-arc { opacity: .14; }
-  .cim .cim-arc.on { opacity: 1; stroke-width: 2.2; transition-delay: 0s; }
-  .cim-runner { fill: #fff; filter: drop-shadow(0 0 6px var(--gold)); opacity: 0; transition: opacity .3s; pointer-events: none; }
+  .cim.has-sel .cim-arc { opacity: .3; }
+  .cim .cim-arc.on { opacity: 1; stroke: var(--gold); stroke-width: 1.8; transition-delay: 0s; }
+  .cim-runner { fill: var(--gold); stroke: #fff; stroke-width: 1.5; opacity: 0; transition: opacity .3s; pointer-events: none; }
   .cim-runner.on { opacity: 1; }
 
 
   .cim-city { cursor: pointer; outline: none; opacity: 0; transition: opacity .6s; transition-delay: calc(1.8s + var(--i, 0) * 90ms); }
   .cim.in .cim-city { opacity: 1; }
   .cim-hit { fill: transparent; }
-  .cim-pt { fill: #0c0c10; stroke: #f0f0fa; stroke-width: 1.6; transition: fill .3s, stroke .3s; }
+  .cim-pt { fill: #ffffff; stroke: #1b1b1f; stroke-width: 1.5; transition: fill .3s, stroke .3s; }
   .cim-city.t2 .cim-pt { transform: rotate(45deg) scale(.78); }
   .cim-ring { fill: none; stroke: var(--gold); stroke-width: 1.2; opacity: 0; transform: scale(.4); transform-box: fill-box; transform-origin: center; transition: opacity .3s, transform .45s var(--ease); }
-  .cim-lbl { font-family: var(--f-display); font-weight: 600; font-size: calc(var(--s) * 13px); letter-spacing: calc(var(--s) * .9px); text-transform: uppercase; fill: #d9d9e0; paint-order: stroke; stroke: #0a0a0d; stroke-width: calc(var(--s) * 3.5px); stroke-linejoin: round; transition: fill .3s; }
-  .cim-city.t2 .cim-lbl { font-size: calc(var(--s) * 11.5px); fill: #9d9da6; }
-  .cim-city:hover .cim-pt, .cim-city:focus-visible .cim-pt, .cim-city.on .cim-pt { fill: var(--gold); stroke: var(--gold); }
+  .cim-lbl { font-family: var(--f-display); font-weight: 600; font-size: calc(var(--s) * 13px); letter-spacing: calc(var(--s) * .9px); text-transform: uppercase; fill: #2b2b31; paint-order: stroke; stroke: #fff; stroke-width: calc(var(--s) * 3.5px); stroke-linejoin: round; transition: fill .3s; }
+  .cim-city.t2 .cim-lbl { font-size: calc(var(--s) * 11.5px); fill: #6d6d75; }
+  .cim-city:hover .cim-pt, .cim-city:focus-visible .cim-pt, .cim-city.on .cim-pt { fill: var(--gold); stroke: #9a6a22; }
   .cim-city:hover .cim-ring, .cim-city:focus-visible .cim-ring, .cim-city.on .cim-ring { opacity: 1; transform: scale(1); }
-  .cim-city:hover .cim-lbl, .cim-city:focus-visible .cim-lbl, .cim-city.on .cim-lbl { fill: var(--gold); }
+  .cim-city:hover .cim-lbl, .cim-city:focus-visible .cim-lbl, .cim-city.on .cim-lbl { fill: #9a6a22; }
 
   .cim-hq { transition-delay: .9s; }
-  .cim-pin path { fill: var(--gold); stroke: #fff6e6; stroke-width: 1.2; }
-  .cim-pin circle { fill: #0b0b0d; }
-  .cim-pin { transform-box: fill-box; transform-origin: 50% 100%; animation: cim-bob 3.2s ease-in-out infinite; filter: drop-shadow(0 6px 8px rgba(0,0,0,.6)); }
+  .cim-pin path { fill: var(--gold); stroke: #fff; stroke-width: 1.4; }
+  .cim-pin circle { fill: #fff; }
+  .cim-pin { transform-box: fill-box; transform-origin: 50% 100%; animation: cim-bob 3.2s ease-in-out infinite; filter: drop-shadow(0 4px 5px rgba(0,0,0,.18)); }
   .cim-hq-ring { fill: none; stroke: var(--gold); stroke-width: 1.5; transform: scaleY(.45); transform-box: fill-box; transform-origin: center; }
-  .cim-pulse { fill: none; stroke: var(--gold); stroke-width: 1.4; transform: scaleY(.45) scale(.6); transform-box: fill-box; transform-origin: center; opacity: 0; animation: cim-pulse 3s cubic-bezier(.2,.6,.3,1) infinite; }
+  .cim-pulse { fill: none; stroke: var(--gold); stroke-width: 1; transform: scaleY(.45) scale(.6); transform-box: fill-box; transform-origin: center; opacity: 0; animation: cim-pulse 3s cubic-bezier(.2,.6,.3,1) infinite; }
   .cim-pulse.p2 { animation-delay: 1s; }
   .cim-pulse.p3 { animation-delay: 2s; }
-  .cim-hq-name { font-family: var(--f-display); font-weight: 700; font-size: calc(var(--s) * 22px); letter-spacing: calc(var(--s) * 1.6px); text-transform: uppercase; fill: #fff; paint-order: stroke; stroke: #0a0a0d; stroke-width: calc(var(--s) * 4px); }
-  .cim-hq-sub { font-family: var(--f-semi); font-size: calc(var(--s) * 10px); letter-spacing: calc(var(--s) * 1.8px); text-transform: uppercase; fill: var(--gold); paint-order: stroke; stroke: #0a0a0d; stroke-width: calc(var(--s) * 3px); }
+  .cim-hq-name { font-family: var(--f-display); font-weight: 700; font-size: calc(var(--s) * 22px); letter-spacing: calc(var(--s) * 1.6px); text-transform: uppercase; fill: #1b1b1f; paint-order: stroke; stroke: #fff; stroke-width: calc(var(--s) * 4px); }
+  .cim-hq-sub { font-family: var(--f-semi); font-size: calc(var(--s) * 10px); letter-spacing: calc(var(--s) * 1.8px); text-transform: uppercase; fill: #9a6a22; paint-order: stroke; stroke: #fff; stroke-width: calc(var(--s) * 3px); }
   .cim-hq:focus-visible .cim-hq-ring, .cim-hq.on .cim-hq-ring { stroke-width: 2.5; }
   @keyframes cim-pulse { 0% { opacity: .9; transform: scaleY(.45) scale(.6); } 100% { opacity: 0; transform: scaleY(.45) scale(4.2); } }
   @keyframes cim-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
 
   .cim-hud { position: absolute; left: 22px; right: 22px; bottom: 8px; display: flex; justify-content: space-between; align-items: end; pointer-events: none; }
   .cim-scale { display: grid; gap: 5px; width: 40%; }
-  .cim-scale i { display: block; width: var(--w); height: 6px; border: 1px solid #6d6d75; border-top: 0; }
+  .cim-scale i { display: block; width: var(--w); height: 6px; border: 1px solid #8a8a92; border-top: 0; }
   .cim-scale span, .cim-north text { font-family: var(--f-semi); font-size: 10px; letter-spacing: 1.6px; color: #8a8a92; fill: #8a8a92; }
   .cim-north svg { width: 20px; height: 30px; display: block; }
   .cim-north path { fill: none; stroke: #8a8a92; stroke-width: 1.3; stroke-linejoin: round; }
 
-  .cim-foot { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 18px; border-top: 1px solid #1d1d22; background: rgba(8,8,11,.92); position: relative; }
+  .cim-foot { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 18px; border-top: 1px solid #e2e0da; background: #fff; position: relative; }
   .cim-info { min-height: 150px; }
-  .cim-name { font-family: var(--f-display); font-weight: 700; font-size: clamp(30px, 3.4vw, 40px); line-height: 1; text-transform: uppercase; letter-spacing: 1px; margin: 6px 0 8px; color: #fff; }
-  .cim-role { margin: 0 0 14px; color: #b4b4bd; font-size: 15px; line-height: 1.45; max-width: 48ch; }
+  .cim-name { font-family: var(--f-display); font-weight: 700; font-size: clamp(30px, 3.4vw, 40px); line-height: 1; text-transform: uppercase; letter-spacing: 1px; margin: 6px 0 8px; color: #1b1b1f; }
+  .cim-role { margin: 0 0 14px; color: #5a5a5f; font-size: 15px; line-height: 1.45; max-width: 48ch; }
   .cim-metrics { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 6px 28px; margin: 0; }
-  .cim-metrics dt { font-family: var(--f-semi); font-size: 10px; letter-spacing: 1.6px; text-transform: uppercase; color: #6d6d75; }
-  .cim-metrics dd { margin: 3px 0 0; font-family: var(--f-display); font-weight: 600; font-size: 17px; letter-spacing: .6px; color: var(--gold); font-variant-numeric: tabular-nums; }
+  .cim-metrics dt { font-family: var(--f-semi); font-size: 10px; letter-spacing: 1.6px; text-transform: uppercase; color: #8a8a92; }
+  .cim-metrics dd { margin: 3px 0 0; font-family: var(--f-display); font-weight: 600; font-size: 17px; letter-spacing: .6px; color: #1b1b1f; font-variant-numeric: tabular-nums; }
   .cim-info.swap > * { animation: cim-in .5s var(--ease) both; }
   .cim-info.swap > :nth-child(2) { animation-delay: .04s; }
   .cim-info.swap > :nth-child(3) { animation-delay: .08s; }
@@ -265,19 +252,19 @@ const cityData = JSON.stringify(pts.map(({ id, name, region, role, x, y, km, cap
   @keyframes cim-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
   .cim-list { display: flex; flex-wrap: wrap; gap: 6px; }
-  .cim-chip { font-family: var(--f-semi); font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: #b4b4bd; background: transparent; border: 1px solid #2a2a31; border-radius: var(--r-pill); padding: 7px 12px; cursor: pointer; transition: color .25s, border-color .25s, background .25s; }
-  .cim-chip:hover { color: #fff; border-color: #6d6d75; }
-  .cim-chip[aria-pressed='true'] { color: #0b0b0d; background: var(--gold); border-color: var(--gold); }
-  .cim-chip:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .cim-chip { font-family: var(--f-semi); font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: #5a5a5f; background: transparent; border: 1px solid #e2e0da; border-radius: var(--r-pill); padding: 7px 12px; cursor: pointer; transition: color .25s, border-color .25s, background .25s; }
+  .cim-chip:hover { color: #1b1b1f; border-color: #8a8a92; }
+  .cim-chip[aria-pressed='true'] { color: #fff; background: #1b1b1f; border-color: #1b1b1f; }
+  .cim-chip:focus-visible { outline: 2px solid #1b1b1f; outline-offset: 2px; }
 
   @media (max-width: 640px) {
     .cim-head { padding: 12px 14px 0; }
     .cim-stage { padding: 0 4px; }
-    .cim-city.t2 .cim-lbl { display: none; }
+  .cim-city.t2 .cim-lbl { font-size: calc(var(--s) * 11.5px); fill: #6d6d75; }
     .cim-city.t2.on .cim-lbl { display: inline; }
-    .cim-tick { display: none; }
+  .cim-tick { font-family: var(--f-semi); font-size: calc(var(--s) * 9px); fill: #aaa8a2; letter-spacing: .5px; }
     .cim-hud { left: 14px; right: 14px; }
-    .cim-foot { padding: 16px 14px; }
+  .cim-foot { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 18px; border-top: 1px solid #e2e0da; background: #fff; position: relative; }
     .cim-metrics { grid-template-columns: repeat(2, auto); }
     .cim-list { flex-wrap: nowrap; overflow-x: auto; margin: 0 -14px; padding: 0 14px 2px; scrollbar-width: none; }
     .cim-list::-webkit-scrollbar { display: none; }

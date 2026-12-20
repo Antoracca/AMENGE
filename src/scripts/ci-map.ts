@@ -24,7 +24,7 @@ document.querySelectorAll<HTMLElement>('[data-cim]').forEach((root) => {
     const [x, y] = s.split(',');
     dx[i] = +x; dy[i] = +y;
     dA[i] = Math.hypot(dx[i] - hq.x, dy[i] - hq.y);
-    base[i] = 0.16 + 0.42 * Math.exp(-dA[i] / 230);
+    base[i] = 0.12 + 0.22 * Math.exp(-dA[i] / 230);
   });
   root.removeAttribute('data-dots');
 
@@ -78,19 +78,19 @@ document.querySelectorAll<HTMLElement>('[data-cim]').forEach((root) => {
       if (d > reveal) continue;
       let a = base[i];
       const edge = reveal - d;
-      if (edge < 70) a += (1 - edge / 70) * 0.9;        // front du dévoilement
-      if (t > 1.2) { const w = (d - wave) / 34; a += Math.exp(-w * w) * 0.38; }
-      if (px > -999) { const q = Math.hypot(dx[i] - px, dy[i] - py); if (q < 140) { const g = Math.exp(-((q / 62) ** 2)); a += g * 0.75; if (g > 0.35) big.push(i); } }
-      if (sel !== hq) { const q = Math.hypot(dx[i] - sel.x, dy[i] - sel.y); if (q < 120) a += Math.exp(-((q / 52) ** 2)) * 0.55; }
+      if (edge < 70) a += (1 - edge / 70) * 0.5;        // front du dévoilement
+      if (t > 1.2) { const w = (d - wave) / 34; a += Math.exp(-w * w) * 0.14; }
+      if (px > -999) { const q = Math.hypot(dx[i] - px, dy[i] - py); if (q < 140) { const g = Math.exp(-((q / 62) ** 2)); a += g * 0.45; if (g > 0.5) big.push(i); } }
+      if (sel !== hq) { const q = Math.hypot(dx[i] - sel.x, dy[i] - sel.y); if (q < 120) a += Math.exp(-((q / 52) ** 2)) * 0.35; }
       const b = Math.min(BUCKETS - 1, Math.floor(Math.min(a, 1) * BUCKETS));
-      paths[b].rect(dx[i] - 1.7, dy[i] - 1.7, 3.4, 3.4);
+      paths[b].rect(dx[i] - 1.4, dy[i] - 1.4, 2.8, 2.8);
     }
     for (let b = 0; b < BUCKETS; b++) {
-      ctx.fillStyle = `rgba(234,171,81,${((b + 0.5) / BUCKETS).toFixed(2)})`;
+      ctx.fillStyle = `rgba(70,68,64,${((b + 0.5) / BUCKETS * 0.7).toFixed(3)})`;
       ctx.fill(paths[b]);
     }
     if (big.length) {
-      ctx.fillStyle = 'rgba(255,236,200,.9)';
+      ctx.fillStyle = 'rgba(201,145,63,.75)';
       const p = new Path2D();
       big.forEach((i) => p.rect(dx[i] - 2.3, dy[i] - 2.3, 4.6, 4.6));
       ctx.fill(p);
