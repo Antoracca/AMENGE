@@ -552,6 +552,15 @@ const innovations = [
   /* plus de section de 1800vh : le hero ne fait qu'un écran (sauf l'ancienne version) */
   :global(html:not([data-hero='defilement'])) .build { height: 100vh; height: 100svh; }
 
+  /* Boutons du hero gardés pendant l'animation (modes vidéo et chapitres) */
+  .build.cta-docked .legend { bottom: calc(clamp(90px, 13vh, 140px) + 64px); }
+  @media (max-width: 760px) {
+    /* téléphone : les boutons descendent en bas de l'écran, sous la maquette */
+    .build.cta-docked .hero-cta { position: absolute; left: var(--gutter); right: var(--gutter); bottom: 14px; width: auto; animation: cta-dock .5s var(--ease) both; }
+    .build.cta-docked .hud { bottom: 72px; }
+  }
+  @keyframes cta-dock { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
   /* Mode « fond » (proposition du client) : la 3D reste fixée derrière toute la page */
   :global(html[data-hero='fond']) .stage { position: fixed; inset: 0; height: auto; z-index: 0; }
   :global(html[data-hero='fond']) .phase, :global(html[data-hero='fond']) .hud, :global(html[data-hero='fond']) .legend,
@@ -587,6 +596,8 @@ const innovations = [
   const M = { pct: $('pct'), day: $('day'), beton: $('beton'), agglo: $('agglo'), acier: $('acier'), team: $('team') };
   const ph = { t: build.querySelector<HTMLElement>('[data-ph-title]')!, x: build.querySelector<HTMLElement>('[data-ph-text]')! };
 
+  const keepCta = /^(chapitres|video)$/.test(document.documentElement.dataset.hero || 'chapitres');
+  const heroFade = [...hero.querySelectorAll<HTMLElement>('.hero-eyebrow, .hero-title, .hero-foot .lead, .scroll-hint')];
   const seg = (p: number, a: number, b: number) => Math.min(1, Math.max(0, (p - a) / (b - a)));
   let curPhase = -1;
   const setPhase = (i: number) => {
@@ -609,9 +620,19 @@ const innovations = [
   const fmt = (n: number, d = 0) => n.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
   const onFrame = (p: number, o = p) => {
     const heroOut = seg(p, 0.004, 0.035);
-    hero.style.opacity = String(1 - heroOut);
-    hero.style.transform = `translateY(${-heroOut * 60}px)`;
-    hero.style.visibility = heroOut >= 1 ? 'hidden' : 'visible';
+    if (keepCta) {
+      // modes vidéo et chapitres : le titre s'efface, les deux boutons restent pendant toute l'animation
+      heroFade.forEach((el) => {
+        el.style.opacity = String(1 - heroOut);
+        el.style.transform = `translateY(${-heroOut * 60}px)`;
+        el.style.visibility = heroOut >= 1 ? 'hidden' : 'visible';
+      });
+      build.classList.toggle('cta-docked', heroOut >= 1);
+    } else {
+      hero.style.opacity = String(1 - heroOut);
+      hero.style.transform = `translateY(${-heroOut * 60}px)`;
+      hero.style.visibility = heroOut >= 1 ? 'hidden' : 'visible';
+    }
     const active = p > 0.03 && p < 0.965;
     phaseEl.classList.toggle('on', active);
     hud.classList.toggle('on', p > 0.03 && p < 0.9 && !(p > 0.735 && p < 0.79));
