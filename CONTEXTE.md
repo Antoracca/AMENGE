@@ -1,7 +1,7 @@
 # AM Engineering : contexte du projet
 
 À lire en premier à chaque reprise. Ce fichier dit où on en est, ce qui est fait et ce qui reste, pour ne pas refaire deux fois le même travail.
-Dernière mise à jour : 9 décembre 2026.
+Dernière mise à jour : 20 décembre 2026.
 
 ## Le projet
 - **Client** : site vitrine d'AM Engineering (le « + » a été abandonné), cabinet BTP, construction et architecture en Côte d'Ivoire. Le fondateur est un ami de l'utilisateur, avec un double diplôme d'architecte et d'ingénieur d'État.
@@ -150,6 +150,14 @@ Dernière mise à jour : 9 décembre 2026.
   - les titres et textes des deux nouveaux chantiers (Ebimpé, Abatta) ;
   - la villa R+1 et la maison R+2 sont des projets d'école (HESTIM) dans son portfolio ;
 - **Nettoyage** : `assistant.ts` et `Assistant.astro` (inutilisés) contiennent encore d'anciennes données fictives.
+
+## Réalisations : fond qui défile (20/12/2026)
+- Demande du client : l'arrière-plan de l'en-tête de `/realisations` change au fur et à mesure avec les images des projets, avec une entrée et une sortie de bas en haut qui durent 2 secondes.
+- `PageHead.astro` accepte maintenant `slides` (photo, nom du projet, lien). Avec au moins deux photos, il affiche le fond qui défile ; sinon il garde l'image fixe (`image`) comme avant. Seule `/realisations` l'utilise.
+- Une photo par projet (14) : la couverture, ou la première photo en paysage si la couverture est en portrait.
+- Toutes les 6 s, la photo suivante monte du bas pendant que l'actuelle sort par le haut en s'assombrissant (2 s, courbe douce, léger effet de profondeur sur l'image). Réglages `HOLD` et `DUR` dans le script de `PageHead.astro`.
+- En bas à droite, le nom du projet affiché, avec un trait or qui se remplit jusqu'à la photo suivante ; un clic ouvre la fiche.
+- Les photos se chargent une à une (la suivante est préchargée) ; le défilement se met en pause quand l'en-tête est hors écran ou l'onglet caché, et s'arrête en mouvement réduit.
 
 ## À faire plus tard (demandé par l'utilisateur)
 - **Maquette 3D** (`/visite/maquette`) : on la laisse telle quelle pour l'instant, à retravailler plus tard.

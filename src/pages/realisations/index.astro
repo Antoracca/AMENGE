@@ -13,6 +13,15 @@ const when = (p: Project) => p.period ?? (p.year ? String(p.year) : '');
 const isPhoto = (p: Project) => p.steps !== undefined || p.category === 'Suivi de chantier';
 const subline = (p: Project) => p.place ?? (p.tools?.length ? p.tools.join(' · ') : p.services.slice(0, 2).join(' · '));
 const featured = PROJECTS.find((p) => p.featured);
+
+// Fond de l’en-tête : une photo par projet, qui se succèdent. On prend la couverture,
+// ou la première image en paysage si la couverture est en portrait (plus nette en plein écran).
+const bgShot = (p: Project) => {
+  const c = p.gallery.find((g) => g.src === p.cover);
+  if (!c || c.w >= c.h) return p.cover;
+  return p.gallery.find((g) => g.w >= g.h)?.src ?? p.cover;
+};
+const slides = PROJECTS.map((p) => ({ src: bgShot(p), label: p.title, href: `/realisations/${p.slug}` }));
 ---
 
 <Base title="Réalisations" description="Nos chantiers à Abatta et à Ebimpé (quai de bateau, dalle, réhabilitation) et les études d’AM Engineering : structure, charpente métallique, conception, électricité et rendus 3D.">
@@ -21,6 +30,7 @@ const featured = PROJECTS.find((p) => p.featured);
     title="Réalisations."
     lead="Des chantiers menés à Abatta et à Ebimpé, et les études qui font notre quotidien : structure, charpente métallique, conception, électricité, rendus 3D. Chaque fiche montre le travail tel qu’il a été mené."
     image={featured ? featured.cover : undefined}
+    slides={slides}
   />
 
   {featured && (
