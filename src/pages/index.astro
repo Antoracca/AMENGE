@@ -722,7 +722,8 @@ const innovations = [
     let t = reduced ? TOTAL : 0;
     let onScreen = true, ready = !!(window as any).__sceneReady;
     const render = () => drive(prAt(t));
-    const playing = () => t < TOTAL && onScreen && ready && !document.hidden;
+    // l'animation attend la fin de l'écran de chargement (html.am-loading) pour ne rien manquer
+    const playing = () => t < TOTAL && onScreen && ready && !document.hidden && !document.documentElement.classList.contains('am-loading');
     let raf = 0, prev = 0;
     const tick = (now: number) => {
       raf = 0;
@@ -738,6 +739,7 @@ const innovations = [
     // hors de l'écran ou onglet caché : pause, puis reprise au même endroit au retour
     new IntersectionObserver(([en]) => { onScreen = en.intersectionRatio > 0.35; kick(); }, { threshold: [0, 0.35, 0.6] }).observe(build);
     document.addEventListener('visibilitychange', kick);
+    new MutationObserver(() => kick()).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     const start = () => { ready = true; if (reduced) scene?.jump(1); render(); kick(); };
     if (ready) start(); else window.addEventListener('scene-ready', start, { once: true });
     render();
