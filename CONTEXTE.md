@@ -154,12 +154,22 @@ Dernière mise à jour : 20 décembre 2026.
 ## Hero 3D : plus de défilement bloqué (20/12/2026)
 - **Retour du client** : devoir défiler jusqu'au bout de l'animation (section de 1800vh) avant de voir la suite gâche l'expérience de ceux qui passent vite.
 - **Trois propositions à comparer**, choisies par l'adresse `?hero=…` (script en ligne juste avant `.build`, qui pose `html[data-hero]`) :
-  - `?hero=chapitres` (**par défaut**, proposition de Claude) : l'animation se joue seule comme une vidéo, le hero ne fait qu'un écran et la page défile librement. Barre de lecture découpée en étapes cliquables avec le nom de l'étape en cours, pause / lecture / revoir, clic sur la maquette pendant le chantier = pause. Pause automatique quand le hero sort de l'écran ou que l'onglet est caché, reprise au même endroit au retour. Mouvement réduit : rien ne démarre seul.
-  - `?hero=video` (proposition de l'utilisateur) : même lecture automatique, avec seulement pause / lecture et une barre d'avancement continue.
+  - `?hero=chapitres` (**par défaut**) et `?hero=video` : l'animation se joue seule comme une vidéo, le hero ne fait qu'un écran et la page défile librement. Pause automatique quand le hero sort de l'écran ou que l'onglet est caché, reprise au même endroit au retour. Mouvement réduit : maison terminée affichée directement. La barre d'étapes et le bouton pause ont été **retirés à la demande de l'utilisateur** (20/12) : ces deux modes sont donc identiques pour l'instant.
   - `?hero=fond` (proposition du client) : la 3D est fixée derrière toute la page et avance avec le défilement jusqu'aux réalisations ; les sections deviennent translucides (84 à 86 %). Textes, compteurs et rideau du chantier masqués.
   - `?hero=defilement` : l'ancienne version (section de 1800vh), gardée pour comparaison.
 - **Durées du lecteur** (`index.astro`) : titre 3,2 s, chantier 46 s, « À votre tour » 2,6 s, rideau vers la photo 2,4 s. Le rideau se déclenche donc au temps dans ces modes.
 - Une fois le mode choisi par le client, on pourra supprimer les autres.
+
+## Hero 3D : fluidité (20/12/2026)
+- **Cause des blocages de quelques secondes** : des shaders recompilés en pleine animation. Mesuré : 25 recompilations, dont 12 à 13 d'un coup à la tombée de la nuit, quand les phares de la voiture et la lumière de la piscine apparaissaient avec leur groupe (Three.js recompile tous les matériaux éclairés si le nombre de lumières change). Aussi : la bascule « translucide » de « Sous la peau », la qualité adaptative qui coupait les ombres (recompilation de tout) et des géométries envoyées au GPU à leur première apparition.
+- **Corrigé** (`construction.ts`, bloc « Fluidité ») :
+  - nombre de lumières constant : ces lumières sont posées dans la scène, suivent leur groupe et passent à 0 quand il est caché ;
+  - tout est compilé et envoyé au GPU avant la première image (les deux variantes de « Sous la peau » comprises) ;
+  - la qualité adaptative ne recompile plus rien (niveau 2 : définition 1 et ombres moins souvent) ;
+  - ombres en PCF au lieu de PCFSoft, recalculées une image sur deux (une sur trois sur puce Intel), et les petites pièces n'en projettent plus ;
+  - puce Intel / rendu logiciel détectés au démarrage : définition 1 et ombre 1024 d'emblée.
+- **Résultat mesuré** (Chromium, rendu logiciel) : 0 recompilation et 0 envoi au GPU pendant toute l'animation, temps de rendu 3D −60 %, pire image divisée par deux, appels de dessin −25 %. Le JavaScript ne coûte que quelques ms par image.
+- Pour mesurer : `window.__build.debug` donne `scene`, `renderer` et `camera`.
 
 ## À faire plus tard (demandé par l'utilisateur)
 - **Maquette 3D** (`/visite/maquette`) : on la laisse telle quelle pour l'instant, à retravailler plus tard.
