@@ -1,7 +1,7 @@
 # AM Engineering : contexte du projet
 
 À lire en premier à chaque reprise. Ce fichier dit où on en est, ce qui est fait et ce qui reste, pour ne pas refaire deux fois le même travail.
-Dernière mise à jour : 9 décembre 2026.
+Dernière mise à jour : 20 décembre 2026.
 
 ## Le projet
 - **Client** : site vitrine d'AM Engineering (le « + » a été abandonné), cabinet BTP, construction et architecture en Côte d'Ivoire. Le fondateur est un ami de l'utilisateur, avec un double diplôme d'architecte et d'ingénieur d'État.
@@ -137,6 +137,20 @@ Dernière mise à jour : 9 décembre 2026.
 - **Réalisations** : le suivi de chantier R+18 à Casablanca est supprimé (fiche et photos). Il reste 12 projets.
 - **Animation des photos** (`[data-pr]`, CSS dans `global.css`, script dans `ui.ts`) : rideau qui s'ouvre de bas en haut, léger zoom arrière et liseré or, au défilement. Grille, photo vedette et galeries des fiches. Seulement clip-path et transform ; l'image est attendue au plus 700 ms avant le dévoilement ; désactivé en mouvement réduit. La visionneuse fait un fondu à chaque photo et n'affiche plus de numéro.
 
+## Carte interactive de la Côte d'Ivoire (20/12/2026)
+- **Où** : accueil, section « L'entreprise », à la place de l'ancienne rangée de 4 chiffres. À gauche le titre « Ancrés à Abidjan. Ouverts sur tout le pays. » et les 3 chiffres (11, 6, 12+) ; à droite la carte. La 4e case « Abidjan » de `STATS` n'est plus affichée sur l'accueil (elle reste sur `/a-propos`).
+- **Fichiers** : `src/components/CiMap.astro` (carte, villes, styles), `src/scripts/ci-map.ts` (interactions), `src/data/civ-map.ts` (fond de carte généré), `tools/civ-map.py` (générateur, Natural Earth, domaine public, nécessite shapely).
+- **Ce qu'elle fait** :
+  - le contour du pays se dessine en or, puis une trame de points se dévoile depuis Abidjan, et une onde en repart régulièrement ;
+  - pointeur doré sur Abidjan (« Siège · AM Engineering ») avec des ondes discrètes, et des liaisons en arc vers 11 grandes villes (Yamoussoukro, Bouaké, San-Pédro, Korhogo, Daloa, Man, Gagnoa, Abengourou, Bondoukou, Odienné, Grand-Bassam) ;
+  - survol, clic, clavier ou puces sous la carte : fiche de la ville (région, rôle, distance à vol d'oiseau depuis Abidjan, cap, coordonnées), arc en surbrillance parcouru par un point lumineux ;
+  - tant que le visiteur ne touche à rien, la carte passe d'elle-même d'une grande ville à l'autre ;
+  - à la souris : les points s'allument autour du pointeur, coordonnées en direct en haut à droite, légère inclinaison 3D. Pas de curseur en croix (préférence de l'utilisateur) ;
+  - fleuves (Comoé, Bandama, Sassandra…), lacs de Kossou et de Buyo, pays voisins, graticule, échelle 100 km, Nord, golfe de Guinée ;
+  - sur téléphone, les petites villes n'ont pas d'étiquette (sauf celle choisie) et les puces défilent sur une ligne.
+- **Version claire** (20/12, demande de l'utilisateur) : carte sur fond blanc, couleurs sobres, peu d'effets. Pays en blanc, voisins et mer en gris très clair, contour et villes en encre, trame de points grise discrète. L'or est réservé au pointeur d'Abidjan et à la ville choisie. L'utilisateur ne veut ni carte noire ni rendu trop saturé.
+- **À valider** : les phrases de chaque ville sont volontairement sobres (pas de chiffres de population). Ajouter une ville : une ligne dans `CITIES` de `CiMap.astro` (nom, latitude, longitude, région, rôle, décalage de l'étiquette).
+
 ## Deux nouveaux chantiers (09/12/2026)
 - Photos envoyées par mail par le client (« Images réalisation »), ajoutées dans `src/data/projects.ts`, juste après le quai :
   - **Dalle à hourdis à Ebimpé** (`/realisations/dalle-ebimpe`, catégorie « Gros œuvre ») : 7 photos, 5 étapes (coffrage, hourdis, ferraillage et réseaux, escalier, coulage).
@@ -150,6 +164,48 @@ Dernière mise à jour : 9 décembre 2026.
   - les titres et textes des deux nouveaux chantiers (Ebimpé, Abatta) ;
   - la villa R+1 et la maison R+2 sont des projets d'école (HESTIM) dans son portfolio ;
 - **Nettoyage** : `assistant.ts` et `Assistant.astro` (inutilisés) contiennent encore d'anciennes données fictives.
+
+## Hero 3D : plus de défilement bloqué (20/12/2026)
+- **Retour du client** : devoir défiler jusqu'au bout de l'animation (section de 1800vh) avant de voir la suite gâche l'expérience de ceux qui passent vite.
+- **Trois propositions à comparer**, choisies par l'adresse `?hero=…` (script en ligne juste avant `.build`, qui pose `html[data-hero]`) :
+  - `?hero=chapitres` (**par défaut**) et `?hero=video` : l'animation se joue seule comme une vidéo, le hero ne fait qu'un écran et la page défile librement. Pause automatique quand le hero sort de l'écran ou que l'onglet est caché, reprise au même endroit au retour. Mouvement réduit : maison terminée affichée directement. La barre d'étapes et le bouton pause ont été **retirés à la demande de l'utilisateur** (20/12) : ces deux modes sont donc identiques pour l'instant.
+  - `?hero=fond` (proposition du client) : la 3D est fixée derrière toute la page et avance avec le défilement jusqu'aux réalisations ; les sections deviennent translucides (84 à 86 %). Textes, compteurs et rideau du chantier masqués.
+  - `?hero=defilement` : l'ancienne version (section de 1800vh), gardée pour comparaison.
+- **Durées du lecteur** (`index.astro`) : titre 3,2 s, chantier 46 s, « À votre tour » 2,6 s, rideau vers la photo 2,4 s. Le rideau se déclenche donc au temps dans ces modes.
+- Une fois le mode choisi par le client, on pourra supprimer les autres.
+
+## Hero 3D : fluidité (20/12/2026)
+- **Cause des blocages de quelques secondes** : des shaders recompilés en pleine animation. Mesuré : 25 recompilations, dont 12 à 13 d'un coup à la tombée de la nuit, quand les phares de la voiture et la lumière de la piscine apparaissaient avec leur groupe (Three.js recompile tous les matériaux éclairés si le nombre de lumières change). Aussi : la bascule « translucide » de « Sous la peau », la qualité adaptative qui coupait les ombres (recompilation de tout) et des géométries envoyées au GPU à leur première apparition.
+- **Corrigé** (`construction.ts`, bloc « Fluidité ») :
+  - nombre de lumières constant : ces lumières sont posées dans la scène, suivent leur groupe et passent à 0 quand il est caché ;
+  - tout est compilé et envoyé au GPU avant la première image (les deux variantes de « Sous la peau » comprises) ;
+  - la qualité adaptative ne recompile plus rien (niveau 2 : définition 1 et ombres moins souvent) ;
+  - ombres en PCF au lieu de PCFSoft, recalculées une image sur deux (une sur trois sur puce Intel), et les petites pièces n'en projettent plus ;
+  - puce Intel / rendu logiciel détectés au démarrage : définition 1 et ombre 1024 d'emblée.
+- **Résultat mesuré** (Chromium, rendu logiciel) : 0 recompilation et 0 envoi au GPU pendant toute l'animation, temps de rendu 3D −60 %, pire image divisée par deux, appels de dessin −25 %. Le JavaScript ne coûte que quelques ms par image.
+- Pour mesurer : `window.__build.debug` donne `scene`, `renderer` et `camera`.
+
+## Réalisations : fond qui défile (20/12/2026)
+- Demande du client : l'arrière-plan de l'en-tête de `/realisations` change avec les images des projets, en entrant et sortant de bas en haut.
+- Deuxième et troisième retours du même jour : trop lent, pas assez créatif, il veut des présentations différentes qui impressionnent. Version actuelle :
+  - **moteur WebGL** (`src/scripts/slides-gl.ts`, un seul shader) avec **7 transitions qui s'enchaînent**, toutes du bas vers le haut et avec des accents or : lamelles en vague, vague liquide, braise dorée (la photo brûle), iris doré qui s'ouvre depuis le bas, mosaïque de carreaux, glitch (bandes et couleurs décalées), poussée avec flou de mouvement ;
+  - **une photo toutes les 2,6 s**, transition de 1,1 s ; zoom lent et léger suivi de la souris ;
+  - le nom du projet s'écrit lettre par lettre (lettres or qui montent) ;
+  - sans WebGL ou en mouvement réduit : l'ancienne version CSS en 8 lamelles reste en secours ;
+  - contrôle visuel : `document.querySelector('[data-slides]').__gl.freeze(photo, effet, avancement)` fige une transition.
+- `PageHead.astro` accepte `slides` (photo, nom du projet, lien) : avec au moins deux photos, il affiche ce fond ; sinon il garde l'image fixe (`image`). Seule `/realisations` l'utilise. Réglages `HOLD` et `DUR` dans le script de `PageHead.astro`, effets dans `slides-gl.ts`.
+- Une photo par projet (14) : la couverture, ou la première photo en paysage si la couverture est en portrait.
+- En bas à droite : le nom du projet, avec un trait or qui se remplit jusqu'à la photo suivante ; un clic ouvre la fiche.
+- Les photos sont chargées une à une avant d'être affichées (variable CSS `--img`) ; pause hors écran ou onglet caché ; arrêt en mouvement réduit.
+- **Grille** : sur ordinateur, les photos s'inclinent en 3D en suivant la souris, avec un reflet doré.
+
+## Écran de chargement (20/12/2026, demande du client)
+- Composant `src/components/Loader.astro`, inclus en tête de `<body>` dans `Base.astro` (toutes les pages).
+- Fond blanc à fine grille de plan, monogramme or qui « se construit » de bas en haut (copie grise en dessous, copie or dévoilée par `clip-path` selon la progression), logotype complet, barre or fine, pourcentage et étape de chantier (Fondations, Structure, Second œuvre, Finitions, Livraison).
+- Progression fictive calculée sur le temps écoulé : au moins 2,6 s, palier vers 88 % tant que la page n'a pas fini de charger, puis 100 % ; sécurité à 7 s. Sortie : le contenu remonte, puis le panneau se lève vers le haut avec un liseré or.
+- Affiché une fois par session (`sessionStorage` `am-loader`). Ajouter `?loader` à l'adresse pour le revoir (démo au client).
+- Défilement bloqué pendant le chargement (`html.am-loading`, `__lenis.stop()`). À la fin, `body.loaded` déclenche l'apparition des titres du hero de l'accueil.
+- Images légères dédiées et préchargées : `public/logo/loader-mark.webp`, `public/logo/loader-text.webp`. Mouvement réduit : version courte en fondu.
 
 ## À faire plus tard (demandé par l'utilisateur)
 - **Maquette 3D** (`/visite/maquette`) : on la laisse telle quelle pour l'instant, à retravailler plus tard.
@@ -166,7 +222,7 @@ Dernière mise à jour : 9 décembre 2026.
 ## Préférences de l'utilisateur
 - **Langue** : il écrit en français et veut des réponses en français.
 - **Lumière** : il n'aime pas les sites trop sombres et préfère alterner sombre et clair.
-- **Interface** : ni curseur en croix, ni écran de chargement, ni points jaunes clignotants. Il veut une interface discrète, qui ne cache pas l'image.
+- **Interface** : ni curseur en croix, ni points jaunes clignotants. L'écran de chargement, d'abord refusé, a été demandé par le client le 20/12 (voir plus haut). Il veut une interface discrète, qui ne cache pas l'image.
 - **Contrôles** : tout doit marcher à la souris et au clavier, pas seulement au tactile.
 - **Pas de numérotation** (02/12) : aucune liste ni carte numérotée (01, 02… ou A, B…). Utiliser des icônes, des puces ou des traits.
 - **Mémoire** : il oublie facilement, d'où ce fichier à tenir à jour à la fin de chaque session.
