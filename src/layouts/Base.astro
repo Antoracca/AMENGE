@@ -12,6 +12,7 @@ import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import Consent from '../components/Consent.astro';
 import WhatsApp from '../components/WhatsApp.astro';
+import Loader from '../components/Loader.astro';
 import { SITE } from '../data/site';
 
 interface Props {
@@ -47,6 +48,8 @@ const ld = {
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.png" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/logo/loader-mark.webp" as="image" type="image/webp" />
+    <link rel="preload" href="/logo/loader-text.webp" as="image" type="image/webp" />
     <meta name="theme-color" content="#000000" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={fullTitle} />
@@ -57,6 +60,7 @@ const ld = {
     <script type="application/ld+json" set:html={JSON.stringify(ld)} />
   </head>
   <body class={bodyClass} data-nav-solid={navSolid ? "" : undefined}>
+    <Loader />
     <a href="#main" class="skip">Aller au contenu</a>
     <Nav />
     <main id="main"><slot /></main>
