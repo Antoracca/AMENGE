@@ -22,7 +22,15 @@ const innovations = [
   <!-- ================================================================== -->
   <!-- CHANTIER 3D AU SCROLL                                              -->
   <!-- ================================================================== -->
-  <section class="build" data-build aria-label="Construction d'une villa en 3D au fil du défilement">
+  <!-- Trois façons de jouer le chantier 3D, à comparer avec ?hero=… (voir CONTEXTE.md) :
+       chapitres (par défaut) · video · fond · defilement (ancienne version, défilement bloqué) -->
+  <script is:inline>
+    (function () {
+      var m = new URLSearchParams(location.search).get('hero');
+      document.documentElement.dataset.hero = /^(chapitres|video|fond|defilement)$/.test(m || '') ? m : 'chapitres';
+    })();
+  </script>
+  <section class="build" data-build aria-label="Construction d'une villa en 3D">
     <div class="stage">
       <canvas class="scene" data-scene aria-hidden="true"></canvas>
       <!-- Dernière étape : la maquette 3D devient une photo réaliste (rendu IA à partir de la maquette) -->
@@ -42,14 +50,14 @@ const innovations = [
             <span class="hl"><span>ensemble<em class="plus">.</em></span></span>
           </h1>
           <div class="hero-foot">
-            <p class="lead">Un architecte et un ingénieur à vos côtés, du premier croquis à la remise des clés. Faites défiler&nbsp;: elle prend forme sous vos yeux.</p>
+            <p class="lead">Un architecte et un ingénieur à vos côtés, du premier croquis à la remise des clés. <span class="when-scroll">Faites défiler&nbsp;: elle</span><span class="when-play">Elle</span> prend forme sous vos yeux.</p>
             <div class="hero-cta">
               <a href="/devis" class="btn hero-btn primary" data-magnetic>Demander un devis <svg class="arrow" viewBox="0 0 16 16"><path d="M1 8h13M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
               <a href="/realisations" class="btn hero-btn outline">Voir nos projets</a>
             </div>
           </div>
         </div>
-        <div class="scroll-hint"><span class="micro">Défilez pour construire</span><i></i></div>
+        <div class="scroll-hint"><span class="micro when-scroll">Défilez pour construire</span><span class="micro when-play">La suite en dessous</span><i></i></div>
       </div>
 
       <div class="phase" data-phase aria-live="polite">
@@ -84,6 +92,20 @@ const innovations = [
           <button type="button" class="on" data-show="real">Rendu réaliste</button>
           <button type="button" data-show="3d">Maquette 3D</button>
         </div>
+      </div>
+      <!-- Lecteur (modes « video » et « chapitres ») : l'animation se joue seule, la page défile librement -->
+      <div class="player" data-player hidden>
+        <button type="button" class="pl-btn" data-pl-toggle aria-label="Mettre en pause">
+          <svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 3h2.2v10H4.5zM9.3 3h2.2v10H9.3z" fill="currentColor"/></svg>
+          <svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.6v10.8L13.2 8z" fill="currentColor"/></svg>
+          <svg class="i-replay" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5a5.5 5.5 0 1 1-5.2 3.7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M2.2 2.4v4h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="pl-track" data-pl-track role="group" aria-label="Étapes du chantier">
+          {PHASES.map((P) => (
+            <button type="button" class="pl-seg" style={`--w:${(P.t1 - P.t0).toFixed(3)}`} data-t0={P.t0} data-t1={P.t1} aria-label={`Aller à l'étape : ${P.title}`} title={P.title}><i></i></button>
+          ))}
+        </div>
+        <span class="pl-label micro" data-pl-label aria-live="off"></span>
       </div>
       <p class="real-label micro" data-real-label>Rendu photoréaliste généré par IA à partir de la maquette 3D</p>
     </div>
@@ -537,6 +559,58 @@ const innovations = [
 
   /* ---------- FAQ ---------- */
   .faq h2 { margin: 16px 0 20px; }
+  /* ---------- Modes du hero (html[data-hero], posé avant l'affichage) ---------- */
+  .when-play { display: none; }
+  :global(html[data-hero='video']) .when-play, :global(html[data-hero='chapitres']) .when-play { display: inline; }
+  :global(html[data-hero='video']) .when-scroll, :global(html[data-hero='chapitres']) .when-scroll { display: none; }
+  /* plus de section de 1800vh : le hero ne fait qu'un écran (sauf l'ancienne version) */
+  :global(html:not([data-hero='defilement'])) .build { height: 100vh; height: 100svh; }
+
+  /* Lecteur : pause / lecture, barre d'avancement découpée en étapes */
+  .player { position: absolute; left: var(--gutter); bottom: 20px; z-index: 3; display: flex; align-items: center; gap: 12px; width: min(660px, calc(100% - 2 * var(--gutter))); padding: 5px 16px 5px 5px; box-sizing: border-box; border-radius: 30px; background: rgba(255,255,255,.74); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(19,35,59,.14); box-shadow: 0 10px 30px -20px rgba(19,35,59,.5); transition: background .6s, border-color .6s; }
+  .player[hidden] { display: none; }
+  .build.dark .player { background: rgba(8,10,16,.5); border-color: rgba(255,255,255,.16); }
+  .pl-btn { flex: 0 0 auto; width: 34px; height: 34px; display: grid; place-items: center; border: 0; border-radius: 50%; background: #13233b; color: #fff; cursor: pointer; transition: background .3s, transform .2s; }
+  .pl-btn:hover { background: var(--gold); }
+  .pl-btn:active { transform: scale(.94); }
+  .build.dark .pl-btn { background: #fff; color: #0b0b0d; }
+  .build.dark .pl-btn:hover { background: var(--signal); }
+  .pl-btn svg { width: 14px; height: 14px; display: none; }
+  .player[data-state='playing'] .i-pause, .player[data-state='paused'] .i-play, .player[data-state='ended'] .i-replay { display: block; }
+  .pl-track { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; height: 24px; }
+  .pl-seg { flex: var(--w) 1 0; min-width: 0; height: 100%; position: relative; padding: 0; border: 0; background: none; pointer-events: none; }
+  .pl-seg::before, .pl-seg i { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 3px; margin-top: -1.5px; border-radius: 2px; transition: height .2s, margin .2s; }
+  .pl-seg::before { background: rgba(19,35,59,.18); }
+  .build.dark .pl-seg::before { background: rgba(255,255,255,.25); }
+  .pl-seg i { background: var(--gold); transform: scaleX(0); transform-origin: left; }
+  .build.dark .pl-seg i { background: var(--signal); }
+  .pl-label { display: none; flex: 0 0 auto; width: 15ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--white-mute); }
+  /* mode chapitres : étapes séparées, cliquables, nom de l'étape en cours */
+  .player.chapters .pl-track { gap: 3px; }
+  .player.chapters .pl-seg { pointer-events: auto; cursor: pointer; }
+  .player.chapters .pl-seg:hover::before, .player.chapters .pl-seg:hover i,
+  .player.chapters .pl-seg:focus-visible::before, .player.chapters .pl-seg:focus-visible i,
+  .player.chapters .pl-seg.cur::before, .player.chapters .pl-seg.cur i { height: 6px; margin-top: -3px; }
+  .player.chapters .pl-seg:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 3px; }
+  .player.chapters .pl-label { display: block; }
+  /* place pour le lecteur sous les textes et pastilles du bas */
+  :global(html[data-hero='video']) .phase, :global(html[data-hero='chapitres']) .phase,
+  :global(html[data-hero='video']) .legend, :global(html[data-hero='chapitres']) .legend { bottom: calc(clamp(40px, 8vh, 96px) + 40px); }
+  :global(html[data-hero='video']) .real-label, :global(html[data-hero='chapitres']) .real-label { bottom: 74px; }
+  @media (max-width: 900px) {
+    :global(html[data-hero='video']) .hud, :global(html[data-hero='chapitres']) .hud { bottom: 66px; }
+    .player { left: var(--gutter); right: var(--gutter); width: auto; bottom: 12px; }
+  }
+  @media (max-width: 480px) { .player.chapters .pl-label { width: 11ch; font-size: 10px; } }
+
+  /* Mode « fond » (proposition du client) : la 3D reste fixée derrière toute la page */
+  :global(html[data-hero='fond']) .stage { position: fixed; inset: 0; height: auto; z-index: 0; }
+  :global(html[data-hero='fond']) .phase, :global(html[data-hero='fond']) .hud, :global(html[data-hero='fond']) .legend,
+  :global(html[data-hero='fond']) .final, :global(html[data-hero='fond']) .real, :global(html[data-hero='fond']) .real-label { display: none; }
+  :global(html[data-hero='fond'] main > :not(.build)), :global(html[data-hero='fond'] footer) { position: relative; z-index: 1; background-color: rgba(8,8,10,.86); }
+  :global(html[data-hero='fond'] main > .light) { background-color: rgba(244,242,238,.84); }
+  :global(html[data-hero='fond'] main > .paper) { background-color: rgba(255,255,255,.84); }
+
   .faq .btn { margin-top: 12px; }
   .faq-list details { border-bottom: 1px solid var(--hair-soft); }
   .faq-list summary { list-style: none; display: flex; justify-content: space-between; gap: 20px; padding: 22px 0; cursor: pointer; font-size: 18px; }
@@ -654,21 +728,127 @@ const innovations = [
     applyReveal();
     finalHint.hidden = !forced3d;
   }));
-  ScrollTrigger.create({
-    trigger: build, start: 'top top', end: 'bottom bottom',
-    onUpdate: (self) => {
-      const pr = self.progress;
-      scene?.setProgress(Math.min(1, pr / BUILD_END));
-      if (pr > 0.6 && realImg.loading === 'lazy') real.querySelectorAll('img').forEach((im) => (im.loading = 'eager')); // préchargement
-      const r = Math.min(1, Math.max(0, (pr - REVEAL_A) / (REVEAL_B - REVEAL_A)));
-      if (r < 0.995 && forced3d) { forced3d = false; setSwitch('real'); }
-      reveal = r;
-      applyReveal();
-    },
-  });
+  // Applique une position « virtuelle » pr (0 → 1) : chantier, puis rideau vers la photo.
+  // pr suit le défilement (mode « defilement ») ou le temps (modes « video » et « chapitres »).
+  const drive = (pr: number) => {
+    scene?.setProgress(Math.min(1, pr / BUILD_END));
+    if (pr > 0.6 && realImg.loading === 'lazy') real.querySelectorAll('img').forEach((im) => (im.loading = 'eager')); // préchargement
+    const r = Math.min(1, Math.max(0, (pr - REVEAL_A) / (REVEAL_B - REVEAL_A)));
+    if (r < 0.995 && forced3d) { forced3d = false; setSwitch('real'); }
+    reveal = r;
+    applyReveal();
+  };
   const onEnd = (_p: number) => {};
   onEndRef = onEnd;
   onFrame(0);
+
+  const MODE = document.documentElement.dataset.hero || 'chapitres';
+  if (MODE === 'defilement') {
+    // Ancienne version : la section (1800vh) est épinglée et le défilement pilote tout le chantier.
+    ScrollTrigger.create({ trigger: build, start: 'top top', end: 'bottom bottom', onUpdate: (self) => drive(self.progress) });
+  } else if (MODE === 'fond') {
+    // Proposition du client : la 3D reste en fond, derrière toutes les sections, et avance
+    // avec le défilement de toute la page jusqu'aux réalisations. Rien n'est bloqué.
+    const works0 = document.querySelector<HTMLElement>('[data-works]');
+    ScrollTrigger.create({
+      trigger: document.body, start: 0,
+      end: () => (works0 ? works0.getBoundingClientRect().top + scrollY : innerHeight * 6),
+      invalidateOnRefresh: true,
+      onUpdate: (self) => scene?.setProgress(self.progress),
+    });
+  } else {
+    // ---------- Lecteur : l'animation se joue toute seule, comme une vidéo ----------
+    // Le hero ne fait plus qu'un écran : on peut rester regarder ou descendre quand on veut.
+    // Temps (en secondes) : titre lisible, chantier, « À votre tour », rideau vers la photo.
+    const INTRO = 3.2, BUILD = 46, HOLD = 2.6, CURTAIN = 2.4;
+    const TOTAL = INTRO + BUILD + HOLD + CURTAIN;
+    const prAt = (t: number) => {
+      if (t <= INTRO) return 0;
+      if (t <= INTRO + BUILD) return BUILD_END * ((t - INTRO) / BUILD);
+      if (t <= INTRO + BUILD + HOLD) return BUILD_END + (REVEAL_A - BUILD_END) * ((t - INTRO - BUILD) / HOLD);
+      return Math.min(1, REVEAL_A + (REVEAL_B - REVEAL_A) * ((t - INTRO - BUILD - HOLD) / CURTAIN));
+    };
+    const timeOf = (p: number) => INTRO + p * BUILD; // p = avancement du chantier (0 → 1)
+    const chapters = MODE === 'chapitres';
+    const player = build.querySelector<HTMLElement>('[data-player]')!;
+    const toggle = player.querySelector<HTMLButtonElement>('[data-pl-toggle]')!;
+    const label = player.querySelector<HTMLElement>('[data-pl-label]')!;
+    const segs = [...player.querySelectorAll<HTMLButtonElement>('.pl-seg')];
+    const fills = segs.map((b) => b.querySelector('i')!);
+    player.hidden = false;
+    player.classList.toggle('chapters', chapters);
+
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let t = 0;
+    let userPaused = reduced; // mouvement réduit : rien ne démarre tout seul
+    let onScreen = true, ready = !!(window as any).__sceneReady, ended = false;
+    let lastChapter = -1;
+
+    const render = () => {
+      const pr = prAt(t);
+      drive(pr);
+      const p = Math.max(0, (t - INTRO) / BUILD);
+      fills.forEach((f, i) => {
+        const a = +segs[i].dataset.t0!, b = +segs[i].dataset.t1!;
+        f.style.transform = `scaleX(${Math.min(1, Math.max(0, (p - a) / (b - a)))})`;
+      });
+      let ci = PHASES.findIndex((P) => p >= P.t0 && p < P.t1);
+      if (ci < 0) ci = p <= 0 ? -1 : PHASES.length - 1;
+      if (ci !== lastChapter) {
+        lastChapter = ci;
+        segs.forEach((s, i) => s.classList.toggle('cur', i === ci));
+        label.textContent = ci < 0 ? 'Le chantier démarre' : PHASES[ci].title;
+      }
+    };
+    const playing = () => !userPaused && !ended && onScreen && ready && !document.hidden;
+    const syncUI = () => {
+      const state = ended ? 'ended' : userPaused ? 'paused' : 'playing';
+      player.dataset.state = state;
+      toggle.setAttribute('aria-label', state === 'ended' ? 'Revoir la construction' : state === 'paused' ? 'Lire l’animation' : 'Mettre en pause');
+    };
+    let raf = 0, prev = 0;
+    const tick = (now: number) => {
+      raf = 0;
+      if (!playing()) return;
+      const dt = prev ? Math.min(0.1, (now - prev) / 1000) : 0;
+      prev = now;
+      t = Math.min(TOTAL, t + dt);
+      render();
+      if (t >= TOTAL) { ended = true; syncUI(); return; }
+      raf = requestAnimationFrame(tick);
+    };
+    const kick = () => { if (!raf && playing()) { prev = 0; raf = requestAnimationFrame(tick); } };
+    const seek = (nt: number) => {
+      t = Math.min(TOTAL, Math.max(0, nt));
+      ended = t >= TOTAL;
+      render(); syncUI(); kick();
+    };
+
+    toggle.addEventListener('click', () => {
+      if (ended) { userPaused = false; seek(0); return; }
+      userPaused = !userPaused;
+      syncUI(); kick();
+    });
+    // modes chapitres : chaque étape de la barre est cliquable
+    segs.forEach((b) => b.addEventListener('click', () => {
+      if (!chapters) return;
+      seek(timeOf(+b.dataset.t0!) + 0.01);
+    }));
+    // cliquer sur la maquette pendant le chantier met en pause / relance, comme une vidéo
+    // (à la fin, le clic garde son rôle : tourner autour de la maison, ouvrir le simulateur)
+    canvas.addEventListener('click', () => {
+      if (ended || t >= INTRO + BUILD) return;
+      userPaused = !userPaused;
+      syncUI(); kick();
+    });
+    // hors de l'écran ou onglet caché : pause, puis reprise au même endroit au retour
+    new IntersectionObserver(([en]) => { onScreen = en.intersectionRatio > 0.35; kick(); }, { threshold: [0, 0.35, 0.6] }).observe(build);
+    document.addEventListener('visibilitychange', kick);
+    const start = () => { ready = true; kick(); };
+    if (ready) start(); else window.addEventListener('scene-ready', start, { once: true });
+    render(); syncUI();
+    (window as any).__hero = { seek, get t() { return t; }, TOTAL };
+  }
 
   // ---------- Expertises : accordéons (survol sur ordinateur, toucher sur mobile) ----------
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;

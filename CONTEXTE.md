@@ -1,7 +1,7 @@
 # AM Engineering : contexte du projet
 
 À lire en premier à chaque reprise. Ce fichier dit où on en est, ce qui est fait et ce qui reste, pour ne pas refaire deux fois le même travail.
-Dernière mise à jour : 9 décembre 2026.
+Dernière mise à jour : 20 décembre 2026.
 
 ## Le projet
 - **Client** : site vitrine d'AM Engineering (le « + » a été abandonné), cabinet BTP, construction et architecture en Côte d'Ivoire. Le fondateur est un ami de l'utilisateur, avec un double diplôme d'architecte et d'ingénieur d'État.
@@ -150,6 +150,16 @@ Dernière mise à jour : 9 décembre 2026.
   - les titres et textes des deux nouveaux chantiers (Ebimpé, Abatta) ;
   - la villa R+1 et la maison R+2 sont des projets d'école (HESTIM) dans son portfolio ;
 - **Nettoyage** : `assistant.ts` et `Assistant.astro` (inutilisés) contiennent encore d'anciennes données fictives.
+
+## Hero 3D : plus de défilement bloqué (20/12/2026)
+- **Retour du client** : devoir défiler jusqu'au bout de l'animation (section de 1800vh) avant de voir la suite gâche l'expérience de ceux qui passent vite.
+- **Trois propositions à comparer**, choisies par l'adresse `?hero=…` (script en ligne juste avant `.build`, qui pose `html[data-hero]`) :
+  - `?hero=chapitres` (**par défaut**, proposition de Claude) : l'animation se joue seule comme une vidéo, le hero ne fait qu'un écran et la page défile librement. Barre de lecture découpée en étapes cliquables avec le nom de l'étape en cours, pause / lecture / revoir, clic sur la maquette pendant le chantier = pause. Pause automatique quand le hero sort de l'écran ou que l'onglet est caché, reprise au même endroit au retour. Mouvement réduit : rien ne démarre seul.
+  - `?hero=video` (proposition de l'utilisateur) : même lecture automatique, avec seulement pause / lecture et une barre d'avancement continue.
+  - `?hero=fond` (proposition du client) : la 3D est fixée derrière toute la page et avance avec le défilement jusqu'aux réalisations ; les sections deviennent translucides (84 à 86 %). Textes, compteurs et rideau du chantier masqués.
+  - `?hero=defilement` : l'ancienne version (section de 1800vh), gardée pour comparaison.
+- **Durées du lecteur** (`index.astro`) : titre 3,2 s, chantier 46 s, « À votre tour » 2,6 s, rideau vers la photo 2,4 s. Le rideau se déclenche donc au temps dans ces modes.
+- Une fois le mode choisi par le client, on pourra supprimer les autres.
 
 ## À faire plus tard (demandé par l'utilisateur)
 - **Maquette 3D** (`/visite/maquette`) : on la laisse telle quelle pour l'instant, à retravailler plus tard.
