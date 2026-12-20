@@ -1,0 +1,277 @@
+---
+// Carte interactive de la Côte d'Ivoire (accueil, section chiffres clés).
+// Fond vectoriel Natural Earth (src/data/civ-map.ts), trame de points sur canvas qui « rayonne »
+// depuis Abidjan, liaisons en arc vers les grandes villes, fiche ville (distance, cap, coordonnées).
+// Script : src/scripts/ci-map.ts.
+import { CIV_MAP as M } from '../data/civ-map';
+
+type City = { id: string; name: string; lat: number; lon: number; region: string; role: string; tier: 0 | 1 | 2; dx: number; dy: number; anchor?: 'start' | 'end' | 'middle' };
+const CITIES: City[] = [
+  { id: 'abidjan', name: 'Abidjan', lat: 5.3200, lon: -4.0300, region: "District autonome d'Abidjan", role: "Capitale économique. C'est ici que se trouve le siège d'AM Engineering.", tier: 0, dx: -26, dy: -22, anchor: 'end' },
+  { id: 'yamoussoukro', name: 'Yamoussoukro', lat: 6.8206, lon: -5.2767, region: 'District autonome de Yamoussoukro', role: 'Capitale politique du pays.', tier: 1, dx: 0, dy: 26, anchor: 'middle' },
+  { id: 'bouake', name: 'Bouaké', lat: 7.6900, lon: -5.0300, region: 'Région du Gbêkê', role: 'Deuxième ville du pays, carrefour du Centre.', tier: 1, dx: 14, dy: 5 },
+  { id: 'san-pedro', name: 'San-Pédro', lat: 4.7500, lon: -6.6400, region: 'Région de San-Pédro', role: 'Ville portuaire du Sud-Ouest.', tier: 1, dx: 14, dy: 5 },
+  { id: 'korhogo', name: 'Korhogo', lat: 9.4580, lon: -5.6290, region: 'Région du Poro', role: 'Grande ville du Nord.', tier: 1, dx: 14, dy: 5 },
+  { id: 'daloa', name: 'Daloa', lat: 6.8770, lon: -6.4500, region: 'Région du Haut-Sassandra', role: 'Grande ville du Centre-Ouest.', tier: 1, dx: -14, dy: 5, anchor: 'end' },
+  { id: 'man', name: 'Man', lat: 7.4125, lon: -7.5539, region: 'Région du Tonkpi', role: 'La ville des dix-huit montagnes, à l\'Ouest.', tier: 2, dx: 14, dy: 5 },
+  { id: 'gagnoa', name: 'Gagnoa', lat: 6.1319, lon: -5.9506, region: 'Région du Gôh', role: 'Ville du Centre-Ouest.', tier: 2, dx: 14, dy: 5 },
+  { id: 'abengourou', name: 'Abengourou', lat: 6.7297, lon: -3.4964, region: "Région de l'Indénié-Djuablin", role: "Grande ville de l'Est.", tier: 2, dx: 14, dy: 5 },
+  { id: 'bondoukou', name: 'Bondoukou', lat: 8.0402, lon: -2.8000, region: 'Région du Gontougo', role: 'Ville du Nord-Est, proche du Ghana.', tier: 2, dx: -14, dy: 5, anchor: 'end' },
+  { id: 'odienne', name: 'Odienné', lat: 9.5100, lon: -7.5692, region: 'Région du Kabadougou', role: 'Ville du Nord-Ouest.', tier: 2, dx: 14, dy: 5 },
+  { id: 'grand-bassam', name: 'Grand-Bassam', lat: 5.2118, lon: -3.7388, region: 'Région du Sud-Comoé', role: "Ville historique, inscrite au patrimoine mondial de l'UNESCO.", tier: 2, dx: 12, dy: 18 },
+];
+
+const px = (lon: number, lat: number) => [(lon - M.lon0) * M.c * M.k, (M.lat1 - lat) * M.k] as const;
+const R = 6371;
+const rad = (d: number) => (d * Math.PI) / 180;
+const A = CITIES[0];
+const km = (c: City) => {
+  const dLat = rad(c.lat - A.lat), dLon = rad(c.lon - A.lon);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(A.lat)) * Math.cos(rad(c.lat)) * Math.sin(dLon / 2) ** 2;
+  return Math.round(2 * R * Math.asin(Math.sqrt(h)) / 5) * 5;
+};
+const bearing = (c: City) => {
+  const y = Math.sin(rad(c.lon - A.lon)) * Math.cos(rad(c.lat));
+  const x = Math.cos(rad(A.lat)) * Math.sin(rad(c.lat)) - Math.sin(rad(A.lat)) * Math.cos(rad(c.lat)) * Math.cos(rad(c.lon - A.lon));
+  return (Math.round((Math.atan2(y, x) * 180) / Math.PI) + 360) % 360;
+};
+const dirs = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSO', 'SO', 'OSO', 'O', 'ONO', 'NO', 'NNO'];
+const dms = (v: number, pos: string, neg: string) => {
+  const a = Math.abs(v), d = Math.floor(a), m = Math.round((a - d) * 60);
+  return `${d}°${String(m).padStart(2, '0')}′ ${v >= 0 ? pos : neg}`;
+};
+
+const [ax, ay] = px(A.lon, A.lat);
+const pts = CITIES.map((c) => {
+  const [x, y] = px(c.lon, c.lat);
+  // arc depuis Abidjan : courbe quadratique décalée perpendiculairement
+  const mx = (ax + x) / 2, my = (ay + y) / 2, dx = x - ax, dy = y - ay, L = Math.hypot(dx, dy) || 1;
+  const bend = Math.min(0.22 * L, 120);
+  const cx = mx + (dy / L) * bend, cy = my - (dx / L) * bend;
+  const b = bearing(c);
+  return {
+    ...c, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10,
+    arc: `M${ax.toFixed(1)} ${ay.toFixed(1)}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`,
+    km: km(c), cap: b, dir: dirs[Math.round(b / 22.5) % 16],
+    coord: `${dms(c.lat, 'N', 'S')} · ${dms(c.lon, 'E', 'O')}`,
+  };
+});
+const others = pts.slice(1);
+
+// graticule (1°) et échelle
+const lons = [-8, -7, -6, -5, -4, -3];
+const lats = [5, 6, 7, 8, 9, 10];
+const km100 = (100 / 111.32) * M.k;
+const NB_LBL: Record<string, [number, number]> = {
+  Liberia: [-8.75, 5.75], Guinée: [-8.6, 10.55], Mali: [-6.4, 10.82], 'Burkina Faso': [-4.2, 10.45], Ghana: [-2.45, 7.6],
+};
+const cityData = JSON.stringify(pts.map(({ id, name, region, role, x, y, km, cap, dir, coord, tier }) => ({ id, name, region, role, x, y, km, cap, dir, coord, tier })));
+---
+
+<div class="cim" data-cim data-cities={cityData} data-dots={M.dots} data-w={M.w} data-h={M.h} data-k={M.k} data-c={M.c} data-lon0={M.lon0} data-lat1={M.lat1}>
+  <div class="cim-head">
+    <span class="cim-k">Côte d'Ivoire · 322 462 km²</span>
+    <span class="cim-k cim-live" aria-hidden="true" data-cim-live>— · —</span>
+  </div>
+
+  <div class="cim-stage" data-cim-stage>
+    <div class="cim-tilt" data-cim-tilt>
+      <!-- Fond : mer, pays voisins, graticule -->
+      <svg class="cim-svg" viewBox={`0 0 ${M.w} ${M.h}`} aria-hidden="true">
+        <defs>
+          <pattern id="cim-swell" width="14" height="9" patternUnits="userSpaceOnUse">
+            <path d="M0 4.5 Q3.5 2.5 7 4.5 T14 4.5" fill="none" stroke="rgba(90,110,135,.10)" stroke-width="1" />
+          </pattern>
+          <mask id="cim-sea">
+            <rect width={M.w} height={M.h} fill="#fff" />
+            <path d={M.civ} fill="#000" />
+            {M.neighbors.map((n) => <path d={n.d} fill="#000" />)}
+          </mask>
+        </defs>
+        <g mask="url(#cim-sea)">
+          <rect width={M.w} height={M.h} fill="#eef1f4" />
+          <rect width={M.w} height={M.h} fill="url(#cim-swell)" />
+          <path d={M.civ} fill="none" stroke="rgba(90,110,135,.06)" stroke-width="40" stroke-linejoin="round" />
+        </g>
+        {M.neighbors.map((n) => <path class="cim-nb" d={n.d} />)}
+        <path d={M.civ} fill="#ffffff" />
+        <g class="cim-grat">
+          {lons.map((l) => { const [x] = px(l, 0); return <><line x1={x} x2={x} y1="0" y2={M.h} /><text class="cim-tick" x={x + 5} y={M.h - 10}>{-l}°O</text></>; })}
+          {lats.map((l) => { const [, y] = px(0, l); return <><line x1="0" x2={M.w} y1={y} y2={y} /><text class="cim-tick" x="8" y={y - 6}>{l}°N</text></>; })}
+        </g>
+        {Object.entries(NB_LBL).map(([n, [lo, la]]) => { const [x, y] = px(lo, la); return <text class="cim-nbl" x={x} y={y} text-anchor="middle">{n}</text>; })}
+        {(() => { const [x, y] = px(-5.4, 4.05); return <text class="cim-sea-l" x={x} y={y} text-anchor="middle">Golfe de Guinée</text>; })()}
+      </svg>
+
+      <!-- Trame de points (canvas) -->
+      <canvas class="cim-dots" data-cim-dots aria-hidden="true"></canvas>
+
+      <!-- Premier plan : fleuves, frontière, liaisons, villes -->
+      <svg class="cim-svg cim-front" viewBox={`0 0 ${M.w} ${M.h}`} role="group" aria-label="Carte de la Côte d'Ivoire et de ses grandes villes">
+        <g class="cim-water" aria-hidden="true">
+          {M.rivers.map((r) => <path class="cim-river" d={r.d} />)}
+          {M.lakes.map((l) => <path class="cim-lake" d={l.d} />)}
+        </g>
+        <path class="cim-border" d={M.civ} aria-hidden="true" />
+        <g class="cim-arcs" aria-hidden="true">
+          {others.map((c, i) => <path class="cim-arc" data-arc={c.id} d={c.arc} pathLength="1" style={`--i:${i}`} />)}
+        </g>
+        <circle class="cim-runner" r="4.5" cx="-20" cy="-20" data-cim-runner aria-hidden="true" />
+        {others.map((c, i) => (
+          <g class:list={['cim-city', `t${c.tier}`]} data-city={c.id} transform={`translate(${c.x} ${c.y})`} tabindex="0" role="button" aria-label={`${c.name}, ${c.km} km d'Abidjan`} style={`--i:${i}`}>
+            <circle class="cim-hit" r="26" />
+            <circle class="cim-ring" r="11" />
+            <rect class="cim-pt" x="-4.5" y="-4.5" width="9" height="9" transform="rotate(45)" />
+            <text class="cim-lbl" x={c.dx} y={c.dy} text-anchor={c.anchor ?? 'start'}>{c.name}</text>
+          </g>
+        ))}
+        <g class="cim-city cim-hq" data-city="abidjan" transform={`translate(${ax.toFixed(1)} ${ay.toFixed(1)})`} tabindex="0" role="button" aria-label="Abidjan, siège d'AM Engineering">
+          <circle class="cim-hit" r="34" />
+          <circle class="cim-pulse" r="16" />
+          <circle class="cim-pulse p2" r="16" />
+          <circle class="cim-pulse p3" r="16" />
+          <circle class="cim-hq-ring" r="15" />
+          <g class="cim-pin">
+            <path d="M0 0 C-4 -10 -15 -17 -15 -30 A15 15 0 1 1 15 -30 C15 -17 4 -10 0 0Z" />
+            <circle cy="-30" r="5.5" />
+          </g>
+          <g class="cim-hq-tag" transform={`translate(${pts[0].dx} ${pts[0].dy - 34})`}>
+            <text class="cim-hq-name" text-anchor="end">Abidjan</text>
+            <text class="cim-hq-sub" dy="1.9em" text-anchor="end">Siège · AM Engineering</text>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <div class="cim-hud" aria-hidden="true">
+      <div class="cim-scale"><i style={`--w:${(km100 / M.w * 100).toFixed(2)}%`}></i><span>100 km</span></div>
+      <div class="cim-north"><svg viewBox="0 0 24 34"><path d="M12 2 L19 26 L12 21 L5 26Z" /><text x="12" y="34" text-anchor="middle">N</text></svg></div>
+    </div>
+  </div>
+
+  <div class="cim-foot">
+    <div class="cim-info" data-cim-info aria-live="polite">
+      <p class="cim-k" data-f="region">{pts[0].region}</p>
+      <p class="cim-name" data-f="name">{pts[0].name}</p>
+      <p class="cim-role" data-f="role">{pts[0].role}</p>
+      <dl class="cim-metrics">
+        <div><dt>Depuis Abidjan</dt><dd data-f="km">Point de départ</dd></div>
+        <div><dt>Cap</dt><dd data-f="cap">—</dd></div>
+        <div><dt>Coordonnées</dt><dd data-f="coord">{pts[0].coord}</dd></div>
+      </dl>
+    </div>
+    <div class="cim-list" role="group" aria-label="Grandes villes">
+      {pts.map((c) => <button type="button" class="cim-chip" data-pick={c.id} aria-pressed={c.id === 'abidjan' ? 'true' : 'false'}>{c.name}</button>)}
+    </div>
+  </div>
+</div>
+
+<script>
+  import '../scripts/ci-map';
+</script>
+
+<style>
+  .cim {
+    --gold: #c9913f;
+    position: relative; color: #1b1b1f; background: #ffffff; border-radius: var(--r-sm); overflow: hidden;
+    border: 1px solid #e2e0da; box-shadow: 0 30px 60px -40px rgba(0, 0, 0, .18);
+  }
+  .cim-k { font-family: var(--f-semi); font-size: 10.5px; letter-spacing: 1.8px; text-transform: uppercase; color: #8a8a92; margin: 0; }
+  .cim-head { display: flex; justify-content: space-between; gap: 12px; padding: 14px 18px 0; position: relative; z-index: 2; }
+  .cim-live { font-variant-numeric: tabular-nums; color: #6d6d75; opacity: 0; transition: opacity .3s; }
+  .cim.hover .cim-live { opacity: 1; }
+
+  .cim-stage { position: relative; perspective: 1600px; padding: 4px 10px 0; }
+  .cim-tilt { position: relative; aspect-ratio: 1000 / 1067; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transform-style: preserve-3d; transition: transform .6s var(--ease); will-change: transform; }
+  .cim-svg, .cim-dots { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .cim-svg { --s: 1; overflow: visible; }
+
+  .cim-nb { fill: #f4f2ee; stroke: #dedbd4; stroke-width: 1; }
+  .cim-nbl { font-family: var(--f-semi); font-size: calc(var(--s) * 10px); letter-spacing: calc(var(--s) * 2.4px); text-transform: uppercase; fill: #a9a7a1; }
+  .cim-sea-l { font-family: var(--f-body); font-style: italic; font-size: calc(var(--s) * 12px); letter-spacing: calc(var(--s) * 1.2px); fill: #8e9aa8; }
+  .cim-grat line { stroke: rgba(0,0,0,.06); stroke-width: 1; stroke-dasharray: 2 6; }
+  .cim-tick { font-family: var(--f-semi); font-size: calc(var(--s) * 9px); fill: #aaa8a2; letter-spacing: .5px; }
+
+  .cim-river { fill: none; stroke: #b5c3d2; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+  .cim-lake { fill: #dbe3ec; stroke: #b5c3d2; stroke-width: .8; }
+  .cim-border { fill: none; stroke: #2b2b31; stroke-width: 1.3; stroke-linejoin: round; stroke-dasharray: 6000; stroke-dashoffset: 6000; transition: stroke-dashoffset 2.6s cubic-bezier(.6,.1,.2,1); }
+  .cim.in .cim-border { stroke-dashoffset: 0; }
+
+  .cim-arc { fill: none; stroke: #b9b6ae; stroke-width: 1; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: .6; transition: stroke-dashoffset 1.2s var(--ease), opacity .35s, stroke-width .35s; transition-delay: calc(1.4s + var(--i) * 90ms), 0s, 0s; }
+  .cim.in .cim-arc { stroke-dashoffset: 0; }
+  .cim.has-sel .cim-arc { opacity: .3; }
+  .cim .cim-arc.on { opacity: 1; stroke: var(--gold); stroke-width: 1.8; transition-delay: 0s; }
+  .cim-runner { fill: var(--gold); stroke: #fff; stroke-width: 1.5; opacity: 0; transition: opacity .3s; pointer-events: none; }
+  .cim-runner.on { opacity: 1; }
+
+
+  .cim-city { cursor: pointer; outline: none; opacity: 0; transition: opacity .6s; transition-delay: calc(1.8s + var(--i, 0) * 90ms); }
+  .cim.in .cim-city { opacity: 1; }
+  .cim-hit { fill: transparent; }
+  .cim-pt { fill: #ffffff; stroke: #1b1b1f; stroke-width: 1.5; transition: fill .3s, stroke .3s; }
+  .cim-city.t2 .cim-pt { transform: rotate(45deg) scale(.78); }
+  .cim-ring { fill: none; stroke: var(--gold); stroke-width: 1.2; opacity: 0; transform: scale(.4); transform-box: fill-box; transform-origin: center; transition: opacity .3s, transform .45s var(--ease); }
+  .cim-lbl { font-family: var(--f-display); font-weight: 600; font-size: calc(var(--s) * 13px); letter-spacing: calc(var(--s) * .9px); text-transform: uppercase; fill: #2b2b31; paint-order: stroke; stroke: #fff; stroke-width: calc(var(--s) * 3.5px); stroke-linejoin: round; transition: fill .3s; }
+  .cim-city.t2 .cim-lbl { font-size: calc(var(--s) * 11.5px); fill: #6d6d75; }
+  .cim-city:hover .cim-pt, .cim-city:focus-visible .cim-pt, .cim-city.on .cim-pt { fill: var(--gold); stroke: #9a6a22; }
+  .cim-city:hover .cim-ring, .cim-city:focus-visible .cim-ring, .cim-city.on .cim-ring { opacity: 1; transform: scale(1); }
+  .cim-city:hover .cim-lbl, .cim-city:focus-visible .cim-lbl, .cim-city.on .cim-lbl { fill: #9a6a22; }
+
+  .cim-hq { transition-delay: .9s; }
+  .cim-pin path { fill: var(--gold); stroke: #fff; stroke-width: 1.4; }
+  .cim-pin circle { fill: #fff; }
+  .cim-pin { transform-box: fill-box; transform-origin: 50% 100%; animation: cim-bob 3.2s ease-in-out infinite; filter: drop-shadow(0 4px 5px rgba(0,0,0,.18)); }
+  .cim-hq-ring { fill: none; stroke: var(--gold); stroke-width: 1.5; transform: scaleY(.45); transform-box: fill-box; transform-origin: center; }
+  .cim-pulse { fill: none; stroke: var(--gold); stroke-width: 1; transform: scaleY(.45) scale(.6); transform-box: fill-box; transform-origin: center; opacity: 0; animation: cim-pulse 3s cubic-bezier(.2,.6,.3,1) infinite; }
+  .cim-pulse.p2 { animation-delay: 1s; }
+  .cim-pulse.p3 { animation-delay: 2s; }
+  .cim-hq-name { font-family: var(--f-display); font-weight: 700; font-size: calc(var(--s) * 22px); letter-spacing: calc(var(--s) * 1.6px); text-transform: uppercase; fill: #1b1b1f; paint-order: stroke; stroke: #fff; stroke-width: calc(var(--s) * 4px); }
+  .cim-hq-sub { font-family: var(--f-semi); font-size: calc(var(--s) * 10px); letter-spacing: calc(var(--s) * 1.8px); text-transform: uppercase; fill: #9a6a22; paint-order: stroke; stroke: #fff; stroke-width: calc(var(--s) * 3px); }
+  .cim-hq:focus-visible .cim-hq-ring, .cim-hq.on .cim-hq-ring { stroke-width: 2.5; }
+  @keyframes cim-pulse { 0% { opacity: .9; transform: scaleY(.45) scale(.6); } 100% { opacity: 0; transform: scaleY(.45) scale(4.2); } }
+  @keyframes cim-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
+  .cim-hud { position: absolute; left: 22px; right: 22px; bottom: 8px; display: flex; justify-content: space-between; align-items: end; pointer-events: none; }
+  .cim-scale { display: grid; gap: 5px; width: 40%; }
+  .cim-scale i { display: block; width: var(--w); height: 6px; border: 1px solid #8a8a92; border-top: 0; }
+  .cim-scale span, .cim-north text { font-family: var(--f-semi); font-size: 10px; letter-spacing: 1.6px; color: #8a8a92; fill: #8a8a92; }
+  .cim-north svg { width: 20px; height: 30px; display: block; }
+  .cim-north path { fill: none; stroke: #8a8a92; stroke-width: 1.3; stroke-linejoin: round; }
+
+  .cim-foot { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 18px; border-top: 1px solid #e2e0da; background: #fff; position: relative; }
+  .cim-info { min-height: 150px; }
+  .cim-name { font-family: var(--f-display); font-weight: 700; font-size: clamp(30px, 3.4vw, 40px); line-height: 1; text-transform: uppercase; letter-spacing: 1px; margin: 6px 0 8px; color: #1b1b1f; }
+  .cim-role { margin: 0 0 14px; color: #5a5a5f; font-size: 15px; line-height: 1.45; max-width: 48ch; }
+  .cim-metrics { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 6px 28px; margin: 0; }
+  .cim-metrics dt { font-family: var(--f-semi); font-size: 10px; letter-spacing: 1.6px; text-transform: uppercase; color: #8a8a92; }
+  .cim-metrics dd { margin: 3px 0 0; font-family: var(--f-display); font-weight: 600; font-size: 17px; letter-spacing: .6px; color: #1b1b1f; font-variant-numeric: tabular-nums; }
+  .cim-info.swap > * { animation: cim-in .5s var(--ease) both; }
+  .cim-info.swap > :nth-child(2) { animation-delay: .04s; }
+  .cim-info.swap > :nth-child(3) { animation-delay: .08s; }
+  .cim-info.swap > :nth-child(4) { animation-delay: .12s; }
+  @keyframes cim-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  .cim-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .cim-chip { font-family: var(--f-semi); font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: #5a5a5f; background: transparent; border: 1px solid #e2e0da; border-radius: var(--r-pill); padding: 7px 12px; cursor: pointer; transition: color .25s, border-color .25s, background .25s; }
+  .cim-chip:hover { color: #1b1b1f; border-color: #8a8a92; }
+  .cim-chip[aria-pressed='true'] { color: #fff; background: #1b1b1f; border-color: #1b1b1f; }
+  .cim-chip:focus-visible { outline: 2px solid #1b1b1f; outline-offset: 2px; }
+
+  @media (max-width: 640px) {
+    .cim-head { padding: 12px 14px 0; }
+    .cim-stage { padding: 0 4px; }
+  .cim-city.t2 .cim-lbl { font-size: calc(var(--s) * 11.5px); fill: #6d6d75; }
+    .cim-city.t2.on .cim-lbl { display: inline; }
+  .cim-tick { font-family: var(--f-semi); font-size: calc(var(--s) * 9px); fill: #aaa8a2; letter-spacing: .5px; }
+    .cim-hud { left: 14px; right: 14px; }
+  .cim-foot { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 18px; border-top: 1px solid #e2e0da; background: #fff; position: relative; }
+    .cim-metrics { grid-template-columns: repeat(2, auto); }
+    .cim-list { flex-wrap: nowrap; overflow-x: auto; margin: 0 -14px; padding: 0 14px 2px; scrollbar-width: none; }
+    .cim-list::-webkit-scrollbar { display: none; }
+    .cim-chip { flex: 0 0 auto; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cim-pin, .cim-pulse { animation: none; }
+    .cim-border, .cim-arc, .cim-city { transition: none; }
+  }
+</style>

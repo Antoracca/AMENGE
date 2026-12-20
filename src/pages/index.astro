@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import Compare from '../components/Compare.astro';
 import { SERVICES, TEAM, TEAM_INTRO, PROCESS, STATS, FAQ, IMG, img } from '../data/site';
 import Poles from '../components/Poles.astro';
+import CiMap from '../components/CiMap.astro';
 import { PROJECTS, thumb } from '../data/projects';
 import { PHASES } from '../scripts/construction';
 
@@ -113,15 +114,22 @@ const innovations = [
           <figcaption class="m-tag"><span>Équipe pluridisciplinaire</span>Ingénieurs & techniciens</figcaption>
         </figure>
       </div>
-      <div class="grid-4 stats">
-        {STATS.map((s, i) => (
-          <div class="stat" data-reveal data-delay={i * 100}>
-            {s.text
-              ? <div class="stat-num">{s.text}</div>
-              : <div class="stat-num"><span data-count={s.v}>0</span>{s.s && <sup>{s.s}</sup>}</div>}
-            <p class="micro">{s.l}</p>
+      <div class="stats-geo">
+        <div class="sg-copy">
+          <p class="eyebrow" data-reveal>Implantation · chiffres clés</p>
+          <h3 class="display-md sg-title" data-split>Ancrés à Abidjan.<br />Ouverts sur tout le pays.</h3>
+          <p class="body-mute" data-reveal>Notre siège est à Abidjan. Survolez la carte ou choisissez une ville pour voir où elle se situe par rapport à nous.</p>
+          <div class="sg-stats">
+            {STATS.filter((s) => !s.text).map((s, i) => (
+              <div class="stat" data-reveal data-delay={i * 100}>
+                <div class="stat-num"><span data-count={s.v}>0</span>{s.s && <sup>{s.s}</sup>}</div>
+                <p class="micro">{s.l}</p>
+              </div>
+            ))}
           </div>
-        ))}
+          <a href="/contact" class="link-arrow" data-reveal><span>Un projet hors d'Abidjan ? Parlons-en</span> →</a>
+        </div>
+        <div class="sg-map" data-reveal data-delay="120"><CiMap /></div>
       </div>
     </div>
   </section>
@@ -411,8 +419,17 @@ const innovations = [
     .m-inset { left: -6%; }
     .m-tag { right: 10px; }
   }
-  .stats { margin-top: clamp(64px, 9vw, 120px); padding-top: 40px; border-top: 1px solid var(--hair-soft); }
   .stat .micro { margin: 12px 0 0; }
+  /* Chiffres clés + carte de Côte d'Ivoire (src/components/CiMap.astro) */
+  .stats-geo { margin-top: clamp(64px, 9vw, 120px); padding-top: 48px; border-top: 1px solid var(--hair-soft); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
+  .sg-title { margin: 18px 0 18px; }
+  .sg-copy > .body-mute { max-width: 42ch; margin: 0 0 8px; }
+  .sg-stats { display: grid; margin: 28px 0 32px; }
+  .sg-stats .stat { display: grid; grid-template-columns: minmax(104px, auto) 1fr; align-items: center; gap: 20px; padding: 18px 0; border-top: 1px solid var(--hair-soft); }
+  .sg-stats .stat:last-child { border-bottom: 1px solid var(--hair-soft); }
+  .sg-stats .stat .micro { margin: 0; }
+  .sg-stats .stat-num { font-size: clamp(44px, 5vw, 72px); }
+  @media (max-width: 960px) { .stats-geo { grid-template-columns: 1fr; } .sg-map { max-width: 640px; width: 100%; margin: 0 auto; } }
 
   /* ---------- Trait ---------- */
   .trait-head { display: grid; grid-template-columns: 1.3fr 1fr; gap: 40px; align-items: end; margin-bottom: 40px; }

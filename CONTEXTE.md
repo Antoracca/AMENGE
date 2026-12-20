@@ -137,6 +137,20 @@ Dernière mise à jour : 9 décembre 2026.
 - **Réalisations** : le suivi de chantier R+18 à Casablanca est supprimé (fiche et photos). Il reste 12 projets.
 - **Animation des photos** (`[data-pr]`, CSS dans `global.css`, script dans `ui.ts`) : rideau qui s'ouvre de bas en haut, léger zoom arrière et liseré or, au défilement. Grille, photo vedette et galeries des fiches. Seulement clip-path et transform ; l'image est attendue au plus 700 ms avant le dévoilement ; désactivé en mouvement réduit. La visionneuse fait un fondu à chaque photo et n'affiche plus de numéro.
 
+## Carte interactive de la Côte d'Ivoire (20/12/2026)
+- **Où** : accueil, section « L'entreprise », à la place de l'ancienne rangée de 4 chiffres. À gauche le titre « Ancrés à Abidjan. Ouverts sur tout le pays. » et les 3 chiffres (11, 6, 12+) ; à droite la carte. La 4e case « Abidjan » de `STATS` n'est plus affichée sur l'accueil (elle reste sur `/a-propos`).
+- **Fichiers** : `src/components/CiMap.astro` (carte, villes, styles), `src/scripts/ci-map.ts` (interactions), `src/data/civ-map.ts` (fond de carte généré), `tools/civ-map.py` (générateur, Natural Earth, domaine public, nécessite shapely).
+- **Ce qu'elle fait** :
+  - le contour du pays se dessine en or, puis une trame de points se dévoile depuis Abidjan, et une onde en repart régulièrement ;
+  - pointeur doré sur Abidjan (« Siège · AM Engineering ») avec des ondes discrètes, et des liaisons en arc vers 11 grandes villes (Yamoussoukro, Bouaké, San-Pédro, Korhogo, Daloa, Man, Gagnoa, Abengourou, Bondoukou, Odienné, Grand-Bassam) ;
+  - survol, clic, clavier ou puces sous la carte : fiche de la ville (région, rôle, distance à vol d'oiseau depuis Abidjan, cap, coordonnées), arc en surbrillance parcouru par un point lumineux ;
+  - tant que le visiteur ne touche à rien, la carte passe d'elle-même d'une grande ville à l'autre ;
+  - à la souris : les points s'allument autour du pointeur, coordonnées en direct en haut à droite, légère inclinaison 3D. Pas de curseur en croix (préférence de l'utilisateur) ;
+  - fleuves (Comoé, Bandama, Sassandra…), lacs de Kossou et de Buyo, pays voisins, graticule, échelle 100 km, Nord, golfe de Guinée ;
+  - sur téléphone, les petites villes n'ont pas d'étiquette (sauf celle choisie) et les puces défilent sur une ligne.
+- **Version claire** (20/12, demande de l'utilisateur) : carte sur fond blanc, couleurs sobres, peu d'effets. Pays en blanc, voisins et mer en gris très clair, contour et villes en encre, trame de points grise discrète. L'or est réservé au pointeur d'Abidjan et à la ville choisie. L'utilisateur ne veut ni carte noire ni rendu trop saturé.
+- **À valider** : les phrases de chaque ville sont volontairement sobres (pas de chiffres de population). Ajouter une ville : une ligne dans `CITIES` de `CiMap.astro` (nom, latitude, longitude, région, rôle, décalage de l'étiquette).
+
 ## Deux nouveaux chantiers (09/12/2026)
 - Photos envoyées par mail par le client (« Images réalisation »), ajoutées dans `src/data/projects.ts`, juste après le quai :
   - **Dalle à hourdis à Ebimpé** (`/realisations/dalle-ebimpe`, catégorie « Gros œuvre ») : 7 photos, 5 étapes (coffrage, hourdis, ferraillage et réseaux, escalier, coulage).
