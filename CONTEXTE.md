@@ -185,12 +185,18 @@ Dernière mise à jour : 20 décembre 2026.
 - Pour mesurer : `window.__build.debug` donne `scene`, `renderer` et `camera`.
 
 ## Réalisations : fond qui défile (20/12/2026)
-- Demande du client : l'arrière-plan de l'en-tête de `/realisations` change au fur et à mesure avec les images des projets, avec une entrée et une sortie de bas en haut qui durent 2 secondes.
-- `PageHead.astro` accepte maintenant `slides` (photo, nom du projet, lien). Avec au moins deux photos, il affiche le fond qui défile ; sinon il garde l'image fixe (`image`) comme avant. Seule `/realisations` l'utilise.
+- Demande du client : l'arrière-plan de l'en-tête de `/realisations` change avec les images des projets, en entrant et sortant de bas en haut.
+- Deuxième et troisième retours du même jour : trop lent, pas assez créatif, il veut des présentations différentes qui impressionnent. Version actuelle :
+  - **moteur WebGL** (`src/scripts/slides-gl.ts`, un seul shader) avec **7 transitions qui s'enchaînent**, toutes du bas vers le haut et avec des accents or : lamelles en vague, vague liquide, braise dorée (la photo brûle), iris doré qui s'ouvre depuis le bas, mosaïque de carreaux, glitch (bandes et couleurs décalées), poussée avec flou de mouvement ;
+  - **une photo toutes les 2,6 s**, transition de 1,1 s ; zoom lent et léger suivi de la souris ;
+  - le nom du projet s'écrit lettre par lettre (lettres or qui montent) ;
+  - sans WebGL ou en mouvement réduit : l'ancienne version CSS en 8 lamelles reste en secours ;
+  - contrôle visuel : `document.querySelector('[data-slides]').__gl.freeze(photo, effet, avancement)` fige une transition.
+- `PageHead.astro` accepte `slides` (photo, nom du projet, lien) : avec au moins deux photos, il affiche ce fond ; sinon il garde l'image fixe (`image`). Seule `/realisations` l'utilise. Réglages `HOLD` et `DUR` dans le script de `PageHead.astro`, effets dans `slides-gl.ts`.
 - Une photo par projet (14) : la couverture, ou la première photo en paysage si la couverture est en portrait.
-- Toutes les 6 s, la photo suivante monte du bas pendant que l'actuelle sort par le haut en s'assombrissant (2 s, courbe douce, léger effet de profondeur sur l'image). Réglages `HOLD` et `DUR` dans le script de `PageHead.astro`.
-- En bas à droite, le nom du projet affiché, avec un trait or qui se remplit jusqu'à la photo suivante ; un clic ouvre la fiche.
-- Les photos se chargent une à une (la suivante est préchargée) ; le défilement se met en pause quand l'en-tête est hors écran ou l'onglet caché, et s'arrête en mouvement réduit.
+- En bas à droite : le nom du projet, avec un trait or qui se remplit jusqu'à la photo suivante ; un clic ouvre la fiche.
+- Les photos sont chargées une à une avant d'être affichées (variable CSS `--img`) ; pause hors écran ou onglet caché ; arrêt en mouvement réduit.
+- **Grille** : sur ordinateur, les photos s'inclinent en 3D en suivant la souris, avec un reflet doré.
 
 ## Écran de chargement (20/12/2026, demande du client)
 - Composant `src/components/Loader.astro`, inclus en tête de `<body>` dans `Base.astro` (toutes les pages).
