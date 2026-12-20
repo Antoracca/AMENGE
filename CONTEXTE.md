@@ -179,6 +179,14 @@ Dernière mise à jour : 20 décembre 2026.
 - En bas à droite, le nom du projet affiché, avec un trait or qui se remplit jusqu'à la photo suivante ; un clic ouvre la fiche.
 - Les photos se chargent une à une (la suivante est préchargée) ; le défilement se met en pause quand l'en-tête est hors écran ou l'onglet caché, et s'arrête en mouvement réduit.
 
+## Écran de chargement (20/12/2026, demande du client)
+- Composant `src/components/Loader.astro`, inclus en tête de `<body>` dans `Base.astro` (toutes les pages).
+- Fond blanc à fine grille de plan, monogramme or qui « se construit » de bas en haut (copie grise en dessous, copie or dévoilée par `clip-path` selon la progression), logotype complet, barre or fine, pourcentage et étape de chantier (Fondations, Structure, Second œuvre, Finitions, Livraison).
+- Progression fictive calculée sur le temps écoulé : au moins 2,6 s, palier vers 88 % tant que la page n'a pas fini de charger, puis 100 % ; sécurité à 7 s. Sortie : le contenu remonte, puis le panneau se lève vers le haut avec un liseré or.
+- Affiché une fois par session (`sessionStorage` `am-loader`). Ajouter `?loader` à l'adresse pour le revoir (démo au client).
+- Défilement bloqué pendant le chargement (`html.am-loading`, `__lenis.stop()`). À la fin, `body.loaded` déclenche l'apparition des titres du hero de l'accueil.
+- Images légères dédiées et préchargées : `public/logo/loader-mark.webp`, `public/logo/loader-text.webp`. Mouvement réduit : version courte en fondu.
+
 ## À faire plus tard (demandé par l'utilisateur)
 - **Maquette 3D** (`/visite/maquette`) : on la laisse telle quelle pour l'instant, à retravailler plus tard.
 - **Performance** : la simulation de l'accueil rame ou bugue quand on défile très vite, sur le portable de l'utilisateur (Intel UHD 620).
@@ -194,7 +202,7 @@ Dernière mise à jour : 20 décembre 2026.
 ## Préférences de l'utilisateur
 - **Langue** : il écrit en français et veut des réponses en français.
 - **Lumière** : il n'aime pas les sites trop sombres et préfère alterner sombre et clair.
-- **Interface** : ni curseur en croix, ni écran de chargement, ni points jaunes clignotants. Il veut une interface discrète, qui ne cache pas l'image.
+- **Interface** : ni curseur en croix, ni points jaunes clignotants. L'écran de chargement, d'abord refusé, a été demandé par le client le 20/12 (voir plus haut). Il veut une interface discrète, qui ne cache pas l'image.
 - **Contrôles** : tout doit marcher à la souris et au clavier, pas seulement au tactile.
 - **Pas de numérotation** (02/12) : aucune liste ni carte numérotée (01, 02… ou A, B…). Utiliser des icônes, des puces ou des traits.
 - **Mémoire** : il oublie facilement, d'où ce fichier à tenir à jour à la fin de chaque session.
