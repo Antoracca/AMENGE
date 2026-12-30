@@ -109,7 +109,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* ---------- Layout ---------- */
 .wrap { width: min(100% - 2 * var(--gutter), var(--col)); margin-inline: auto; }
 .wrap-wide { width: min(100% - 2 * var(--gutter), 1480px); margin-inline: auto; }
-.section { padding-block: clamp(80px, 12vw, 160px); position: relative; }
+.section { padding-block: clamp(72px, 9.5vw, 136px); position: relative; }
 .section-tight { padding-block: clamp(56px, 7vw, 96px); position: relative; }
 .soft { background: var(--night-soft); }
 .hairline-top { border-top: 1px solid var(--hair-soft); }

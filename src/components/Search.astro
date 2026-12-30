@@ -118,6 +118,8 @@ const items: Item[] = [
   dlg.querySelector('[data-x]')!.addEventListener('click', (e) => { e.preventDefault(); dlg.close(); });
   input.addEventListener('input', render);
   dlg.addEventListener('keydown', (e) => {
+    // un champ « search » garde la première pression sur Échap pour se vider : on ferme directement
+    if (e.key === 'Escape') { e.preventDefault(); dlg.close(); return; }
     if (e.key === 'ArrowDown') { e.preventDefault(); pick(sel + 1); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); pick(sel - 1); }
     else if (e.key === 'Enter' && e.target === input) { e.preventDefault(); list.querySelectorAll<HTMLElement>('.sr-i')[sel]?.click(); }

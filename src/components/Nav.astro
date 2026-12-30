@@ -18,7 +18,7 @@ const path = Astro.url.pathname;
       <button type="button" class="find" data-search-open aria-label="Rechercher sur le site" title="Rechercher (Ctrl + K)">
         <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="8.6" cy="8.6" r="5.6" /><path d="M13 13l4.4 4.4" /></svg>
       </button>
-      <a href="/espace-client" class="track hide-mobile" title="Espace client : suivez votre chantier">
+      <a href="/espace-client" class="track hide-mobile" title="Espace client : suivez votre chantier" aria-label="Espace client">
         <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="6.6" r="3.6" /><path d="M3 17.6c.7-3.7 3.4-5.4 7-5.4s6.3 1.7 7 5.4" stroke-linecap="round" /></svg> Espace client
       </a>
       <span class="sep hide-mobile" aria-hidden="true"></span>
@@ -107,7 +107,7 @@ const path = Astro.url.pathname;
   .menu-side { display: grid; align-content: start; gap: 16px; }
   .menu-side a.display-md { text-decoration: none; }
 
-  @media (max-width: 1280px) { .actions .track { display: none; } .sep { display: none; } }
+  @media (max-width: 1280px) { .actions .track { font-size: 0; gap: 0; width: 40px; height: 40px; justify-content: center; border: 1px solid currentColor; border-radius: 50%; } .sep { display: none; } .actions { gap: 10px; } }
   @media (max-width: 1180px) {
     .links { display: none; }
     .burger { display: block; }
