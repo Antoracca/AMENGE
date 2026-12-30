@@ -228,6 +228,7 @@ Le client voulait voir des améliorations dans toutes les sections de l'accueil.
 - **Six pôles** : pyramide de losanges (1, 2, 3), en quinconce sur téléphone. Le choix avance seul, un clic sur le losange choisi ouvre le panneau de détail.
 - **« Voir votre projet avant de bâtir »** : `Tour360.astro`, grande visite à 360° qui tourne seule et change de pièce (WebGL direct, sans Three.js). Dessous, `Lab.astro` refait : simulateur 3D et budget express, puis planning des pluies, matériaux, rendez-vous. Tuile « Héliodon » retirée de l'accueil.
 - **« Des études aux chantiers »** : un panneau toutes les 2 secondes, en boucle ; le survol garde la main.
+- **« Votre chantier dans votre poche »** (`ClientSpace.astro`) : cadre `public/img/iphone-17-pro.webp`, tiré du PNG transparent de James Jingyi (https://github.com/jamesjingyi/mockup-device-frames), que l'auteur dit libre d'usage pour des maquettes. Point vert, réseau, 5G, batterie pleine, onglets ; l'heure est celle d'Abidjan, en direct. À la demande de l'utilisateur, aucun texte « démonstration » ou « exemple » dans cette section. La page `/espace-client` garde ses mentions, car aucun compte réel n'est créé.
 
 ## Rendus Blender : « Six temps » et « Onze ingénieurs et techniciens » (30/12/2026)
 - **Retour de l'utilisateur** : la maison au trait et les bonshommes n'étaient pas beaux ; il veut du réaliste, et plus de ligne jaune ni de points à côté des étapes.
