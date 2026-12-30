@@ -263,10 +263,22 @@ function wallBlocks(w: Wall, out: { m: THREE.Matrix4; y: number; u: number }[]) 
 export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number, o: number) => void) {
   const small = innerWidth < 760;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', alpha: false });
-  const maxDpr = Math.min(devicePixelRatio, small ? 1.25 : 1.5); // téléphone : écran 3x, 1,25 suffit et allège beaucoup
+  // Puce graphique intégrée (Intel UHD / Iris…) ou rendu logiciel : c'est le nombre de pixels
+  // à calculer qui coûte. On part directement en définition 1 avec des ombres plus légères,
+  // au lieu d'attendre que la qualité adaptative le découvre en pleine animation.
+  const gpuName = (() => {
+    const gl = renderer.getContext();
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    return String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+  })();
+  const lowGpu = /intel|uhd|iris|hd graphics|swiftshader|llvmpipe|software|microsoft basic/i.test(gpuName);
+  const maxDpr = Math.min(devicePixelRatio, small ? 1.25 : lowGpu ? 1 : 1.5); // téléphone : écran 3x, 1,25 suffit et allège beaucoup
   renderer.setPixelRatio(maxDpr);
   renderer.shadowMap.enabled = !small;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap; // PCFSoft coûte nettement plus cher pour un gain à peine visible
+  // l'ombre n'est recalculée qu'une image sur deux (une sur trois en qualité réduite) : c'est la passe la plus coûteuse
+  renderer.shadowMap.autoUpdate = false;
+  let shadowEvery = lowGpu ? 3 : 2, shadowTick = 0;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.0;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -288,7 +300,7 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
   const sun = new THREE.DirectionalLight(0xfff0dc, 2.6);
   sun.position.set(20, 28, 14);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.set(lowGpu ? 1024 : 2048, lowGpu ? 1024 : 2048);
   const sc = sun.shadow.camera as THREE.OrthographicCamera;
   sc.left = -22; sc.right = 22; sc.top = 22; sc.bottom = -22; sc.near = 1; sc.far = 80;
   sun.shadow.bias = -0.0004;
@@ -1952,12 +1964,9 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
   let lastMove = performance.now(), skip = false;
   const degrade = () => {
     level++;
-    if (level === 1) renderer.setPixelRatio(Math.min(maxDpr, 1.15));
-    if (level === 2) {
-      renderer.setPixelRatio(1);
-      renderer.shadowMap.enabled = false;
-      scene.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (m) m.needsUpdate = true; });
-    }
+    if (level === 1) renderer.setPixelRatio(Math.min(maxDpr, lowGpu ? 0.85 : 1.15));
+    // niveau 2 : sans recompiler les shaders (couper les ombres figeait l'écran plusieurs secondes)
+    if (level === 2) { renderer.setPixelRatio(1); shadowEvery = 4; }
     resize();
   };
   const loop = () => {
@@ -2002,23 +2011,70 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
       const o = toOld(current);
       apply(o);
       applyExtras(current, o);
+      muteHiddenLights();
       lastApplied = current;
       onFrame?.(current, o);
     }
     animate(now / 1000, dt);
+    syncLights();
+    if (++shadowTick >= shadowEvery) { shadowTick = 0; renderer.shadowMap.needsUpdate = true; }
     renderer.render(scene, camera);
   };
+  // ---------- Fluidité : rien ne doit se compiler ni s'envoyer au GPU pendant l'animation ----------
+  // 1) Nombre de lumières constant. Three.js recompile TOUS les shaders éclairés dès que ce nombre
+  //    change ; or les phares de la voiture et la lumière de la piscine apparaissaient avec leur
+  //    groupe (12 à 13 recompilations d'un coup à la tombée de la nuit, soit plusieurs secondes de
+  //    blocage sur un portable). Ces lumières sont sorties de leur groupe, posées directement dans
+  //    la scène, suivent leur groupe à chaque image et s'éteignent (intensité 0) quand il est caché.
+  const hosted: { l: THREE.Light; host: THREE.Object3D; local: THREE.Vector3 }[] = [];
+  scene.traverse((o) => { if ((o as THREE.Light).isLight && o.parent && o.parent !== scene) hosted.push({ l: o as THREE.Light, host: o.parent, local: o.position.clone() }); });
+  hosted.forEach(({ l }) => scene.add(l));
+  const shown = (o: THREE.Object3D) => { for (let x: THREE.Object3D | null = o; x && x !== scene; x = x.parent) if (!x.visible) return false; return true; };
+  const syncLights = () => {
+    for (const h of hosted) { h.host.updateWorldMatrix(true, false); h.l.position.copy(h.local).applyMatrix4(h.host.matrixWorld); }
+  };
+  const muteHiddenLights = () => { for (const h of hosted) if (!shown(h.host)) h.l.intensity = 0; };
+  // 2) Les petites pièces (mains, casques, outils, détails) ne projettent plus d'ombre :
+  //    autant d'appels de dessin en moins dans la passe d'ombre, sans différence visible.
+  const sph = new THREE.Sphere();
+  scene.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh || !m.castShadow || (m as unknown as THREE.InstancedMesh).isInstancedMesh) return;
+    if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
+    sph.copy(m.geometry.boundingSphere!);
+    const sc3 = o.getWorldScale(new THREE.Vector3());
+    if (sph.radius * Math.max(sc3.x, sc3.y, sc3.z) < 0.28) m.castShadow = false;
+  });
   apply(0);
   applyExtras(0, 0);
   {
+    // 3) Tout est compilé et envoyé au GPU avant la première image : shaders (y compris la
+    //    variante « translucide » de l'étape Sous la peau), textures et géométries.
     const hidden: THREE.Object3D[] = [];
-    scene.traverse((o) => { if (!o.visible) { hidden.push(o); o.visible = true; } });
+    const culled: THREE.Object3D[] = [];
+    scene.traverse((o) => {
+      if (!o.visible) { hidden.push(o); o.visible = true; }
+      if (o.frustumCulled) { culled.push(o); o.frustumCulled = false; }
+    });
+    setGhost(1);
+    renderer.compile(scene, camera);
+    setGhost(0);
     renderer.compile(scene, camera);
     scene.traverse((o) => {
       const m = (o as THREE.Mesh).material as THREE.Material & { map?: THREE.Texture } | undefined;
       if (m && m.map) renderer.initTexture(m.map);
     });
+    const rt = new THREE.WebGLRenderTarget(4, 4);
+    renderer.setRenderTarget(rt);
+    renderer.shadowMap.needsUpdate = true;
+    renderer.render(scene, camera);
+    renderer.setRenderTarget(null);
+    rt.dispose();
     hidden.forEach((o) => (o.visible = false));
+    culled.forEach((o) => (o.frustumCulled = true));
+    apply(0);
+    applyExtras(0, 0);
+    muteHiddenLights();
   }
   loop();
   requestAnimationFrame(() => { (window as any).__sceneReady = true; window.dispatchEvent(new Event('scene-ready')); });
@@ -2027,5 +2083,6 @@ export function initConstruction(canvas: HTMLCanvasElement, onFrame?: (p: number
     setProgress: (p: number) => (target = clamp01(p)),
     jump: (p: number) => { target = current = clamp01(p); },
     get progress() { return current; },
+    get debug() { return { scene, renderer, camera }; },
   };
 }

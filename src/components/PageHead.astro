@@ -1,10 +1,36 @@
 ---
-interface Props { eyebrow: string; title: string; lead?: string; image?: string; short?: boolean; crumbs?: { href: string; label: string }[] }
-const { eyebrow, title, lead, image, short = false, crumbs = [] } = Astro.props;
+/** Une image du fond qui défile (page Réalisations) : photo, nom du projet et lien vers sa fiche. */
+export type Slide = { src: string; label?: string; href?: string };
+interface Props { eyebrow: string; title: string; lead?: string; image?: string; slides?: Slide[]; short?: boolean; crumbs?: { href: string; label: string }[] }
+const { eyebrow, title, lead, image, slides = [], short = false, crumbs = [] } = Astro.props;
+// Le fond qui défile est découpé en lamelles verticales qui montent en vague, comme un chantier qui s’élève.
+const STRIPS = 8;
+const delay = (k: number) => k * 55 + (k % 2) * 70; // vague de gauche à droite, une lamelle sur deux un peu en retard
 ---
 
 <section class:list={['page-head', { short }]}>
-  {image ? <div class="bg"><img src={image} alt="" data-parallax="10" /></div> : <div class="bg bp-grid"></div>}
+  {slides.length > 1 ? (
+    <div class="bg bg-slides" data-slides={JSON.stringify(slides.map(({ label, href }) => ({ label, href })))}>
+      <div class="slides" data-parallax="10">
+        <div class="slides-move" data-slides-move>
+          {slides.map((s, i) => (
+            <div class:list={['slide', { on: i === 0 }]} data-src={s.src} style={i === 0 ? `--img:url('${s.src}')` : undefined} aria-hidden="true">
+              {Array.from({ length: STRIPS }, (_, k) => (
+                <div class="strip" style={`--k:${k};--n:${STRIPS};--d:${delay(k)}ms`}><div class="strip-in"></div></div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+      <canvas class="slides-gl" data-slides-gl aria-hidden="true"></canvas>
+      {slides[0] && <link rel="preload" as="image" href={slides[0].src} fetchpriority="high" />}
+    </div>
+  ) : image ? <div class="bg"><img src={image} alt="" data-parallax="10" /></div> : <div class="bg bp-grid"></div>}
+  {slides.length > 1 && (
+    <a class="slide-tag micro" href={slides[0].href ?? '#'} data-slide-tag>
+      <span class="slide-bar" aria-hidden="true"><i></i></span><span data-slide-label>{slides[0].label}</span>
+    </a>
+  )}
   <div class="wrap">
     {crumbs.length > 0 && (
       <nav class="crumbs micro" aria-label="Fil d'Ariane">
@@ -20,8 +46,167 @@ const { eyebrow, title, lead, image, short = false, crumbs = [] } = Astro.props;
 </section>
 
 <style>
+  /* Fond qui défile : chaque photo arrive en 8 lamelles qui montent du bas en vague (liseré or en tête),
+     pendant que la précédente part vers le haut. Zoom lent pendant l’affichage, et léger suivi de la souris. */
+  .bg-slides { overflow: hidden; background: #000; }
+  .slides { position: absolute; inset: -6% 0; z-index: 0; }
+  .slides-move { position: absolute; inset: -24px; transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1); }
+  .slide { position: absolute; inset: 0; visibility: hidden; container-type: size; }
+  .slide.on, .slide.in, .slide.out { visibility: visible; }
+  .slide.on, .slide.out { animation: slide-kb 5s linear both; }
+  .slide.in { z-index: 2; }
+  .slide.out { z-index: 1; }
+  @keyframes slide-kb { from { transform: scale(1.02); } to { transform: scale(1.1); } }
+  .strip { position: absolute; top: 0; bottom: 0; left: calc(var(--k) * 100cqw / var(--n)); width: calc(100cqw / var(--n) + 1px); overflow: hidden; transform: translate3d(0, 101%, 0); will-change: transform; }
+  .strip-in { position: absolute; top: 0; bottom: 0; left: calc(var(--k) * -100cqw / var(--n)); width: 100cqw; background: #000 var(--img) center / cover no-repeat; filter: saturate(0.75) brightness(0.48) contrast(1.1); transform: translate3d(0, -35%, 0); will-change: transform; }
+  .strip::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--signal); box-shadow: 0 0 18px 2px rgba(234, 171, 81, 0.55); opacity: 0; }
+  .slide.on .strip, .slide.on .strip-in { transform: none; }
+  .slide.in .strip, .slide.out .strip, .slide.in .strip-in, .slide.out .strip-in { transition: transform 1s cubic-bezier(0.76, 0, 0.24, 1) var(--d), filter 1s ease var(--d); }
+  .slide.in .strip::after { animation: strip-edge 1s ease var(--d) both; }
+  @keyframes strip-edge { 0% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; } }
+  .slide.out .strip { transform: translate3d(0, -101%, 0); }
+  .slide.out .strip-in { transform: translate3d(0, 35%, 0); filter: saturate(0.6) brightness(0.15) contrast(1.1); }
+  .slides-gl { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; opacity: 0; transition: opacity .6s ease; }
+  .bg-slides.gl .slides-gl { opacity: 1; }
+  .bg-slides.gl .slides { visibility: hidden; }
+  .bg-slides::after { z-index: 2; }
+  .slide-tag { position: absolute; z-index: 3; right: clamp(20px, 4vw, 56px); bottom: clamp(20px, 3vw, 36px); display: flex; align-items: center; gap: 12px; color: rgba(255,255,255,.72); text-decoration: none; max-width: min(46vw, 420px); }
+  .slide-tag:hover { color: #fff; }
+  .slide-tag [data-slide-label] { overflow: hidden; white-space: nowrap; display: inline-flex; padding: 2px 0; }
+  .slide-tag [data-slide-label] :global(.ch) { display: inline-block; white-space: pre; animation: ch-in .55s cubic-bezier(.22,1,.36,1) both; animation-delay: calc(min(var(--c), 40) * 16ms); }
+  .slide-tag.swap [data-slide-label] :global(.ch) { animation: ch-out .28s cubic-bezier(.55,0,.75,0) both; animation-delay: calc(min(var(--c), 20) * 6ms); }
+  @keyframes ch-in { from { transform: translateY(110%); opacity: 0; color: var(--signal); } 60% { color: var(--signal); } to { transform: none; opacity: 1; } }
+  @keyframes ch-out { to { transform: translateY(-110%); opacity: 0; } }
+  .slide-bar { flex: none; width: 44px; height: 1px; background: rgba(255,255,255,.25); overflow: hidden; }
+  .slide-bar i { display: block; height: 100%; background: var(--signal); transform-origin: left; transform: scaleX(0); }
+  .slide-tag.run .slide-bar i { animation: slide-run var(--slide-hold, 6s) linear forwards; }
+  @keyframes slide-run { to { transform: scaleX(1); } }
+  @media (max-width: 640px) { .slide-tag { left: 20px; right: 20px; max-width: none; justify-content: flex-end; } }
+  @media (prefers-reduced-motion: reduce) { .slide.on, .slide.out { animation: none; } }
   .ph-title { margin: 18px 0 26px; font-size: clamp(44px, min(8vw, 13vh), 120px); }
   .crumbs { display: flex; gap: 10px; margin-bottom: 26px; }
   .crumbs a { text-decoration: none; }
   .crumbs a:hover { color: #fff; }
 </style>
+
+<script>
+  // Fond de la page Réalisations : les photos des projets se succèdent vite, chaque fois avec
+  // une présentation différente (WebGL, voir slides-gl.ts). Sans WebGL : lamelles en CSS.
+  import { createSlidesGL } from '../scripts/slides-gl';
+
+  const root = document.querySelector<HTMLElement>('[data-slides]');
+  if (root) {
+    const HOLD = 2600; // temps entre deux photos, transition comprise
+    const DUR = 1100;  // durée d’une transition
+    const slides = Array.from(root.querySelectorAll<HTMLElement>('.slide'));
+    const srcs = slides.map((s) => s.dataset.src!);
+    const move = root.querySelector<HTMLElement>('[data-slides-move]');
+    const tag = document.querySelector<HTMLAnchorElement>('[data-slide-tag]');
+    const label = tag?.querySelector<HTMLElement>('[data-slide-label]');
+    const data = JSON.parse(root.dataset.slides || '[]') as { label?: string; href?: string }[];
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let cur = 0, timer = 0, busy = false, visible = true, fxi = 0;
+    tag?.style.setProperty('--slide-hold', HOLD + 'ms');
+
+    // Nom du projet écrit lettre par lettre.
+    const write = (text: string) => {
+      if (!label) return;
+      label.textContent = '';
+      [...text].forEach((c, i) => {
+        const s = document.createElement('span');
+        s.className = 'ch';
+        s.style.setProperty('--c', String(i));
+        s.textContent = c;
+        label.appendChild(s);
+      });
+    };
+    write(data[0]?.label ?? '');
+
+    const canvas = root.querySelector<HTMLCanvasElement>('[data-slides-gl]');
+    const gl = !reduce && canvas ? createSlidesGL(canvas, srcs) : null;
+    (root as any).__gl = gl;
+    if (gl) gl.show(0).then(() => { root.classList.add('gl'); if (visible) gl.start(); gl.load(1); }).catch(() => {});
+
+    // Version CSS de secours : chaque photo est chargée avant d’être affichée.
+    const loaded = new Map<number, Promise<void>>();
+    const load = (i: number) => {
+      if (!loaded.has(i)) {
+        loaded.set(i, new Promise<void>((r) => {
+          const im = new Image();
+          im.onload = im.onerror = () => { slides[i].style.setProperty('--img', `url('${srcs[i]}')`); r(); };
+          im.src = srcs[i];
+        }));
+      }
+      return loaded.get(i)!;
+    };
+    if (!gl) { load(0); load(1); }
+
+    const restartBar = () => { if (!tag) return; tag.classList.remove('run'); void tag.offsetWidth; tag.classList.add('run'); };
+
+    const relabel = (i: number) => {
+      if (!tag) return;
+      tag.classList.add('swap');
+      setTimeout(() => {
+        tag.classList.remove('swap');
+        write(data[i]?.label ?? '');
+        tag.href = data[i]?.href ?? '#';
+      }, 300);
+    };
+
+    const go = async () => {
+      if (busy) return;
+      busy = true;
+      const next = (cur + 1) % slides.length;
+      if (gl && root.classList.contains('gl')) {
+        relabel(next);
+        restartBar();
+        try { await gl.transition(next, fxi++, DUR); } catch { /* image introuvable : on passe */ }
+        cur = next;
+        busy = false;
+        gl.load((cur + 1) % slides.length).catch(() => {});
+        return;
+      }
+      const a = slides[cur], b = slides[next];
+      await load(next);
+      b.classList.add('in');
+      void b.offsetWidth;
+      a.classList.add('out');
+      a.classList.remove('on');
+      b.classList.add('on');
+      relabel(next);
+      restartBar();
+      setTimeout(() => {
+        a.classList.remove('out');
+        b.classList.remove('in');
+        cur = next;
+        busy = false;
+        load((cur + 1) % slides.length);
+      }, 1500);
+    };
+
+    const schedule = () => {
+      clearInterval(timer);
+      const on = visible && !document.hidden;
+      if (gl) on ? gl.start() : gl.stop();
+      if (reduce || !on) { tag?.classList.remove('run'); return; }
+      restartBar();
+      timer = window.setInterval(go, HOLD);
+    };
+
+    // Le fond suit doucement la souris (ordinateur seulement).
+    if (!reduce && matchMedia('(pointer: fine)').matches) {
+      const head = root.closest<HTMLElement>('.page-head')!;
+      head.addEventListener('pointermove', (e) => {
+        const r = head.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+        gl?.mouse(-x, y);
+        if (move) move.style.transform = `translate3d(${(-x * 22).toFixed(1)}px, ${(-y * 16).toFixed(1)}px, 0)`;
+      });
+      head.addEventListener('pointerleave', () => { gl?.mouse(0, 0); if (move) move.style.transform = ''; });
+    }
+
+    // En pause hors écran ou onglet caché.
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; schedule(); }).observe(root);
+    document.addEventListener('visibilitychange', schedule);
+  }
+</script>

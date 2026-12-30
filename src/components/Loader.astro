@@ -1,0 +1,161 @@
+---
+// Écran de chargement (demande du client, 20/12/2026).
+// - Le monogramme or « se construit » de bas en haut pendant que la progression avance.
+// - Progression fictive mais crédible : au moins ~2,4 s, elle ralentit vers 90 % tant que
+//   la page n'est pas chargée, puis file à 100 % ; sécurité à 8 s.
+// - Sortie : le contenu remonte, puis le panneau blanc se lève vers le haut.
+// - Une fois par session (sessionStorage). ?loader dans l'adresse le force (démo client).
+// - Le nom de classe .loader est utilisé par l'accueil : les titres du hero attendent body.loaded.
+---
+
+<div class="loader" id="am-loader" role="status" aria-live="polite" aria-label="Chargement du site AM Engineering">
+  <div class="ld-grid" aria-hidden="true"></div>
+  <div class="ld-inner">
+    <div class="ld-mark" aria-hidden="true">
+      <img class="ld-ghost" src="/logo/loader-mark.webp" alt="" width="360" height="167" />
+      <img class="ld-fill" src="/logo/loader-mark.webp" alt="" width="360" height="167" />
+    </div>
+    <img class="ld-word" src="/logo/loader-text.webp" alt="AM Engineering — Architecture, Ingénierie, BTP" width="700" height="137" />
+    <div class="ld-meter">
+      <div class="ld-row">
+        <span class="ld-step" id="am-ld-step">Fondations</span>
+        <span class="ld-pct"><span id="am-ld-pct">0</span>%</span>
+      </div>
+      <div class="ld-bar"><span id="am-ld-bar"></span></div>
+    </div>
+  </div>
+  <span class="ld-edge" aria-hidden="true"></span>
+</div>
+
+<script is:inline>
+(function () {
+  var el = document.getElementById('am-loader');
+  if (!el) return;
+  var d = document.documentElement, b = document.body;
+  var force = /[?&]loader\b/.test(location.search);
+  var seen = false;
+  try { seen = sessionStorage.getItem('am-loader') === '1'; } catch (e) {}
+  if (seen && !force) { el.remove(); return; }
+  try { sessionStorage.setItem('am-loader', '1'); } catch (e) {}
+
+  d.classList.add('am-loading');
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var bar = document.getElementById('am-ld-bar');
+  var pct = document.getElementById('am-ld-pct');
+  var step = document.getElementById('am-ld-step');
+  var STEPS = ['Fondations', 'Structure', 'Second œuvre', 'Finitions', 'Livraison'];
+  var MIN = reduce ? 900 : 2600, MAX = 7000;
+  var t0 = performance.now(), loaded = document.readyState === 'complete';
+  var done = false, curStep = 0;
+  addEventListener('load', function () { loaded = true; });
+
+  function lock() { var l = window.__lenis; if (l && l.stop) l.stop(); }
+  lock(); setTimeout(lock, 0);
+
+  function ease(x) { return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; }
+  // Progression calculée à partir du temps écoulé (et non image par image) :
+  // si le navigateur est occupé (3D de l'accueil), elle rattrape au lieu de ralentir.
+  var tEnd = 0, fromEnd = 0, last = 0;
+  function fake(t) {
+    // Courbe fictive : montée douce vers 88 %, avec de petits paliers irréguliers.
+    var x = Math.min(1, t / (MIN * 1.1));
+    var v = 88 * ease(x) - Math.max(0, Math.sin(t / 240)) * 1.8 * (1 - x);
+    return Math.max(last, v);
+  }
+  function frame(now) {
+    var t = now - t0, v;
+    if (!tEnd && ((loaded && t >= MIN) || t >= MAX)) { tEnd = t; fromEnd = last; }
+    if (tEnd) v = fromEnd + (100 - fromEnd) * (1 - Math.pow(1 - Math.min(1, (t - tEnd) / 650), 3));
+    else v = fake(t);
+    last = v;
+    var p = Math.round(v);
+    bar.style.transform = 'scaleX(' + (v / 100).toFixed(4) + ')';
+    pct.textContent = p;
+    el.style.setProperty('--p', (v / 100).toFixed(4));
+    var s = Math.min(STEPS.length - 1, Math.floor(v / 100 * STEPS.length));
+    if (s !== curStep) {
+      curStep = s;
+      step.classList.add('swap');
+      setTimeout(function () { step.textContent = STEPS[s]; step.classList.remove('swap'); }, 180);
+    }
+    if (v >= 100) { finish(); return; }
+    requestAnimationFrame(frame);
+  }
+  function finish() {
+    if (done) return; done = true;
+    setTimeout(function () {
+      el.classList.add('out');
+      b.classList.add('loaded');
+      d.classList.remove('am-loading');
+      var l = window.__lenis; if (l && l.start) l.start();
+      setTimeout(function () { el.remove(); }, reduce ? 500 : 1500);
+    }, reduce ? 150 : 380);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+<noscript><style>#am-loader{display:none}</style></noscript>
+
+<style is:global>
+  html.am-loading, html.am-loading body { overflow: hidden; }
+  .loader {
+    --p: 0;
+    position: fixed; inset: 0; z-index: 1000;
+    display: grid; place-items: center;
+    background: #fff; color: #13233b;
+    transition: transform 1s cubic-bezier(.76, 0, .24, 1) .45s;
+    will-change: transform;
+  }
+  .ld-grid {
+    position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 60% 55% at center, rgba(255, 255, 255, .35) 0%, #fff 100%),
+      linear-gradient(rgba(19, 35, 59, .045) 1px, transparent 1px) center / 64px 64px,
+      linear-gradient(90deg, rgba(19, 35, 59, .045) 1px, transparent 1px) center / 64px 64px;
+  }
+  .ld-inner {
+    position: relative; display: flex; flex-direction: column; align-items: center;
+    width: min(340px, 78vw);
+    transition: transform .6s cubic-bezier(.5, 0, .75, 0), opacity .45s ease;
+  }
+  .ld-mark { position: relative; width: 46%; aspect-ratio: 360 / 167; margin-bottom: 22px; }
+  .ld-mark img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .ld-ghost { filter: grayscale(1) brightness(1.15); opacity: .14; }
+  .ld-fill {
+    clip-path: inset(calc((1 - var(--p)) * 100%) 0 0 0);
+  }
+  .ld-word { width: 100%; height: auto; display: block; opacity: 0; transform: translateY(8px); animation: ld-in .9s cubic-bezier(.2, .7, .2, 1) .25s forwards; }
+  .ld-mark { opacity: 0; animation: ld-in .9s cubic-bezier(.2, .7, .2, 1) .05s forwards; }
+  .ld-meter { width: 100%; margin-top: 34px; opacity: 0; animation: ld-in .8s ease .45s forwards; }
+  .ld-row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-family: var(--f-semi, 'Barlow Semi Condensed', Arial, sans-serif);
+    font-size: 11px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase;
+    color: #5a6577; margin-bottom: 10px;
+  }
+  .ld-step { display: inline-block; transition: opacity .18s ease, transform .18s ease; }
+  .ld-step.swap { opacity: 0; transform: translateY(-5px); }
+  .ld-pct { font-variant-numeric: tabular-nums; color: #8f6420; letter-spacing: .08em; }
+  .ld-bar { position: relative; height: 2px; background: rgba(19, 35, 59, .09); overflow: hidden; border-radius: 2px; }
+  .ld-bar span {
+    position: absolute; inset: 0; transform-origin: left center; transform: scaleX(0);
+    background: linear-gradient(90deg, #b8862f, #eaab51 70%, #f6d08f);
+  }
+  .ld-edge {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, #eaab51 20%, #eaab51 80%, transparent);
+    opacity: 0; transition: opacity .3s ease .4s;
+  }
+  @keyframes ld-in { to { opacity: 1; transform: none; } }
+
+  /* Sortie : le contenu remonte, puis le panneau se lève */
+  .loader.out { transform: translateY(-100%); pointer-events: none; }
+  .loader.out .ld-inner { transform: translateY(-40px); opacity: 0; }
+  .loader.out .ld-edge { opacity: 1; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .loader { transition: opacity .4s ease; }
+    .loader.out { transform: none; opacity: 0; }
+    .ld-word, .ld-mark, .ld-meter { animation-duration: .01s; animation-delay: 0s; }
+  }
+</style>
