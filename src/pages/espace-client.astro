@@ -1,0 +1,333 @@
+---
+// Espace client : création de compte (démonstration), puis suivi du chantier par onglets.
+// Aucune donnée n'est envoyée : le prénom et le projet restent dans le navigateur (localStorage).
+// Pour de vrais comptes : voir « Espace client » dans CONTEXTE.md.
+import Base from '../layouts/Base.astro';
+import House from '../components/House.astro';
+
+const D = '/img/projets/dalle-ebimpe';
+const phases = [
+  { t: 'Études et permis', d: 'Janvier à mars 2026', s: 'done' },
+  { t: 'Terrassement et fondations', d: 'Avril 2026', s: 'done' },
+  { t: 'Structure en béton armé', d: 'Mai à juillet 2026', s: 'done' },
+  { t: 'Maçonnerie', d: 'Août et septembre 2026', s: 'done' },
+  { t: 'Charpente et toiture', d: 'Octobre à décembre 2026', s: 'now', p: 70 },
+  { t: 'Second œuvre et réseaux', d: 'Janvier à mars 2027', s: 'next' },
+  { t: 'Finitions et extérieurs', d: 'Avril et mai 2027', s: 'next' },
+  { t: 'Réception et remise des clés', d: 'Juin 2027', s: 'next' },
+];
+const journal = [
+  { d: '18 décembre', t: 'Escalier décoffré', x: 'L’escalier est prêt à recevoir son revêtement.', i: `${D}/06-escalier.jpg` },
+  { d: '9 décembre', t: 'Dalle coulée', x: 'Les attentes sont en place pour le niveau suivant.', i: `${D}/07-dalle-coulee.jpg` },
+  { d: '2 décembre', t: 'Réseaux vérifiés avant coulage', x: 'Gaines électriques et réservations en PVC contrôlées.', i: `${D}/05-reservations.jpg` },
+  { d: '24 novembre', t: 'Treillis soudé posé', x: 'Le ferraillage couvre toute la surface du plancher.', i: `${D}/04-ferraillage-gaines.jpg` },
+  { d: '17 novembre', t: 'Hourdis en place', x: 'Pose terminée rang par rang entre les poutrelles.', i: `${D}/03-hourdis.jpg` },
+  { d: '6 novembre', t: 'Coffrage des poutres', x: 'Le coffrage bois est réglé et étayé.', i: `${D}/02-coffrage-murs.jpg` },
+];
+const decisions = [
+  { id: 'sol', t: 'Carrelage du séjour', x: 'Avant le 15 janvier, pour garder la date de pose.', o: [['Grès clair', '#ddd6c9'], ['Pierre grise', '#a7abb0'], ['Terre cuite', '#b9724b']] },
+  { id: 'facade', t: 'Teinte de la façade', x: 'La teinte sera appliquée après les enduits.', o: [['Blanc cassé', '#f1ece0'], ['Sable', '#d9bf94'], ['Gris bleu', '#8fa0b3']] },
+  { id: 'alu', t: 'Couleur des menuiseries', x: 'La fabrication démarre dès votre accord.', o: [['Anthracite', '#3a3f45'], ['Bronze', '#5b4636'], ['Blanc', '#fafafa']] },
+];
+const docs = [
+  ['Permis de construire', 'Administratif'], ['Plans d’architecture', 'Plans'], ['Plans de ferraillage', 'Plans'], ['Devis détaillé', 'Budget'],
+  ['Procès-verbal de réception des aciers', 'Contrôles'], ['Résultats des essais béton', 'Contrôles'], ['Situation de travaux', 'Budget'], ['Planning à jour', 'Planning'],
+];
+const carnet = [
+  ['Garanties', ['Parfait achèvement', 'Bon fonctionnement', 'Structure', 'Étanchéité']],
+  ['Entretiens à prévoir', ['Climatisation', 'Toiture et gouttières, avant les pluies', 'Piscine', 'Panneaux solaires']],
+  ['Matériaux posés', ['Béton et aciers', 'Menuiseries', 'Carrelages', 'Peintures et teintes']],
+  ['Plans et notices', ['Maquette 3D', 'Réseaux encastrés', 'Notices des équipements', 'Historique des interventions']],
+] as [string, string[]][];
+const months = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sep', 'Oct', 'Nov'];
+const planned = [6, 10, 14, 32, 48, 64, 82, 98, 112, 126, 142];
+const actual = [6, 9, 13, 30, 47, 61, 79, 95, 108, 121, 136];
+const W = 640, H = 240, maxV = 220;
+const x = (i: number) => 40 + (i * (W - 60)) / 10;
+const y = (v: number) => H - 30 - (v / maxV) * (H - 50);
+const line = (arr: number[]) => arr.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(' ');
+const tabs = [['vue', 'Vue d’ensemble'], ['journal', 'Photos'], ['decisions', 'À valider'], ['budget', 'Budget'], ['documents', 'Documents'], ['messages', 'Messages'], ['carnet', 'Carnet']];
+---
+
+<Base title="Espace client" description="Créez votre compte client AM Engineering et suivez votre chantier : avancement, photos, décisions, budget, documents et messages.">
+  <!-- Accès -->
+  <section class="gate" data-gate>
+    <div class="wrap g-grid">
+      <div class="g-left">
+        <h1 class="display-xl">Votre chantier,<br />dans votre poche.</h1>
+        <p class="lead">Un seul endroit pour voir avancer votre projet, valider vos choix et retrouver vos documents. D’Abidjan ou d’ailleurs.</p>
+        <div class="g-house"><House stage={1} class="on-dark" /></div>
+      </div>
+      <div class="g-card light">
+        <div class="g-tabs" role="tablist"><button type="button" role="tab" aria-selected="true" data-g="new">Créer mon compte</button><button type="button" role="tab" aria-selected="false" data-g="old">J’ai un code</button></div>
+        <form data-new novalidate>
+          <div class="g-step on" data-s="0">
+            <h2 class="display-md">Faisons connaissance</h2>
+            <div class="field"><label for="n-name">Votre prénom</label><input class="input" id="n-name" name="name" maxlength="24" autocomplete="given-name" /></div>
+            <p class="form-msg err" data-err role="alert"></p>
+          </div>
+          <div class="g-step" data-s="1">
+            <h2 class="display-md">Votre projet</h2>
+            <div class="g-kinds">{['Villa', 'Duplex', 'Immeuble', 'Rénovation'].map((k, i) => <label><input type="radio" name="kind" value={k} checked={i === 0} /><span>{k}</span></label>)}</div>
+            <div class="field"><label for="n-city">Où se trouve le chantier ?</label><select class="select" id="n-city" name="city">{['Cocody', 'Bingerville', 'Marcory', 'Yopougon', 'Grand-Bassam', 'Yamoussoukro', 'Bouaké', 'San-Pédro', 'Autre ville'].map((c) => <option>{c}</option>)}</select></div>
+          </div>
+          <div class="g-step" data-s="2">
+            <h2 class="display-md">Votre carte client</h2>
+            <div class="g-pass" data-pass><img src="/logo/logo-am-engineering-light.png" alt="AM Engineering" /><b data-p-name></b><span data-p-proj></span><small>Exemple, non valable comme accès réel</small></div>
+          </div>
+          <div class="g-nav"><button type="button" class="btn" data-back hidden>Retour</button><button class="btn g-next" data-next>Continuer</button></div>
+        </form>
+        <form data-old hidden novalidate>
+          <h2 class="display-md">Accéder à mon projet</h2>
+          <div class="field"><label for="code">Code projet</label><input class="input" id="code" name="code" placeholder="AME-2026-0000" autocomplete="off" /></div>
+          <div class="field"><label for="pin">Code d’accès</label><input class="input" id="pin" name="pin" type="password" inputmode="numeric" autocomplete="off" /></div>
+          <p class="form-msg err" data-msg role="alert"></p>
+          <button class="btn g-next">Ouvrir mon espace</button>
+          <p class="g-demo">Pour essayer : code <b>AME-2026-0142</b>, accès <b>2026</b>.</p>
+        </form>
+        <p class="g-note"><b>Version de démonstration.</b> Le chantier affiché est un exemple. Rien n’est envoyé, votre prénom reste sur cet appareil. <button type="button" data-demo>Entrer sans compte</button></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Espace -->
+  <section class="esp light" data-dash hidden>
+    <div class="wrap-wide e-grid">
+      <aside class="e-side">
+        <div class="e-who"><i data-ini>A</i><div><b data-who>Client</b><span data-proj>Villa, Cocody</span></div></div>
+        <nav aria-label="Espace client" data-tabs>
+          {tabs.map(([k, l], i) => <button type="button" data-t={k} aria-current={i === 0 ? 'page' : undefined}>{l}{k === 'decisions' && <em data-left>3</em>}</button>)}
+        </nav>
+        <button type="button" class="e-out" data-logout>Se déconnecter</button>
+      </aside>
+      <div class="e-main">
+        <p class="e-demo">Démonstration : le chantier, les dates et les montants sont des exemples.</p>
+
+        <div class="pane on" data-p="vue">
+          <h1 class="display-lg"><span data-hello>Bonjour</span></h1>
+          <p class="e-lead">La toiture avance. Trois choix vous attendent pour la suite.</p>
+          <div class="v-top">
+            <div class="box v-house"><House stage={0} /></div>
+            <div class="box v-now">
+              <p class="num v-pct"><span data-pct>0</span> %</p><p>du chantier est réalisé</p>
+              <div class="bar"><i style="--w:.62"></i></div>
+              <dl><div><dt>Étape en cours</dt><dd>Charpente et toiture</dd></div><div><dt>Prochaine étape</dt><dd>Second œuvre, en janvier</dd></div><div><dt>Remise des clés prévue</dt><dd>Juin 2027</dd></div></dl>
+              <button type="button" class="btn g-next" data-goto="decisions">Voir mes choix à valider</button>
+            </div>
+          </div>
+          <div class="box">
+            <h2 class="display-md">Les étapes</h2>
+            <ol class="ph">{phases.map((p) => <li class={p.s}><b>{p.t}</b><span>{p.d}</span><em>{p.s === 'done' ? 'Terminé' : p.s === 'now' ? `En cours, ${p.p} %` : 'À venir'}</em></li>)}</ol>
+          </div>
+        </div>
+
+        <div class="pane" data-p="journal" hidden>
+          <h1 class="display-lg">Photos du chantier</h1><p class="e-lead">Chaque visite laisse une trace, de la plus récente à la plus ancienne.</p>
+          <div class="jr">{journal.map((j) => <article><button type="button" data-zoom={j.i} aria-label={`Agrandir : ${j.t}`}><img src={j.i} alt={j.t} loading="lazy" /></button><div><span>{j.d}</span><h2>{j.t}</h2><p>{j.x}</p></div></article>)}</div>
+        </div>
+
+        <div class="pane" data-p="decisions" hidden>
+          <h1 class="display-lg">À valider</h1><p class="e-lead" data-dec-msg>Choisissez une option, puis validez. Vous pouvez changer d’avis.</p>
+          <div class="dc">{decisions.map((d) => (
+            <form class="box" data-dec={d.id}><h2 class="display-md">{d.t}</h2><p>{d.x}</p>
+              <div class="dc-o">{d.o.map(([n, c], i) => <label><input type="radio" name={d.id} value={n} checked={i === 0} /><i style={`--c:${c}`}></i><span>{n}</span></label>)}</div>
+              <button class="btn">Valider ce choix</button></form>))}</div>
+        </div>
+
+        <div class="pane" data-p="budget" hidden>
+          <h1 class="display-lg">Budget</h1><p class="e-lead">136 M FCFA engagés sur 218 M prévus.</p>
+          <div class="box"><div class="bar big"><i style="--w:.62"></i></div>
+            <p class="ch-l"><span><i class="lp"></i>Prévu</span><span><i class="la"></i>Réel</span><small>en millions de FCFA, cumul 2026</small></p>
+            <svg viewBox={`0 0 ${W} ${H}`} class="chart" role="img" aria-label="Budget cumulé prévu et réel, en millions de FCFA">
+            {[0, 50, 100, 150, 200].map((v) => <g><line x1="40" x2={W - 20} y1={y(v)} y2={y(v)} class="grid" /><text x="32" y={y(v) + 4} class="axis" text-anchor="end">{v}</text></g>)}
+            {months.map((m, i) => <text x={x(i)} y={H - 8} class="axis" text-anchor="middle">{m}</text>)}
+            <path d={line(planned)} class="planned" />
+            <path d={line(actual)} class="actual" />
+            {actual.map((v, i) => <circle cx={x(i)} cy={y(v)} r="3.5" class="pt"><title>{months[i]} : {v} M FCFA</title></circle>)}
+          </svg>
+          </div>
+        </div>
+
+        <div class="pane" data-p="documents" hidden>
+          <h1 class="display-lg">Documents</h1><p class="e-lead">Les pièces de votre dossier, classées au même endroit.</p>
+          <ul class="box dx">{docs.map(([n, m]) => <li><b>{n}</b><span>{m}</span><button type="button" class="btn small" data-doc={n}>Ouvrir</button></li>)}</ul>
+        </div>
+
+        <div class="pane" data-p="messages" hidden>
+          <h1 class="display-lg">Messages</h1><p class="e-lead">Un échange direct avec la personne qui suit votre chantier.</p>
+          <div class="box ms"><div class="ms-l" data-thread data-lenis-prevent>
+              <div class="them"><b>Chef de projet (exemple)</b><p>Bonjour, la dalle est coulée. Les photos sont dans votre journal.</p></div>
+              <div class="me"><p>Merci ! Quand choisit-on le carrelage ?</p></div>
+              <div class="them"><b>Chef de projet (exemple)</b><p>C’est ouvert dans « À valider ». Avant le 15 janvier si possible.</p></div>
+            </div>
+            <form data-msg-form><input class="input" aria-label="Votre message" placeholder="Écrire un message" maxlength="400" /><button class="btn g-next">Envoyer</button></form></div>
+        </div>
+
+        <div class="pane" data-p="carnet" id="carnet" hidden>
+          <h1 class="display-lg">Carnet du bâtiment</h1><p class="e-lead">Remis à la livraison : tout pour entretenir, assurer ou revendre votre maison.</p>
+          <div class="cn">{carnet.map(([t, l]) => <div class="box"><h2 class="display-md">{t}</h2><ul>{l.map((x) => <li>{x}</li>)}</ul></div>)}</div>
+        </div>
+      </div>
+    </div>
+    <dialog class="zoom" data-zoom-dlg aria-label="Photo du chantier"><button type="button" class="btn small" data-close>Fermer</button><img alt="" /></dialog>
+    <p class="toast" data-toast role="status"></p>
+  </section>
+</Base>
+
+<style>
+  .gate { min-height: 100svh; display: grid; align-items: center; padding: calc(var(--nav-h) + 40px) 0 70px; background: radial-gradient(90% 90% at 18% 85%, #1b3354, transparent), var(--night); }
+  .g-grid { display: grid; grid-template-columns: 1.1fr 440px; gap: clamp(32px, 6vw, 90px); align-items: center; }
+  .g-left .lead { margin: 20px 0 10px; } .g-house { max-width: 480px; }
+  .g-card { border-radius: 20px; padding: 26px; background: #fff; display: grid; gap: 22px; box-shadow: 0 50px 90px -40px #000; }
+  .g-card form { display: grid; gap: 18px; } .g-card h2 { font-size: 30px; }
+  .g-tabs { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; background: #f1eee8; border-radius: 12px; } .g-tabs button { border: 0; background: none; padding: 12px; border-radius: 9px; cursor: pointer; color: #33425a; } .g-tabs [aria-selected='true'] { background: #13233b; color: #fff; font-weight: 500; }
+  .field label { text-transform: none; font-family: var(--f-body); font-size: 15px; letter-spacing: 0; }
+  .g-step { display: none; gap: 18px; min-height: 236px; align-content: start; } .g-step.on { display: grid; animation: st .45s var(--ease); } @keyframes st { from { opacity: 0; transform: translateX(26px); } }
+  .g-kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .g-kinds input { position: absolute; opacity: 0; } .g-kinds span { display: block; text-align: center; padding: 15px; border: 1px solid #cfcdc6; border-radius: 10px; cursor: pointer; transition: .25s; } .g-kinds input:checked + span { border-color: #13233b; background: #13233b; color: #fff; } .g-kinds input:focus-visible + span { outline: 2px solid var(--signal); outline-offset: 2px; }
+  .g-pass { position: relative; overflow: hidden; border-radius: 16px; padding: 22px; display: grid; gap: 3px; background: linear-gradient(130deg, #13233b, #28466f); color: #fff; aspect-ratio: 1.7; align-content: end; } .g-pass img { position: absolute; left: 20px; top: 18px; height: 34px; width: auto; } .g-pass b { font-family: var(--f-display); font-size: 32px; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; } .g-pass small { color: #c4cfdf; margin-top: 6px; }
+  .g-step.on .g-pass { animation: pass .9s cubic-bezier(.22,1,.36,1); } .g-pass::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 38%, rgba(255,214,143,.55) 50%, transparent 62%); transform: translateX(-100%); } .g-step.on .g-pass::after { animation: shine 1.1s .5s ease-out; } @keyframes pass { from { transform: perspective(900px) rotateY(80deg) scale(.8); } } @keyframes shine { to { transform: translateX(100%); } }
+  .g-nav { display: flex; gap: 10px; } .g-next { flex: 1; } .g-next, .dc .btn { background: #13233b; --b: #13233b; color: #fff; } .g-next::before, .dc .btn::before { background: var(--signal) !important; } .light .g-next:hover, .light .dc .btn:hover { color: #13233b; }
+  .g-note { margin: 0; padding-top: 16px; border-top: 1px solid #e7e3db; font-size: 14px; color: #4a5568; } .g-note button { border: 0; background: none; padding: 0; color: #8f6420; text-decoration: underline; cursor: pointer; } .g-demo { margin: 0; font-size: 14.5px; color: #4a5568; } .form-msg { margin: 0; min-height: 1.4em; color: #b3261e !important; }
+
+  .esp { min-height: 100vh; padding: calc(var(--nav-h) + 28px) 0 90px; }
+  .e-grid { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: clamp(24px, 3vw, 48px); align-items: start; }
+  .e-side { position: sticky; top: calc(var(--nav-h) + 28px); display: grid; gap: 20px; }
+  .e-who { display: flex; gap: 12px; align-items: center; } .e-who > i { flex: 0 0 auto; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: #13233b; color: var(--signal); font: 700 22px var(--f-display); } .e-who div { display: grid; line-height: 1.3; min-width: 0; } .e-who b { overflow: hidden; text-overflow: ellipsis; } .e-who span { font-size: 14px; color: #4a5568; }
+  .e-side nav { display: grid; gap: 2px; } .e-side nav button { display: flex; justify-content: space-between; align-items: center; border: 0; background: none; text-align: left; padding: 12px 14px; border-radius: 10px; font-size: 16.5px; color: #33425a; cursor: pointer; transition: background .25s; white-space: nowrap; } .e-side nav button:not([aria-current]):hover { background: #eae6dd; } .e-side nav [aria-current] { background: #13233b; color: #fff; font-weight: 500; } .e-side em { font-style: normal; font-size: 13px; min-width: 22px; text-align: center; border-radius: 11px; background: var(--signal); color: #13233b; } .e-side em:empty { display: none; }
+  .e-out { justify-self: start; border: 0; background: none; padding: 4px 14px; font-size: 14.5px; color: #4a5568; text-decoration: underline; cursor: pointer; }
+  .e-demo { margin: 0 0 22px; padding: 9px 16px; border-radius: 10px; background: #fbe9c9; color: #5c3f0e; font-size: 14.5px; }
+  .pane.on { animation: st .45s var(--ease); } .e-lead { margin: 8px 0 26px; font-size: 18px; color: #33425a; }
+  .box { background: #fff; border-radius: 16px; padding: clamp(18px, 2.2vw, 30px); } .box h2 { font-size: 26px; }
+  .v-top { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; margin-bottom: 16px; } .v-house { display: grid; align-items: end; } .v-house :global(.hs) { --bg: #fff; }
+  .v-now { display: grid; gap: 14px; align-content: center; } .v-now p { margin: 0; } .v-pct { font-size: 84px; font-weight: 700; line-height: .85; } dl { margin: 6px 0; } dl div { padding: 10px 0; border-bottom: 1px solid #ebe8e1; } dt { font-size: 14px; color: #5f6b7f; } dd { margin: 0; font-weight: 500; }
+  .bar { height: 9px; border-radius: 5px; background: #e7e3db; overflow: hidden; } .bar i { display: block; height: 100%; background: var(--signal); transform-origin: left; transform: scaleX(var(--w)); animation: grow 1.4s var(--ease); } .bar.big { height: 16px; border-radius: 8px; margin-bottom: 26px; } @keyframes grow { from { transform: scaleX(0); } }
+  .ph { list-style: none; margin: 16px 0 0; padding: 0; } .ph li { display: grid; grid-template-columns: 1fr 1fr 130px; gap: 14px; padding: 13px 0 13px 30px; position: relative; } .ph li::before { content: ''; position: absolute; left: 0; top: 18px; width: 14px; height: 14px; border-radius: 50%; background: #13233b; z-index: 1; } .ph li:not(:last-child)::after { content: ''; position: absolute; left: 6px; top: 24px; bottom: -18px; width: 2px; background: #13233b; } .ph .now::before { background: var(--signal); box-shadow: 0 0 0 5px rgba(234,171,81,.3); } .ph .next::before { background: #fff; box-shadow: inset 0 0 0 2px #c9c4b8; } .ph li:is(.now, .next)::after { background: #dcd8cf !important; } .ph b { font-weight: 500; } .ph span, .ph em { font-size: 15px; color: #4a5568; font-style: normal; } .ph .now em { color: #8f6420; font-weight: 500; } .ph em { text-align: right; }
+  .jr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; } .jr article { background: #fff; border-radius: 16px; overflow: hidden; } .jr button { display: block; width: 100%; padding: 0; border: 0; aspect-ratio: 4/3; overflow: hidden; cursor: zoom-in; background: #e7e5df; } .jr img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease); } .jr button:hover img { transform: scale(1.06); } .jr div { padding: 16px 18px 20px; } .jr span { font-size: 14px; color: #8f6420; } .jr h2 { margin: 2px 0 4px; font-size: 19px; font-weight: 500; } .jr p { margin: 0; font-size: 15px; color: #4a5568; }
+  .dc { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; } .dc .box { display: grid; gap: 14px; align-content: start; border: 2px solid transparent; transition: border-color .4s; } .dc p { margin: 0; color: #4a5568; font-size: 15px; } .dc-o { display: grid; gap: 6px; } .dc-o label { display: flex; align-items: center; gap: 12px; padding: 6px; border-radius: 10px; cursor: pointer; } .dc-o input { position: absolute; opacity: 0; } .dc-o i { width: 46px; height: 46px; border-radius: 8px; background: var(--c); box-shadow: inset 0 0 0 1px rgba(19,35,59,.18); transition: transform .35s var(--ease); } .dc-o label:has(:checked) { background: #f4f2ee; font-weight: 500; } .dc-o label:has(:checked) i { transform: scale(1.1); } .dc-o label:has(:focus-visible) { outline: 2px solid var(--signal); }
+  .dc .box:global(.ok) { border-color: #2f7d55; } .dc .box:global(.ok) .btn { background: #2f7d55; --b: #2f7d55; }
+  .ch-l { display: flex; gap: 20px; align-items: center; margin: 0 0 8px; font-size: 14.5px; flex-wrap: wrap; } .ch-l span { display: inline-flex; gap: 8px; align-items: center; } .ch-l i { width: 20px; height: 3px; } .ch-l small { color: #5f6b7f; font-size: 14px; } .lp { background: #a9a69d; } .la { background: #13233b; }
+  .chart { width: 100%; height: auto; } .chart .grid { stroke: #ebe8e1; } .chart .axis { font-size: 11px; fill: #5f6b7f; } .chart .planned { fill: none; stroke: #a9a69d; stroke-width: 2; stroke-dasharray: 5 5; } .chart .actual { fill: none; stroke: #13233b; stroke-width: 2.5; } .chart .pt { fill: var(--signal); stroke: #fff; stroke-width: 2; }
+  .dx { list-style: none; margin: 0; padding-block: 10px; } .dx li { display: grid; grid-template-columns: 1fr 140px auto; gap: 14px; align-items: center; padding: 12px 0; } .dx li + li { border-top: 1px solid #ebe8e1; } .dx b { font-weight: 500; } .dx span { color: #4a5568; font-size: 15px; }
+  .ms { display: grid; gap: 18px; max-width: 760px; } .ms-l { display: grid; gap: 12px; align-content: start; min-height: 280px; max-height: 44vh; overflow-y: auto; } .ms-l :global(div) { max-width: 78%; justify-self: start; padding: 12px 16px; border-radius: 16px 16px 16px 4px; background: #f4f2ee; } .ms-l :global(.me) { justify-self: end; background: #13233b; color: #fff; border-radius: 16px 16px 4px 16px; } .ms-l :global(p) { margin: 0; overflow-wrap: anywhere; } .ms-l :global(b) { font-weight: 500; font-size: 14px; color: #8f6420; } .ms form { display: flex; gap: 8px; } .ms .g-next { flex: 0 0 auto; }
+  .cn { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } .cn ul { margin: 14px 0 0; padding: 0; list-style: none; } .cn li { padding: 9px 0; border-top: 1px solid #ebe8e1; color: #33425a; }
+  .zoom { border: 0; padding: 0; background: none; max-width: 94vw; max-height: 92vh; } .zoom::backdrop { background: rgba(10,21,37,.85); } .zoom img { max-width: 94vw; max-height: 82vh; border-radius: 12px; } .zoom .btn { background: #fff; margin: 0 0 10px auto; display: flex; }
+  .toast { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 90px); margin: 0; padding: 13px 22px; border-radius: 30px; background: #13233b; color: #fff; opacity: 0; transition: .45s var(--ease); z-index: 70; width: max-content; max-width: calc(100vw - 120px); font-size: 15px; } .toast:global(.on) { opacity: 1; transform: translate(-50%, 0); }
+  @media (max-width: 1080px) { .jr, .dc { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 900px) {
+    .g-grid { grid-template-columns: 1fr; } .g-house { display: none; } .e-grid { grid-template-columns: minmax(0, 1fr); } .e-side { position: static; grid-template-columns: 1fr auto; align-items: center; } .e-side nav { grid-column: 1 / -1; display: flex; overflow-x: auto; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scrollbar-width: none; } .e-side nav button { gap: 8px; } .v-top { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 620px) { .jr, .dc, .cn { grid-template-columns: 1fr; } .ph li { grid-template-columns: 1fr auto; gap: 0 12px; } .ph span { grid-row: 2; } .dx li { grid-template-columns: 1fr auto; } .dx span { grid-row: 2; } .dx .btn { grid-row: 1 / 3; grid-column: 2; } .g-card { padding: 18px; } .ms-l :global(div) { max-width: 90%; } }
+</style>
+
+<script>
+  const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const $$ = (s: string) => [...document.querySelectorAll<HTMLElement>(s)];
+  const KEY = 'am-client-demo';
+  type Me = { name: string; kind: string; city: string; picks: Record<string, string> };
+  const gate = $('[data-gate]'), dash = $('[data-dash]');
+  const read = (): Me | null => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } };
+  let me: Me | null = read();
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(me)); } catch {} };
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const top0 = () => { const l = (window as any).__lenis; l ? l.scrollTo(0, { immediate: true }) : scrollTo(0, 0); };
+  let tt = 0;
+  const toast = (t: string) => { const e = $('[data-toast]'); e.textContent = t; e.classList.add('on'); clearTimeout(tt); tt = window.setTimeout(() => e.classList.remove('on'), 3000); };
+
+  // ---------- onglets ----------
+  const tab = (k: string) => {
+    $$('[data-p]').forEach((p) => { p.hidden = p.dataset.p !== k; p.classList.toggle('on', p.dataset.p === k); });
+    $$('[data-tabs] button').forEach((b) => { if (b.dataset.t === k) { b.setAttribute('aria-current', 'page'); const n = b.parentElement!; n.scrollTo({ left: b.offsetLeft - n.offsetLeft - 40, behavior: 'smooth' }); } else b.removeAttribute('aria-current'); });
+    history.replaceState(null, '', k === 'vue' ? location.pathname : '#' + k);
+    top0();
+  };
+  $$('[data-tabs] button').forEach((b) => b.addEventListener('click', () => tab(b.dataset.t!)));
+  $$('[data-goto]').forEach((b) => b.addEventListener('click', () => tab(b.dataset.goto!)));
+
+  // ---------- choix à valider ----------
+  const decs = $$('[data-dec]') as HTMLFormElement[];
+  const left = () => {
+    const n = decs.length - Object.keys(me!.picks).length;
+    $('[data-left]').textContent = n ? String(n) : '';
+    $('[data-dec-msg]').textContent = n ? 'Choisissez une option, puis validez. Vous pouvez changer d’avis.' : 'Tout est validé. L’équipe a ce qu’il faut pour la suite.';
+    $('[data-p="vue"] .e-lead').textContent = n > 1 ? `La toiture avance. ${n === 3 ? 'Trois' : 'Deux'} choix vous attendent pour la suite.` : n ? 'La toiture avance. Un choix vous attend pour la suite.' : 'La toiture avance. Tous vos choix sont validés.';
+  };
+  const mark = (f: HTMLFormElement, on: boolean) => { f.classList.toggle('ok', on); f.querySelector('button')!.textContent = on ? 'Choix validé' : 'Valider ce choix'; };
+  decs.forEach((f) => {
+    const id = f.dataset.dec!;
+    f.addEventListener('submit', (e) => { e.preventDefault(); me!.picks[id] = new FormData(f).get(id) as string; save(); mark(f, true); left(); toast(`${me!.picks[id]} : c’est noté.`); });
+    f.addEventListener('change', () => { delete me!.picks[id]; save(); mark(f, false); left(); });
+  });
+
+  // ---------- entrée et sortie ----------
+  const enter = () => {
+    me ??= { name: '', kind: 'Villa', city: 'Cocody', picks: {} };
+    save();
+    $('[data-hello]').textContent = me.name ? `Bonjour ${me.name}` : 'Bonjour';
+    $('[data-who]').textContent = me.name || 'Visiteur'; $('[data-ini]').textContent = (me.name || 'V')[0].toUpperCase();
+    $('[data-proj]').textContent = `${me.kind}, ${me.city}`;
+    decs.forEach((f) => { const v = me!.picks[f.dataset.dec!]; f.querySelectorAll<HTMLInputElement>('input').forEach((i, k) => { i.checked = v ? i.value === v : k === 0; }); mark(f, !!v); });
+    left();
+    gate.hidden = true; dash.hidden = false;
+    const h = location.hash.slice(1);
+    tab($$('[data-p]').some((p) => p.dataset.p === h) ? h : 'vue');
+    dispatchEvent(new Event('nav-sync'));
+    const house = $('[data-p="vue"] .hs'), pct = $('[data-pct]');
+    if (reduce) { house.dataset.stage = '5'; pct.textContent = '62'; return; }
+    house.dataset.stage = '0';
+    for (let k = 1; k <= 5; k++) setTimeout(() => { house.dataset.stage = String(k); }, 200 + k * 420);
+    for (let k = 0; k <= 31; k++) setTimeout(() => { pct.textContent = String(k * 2); }, 300 + k * 55);
+  };
+  $('[data-logout]').addEventListener('click', () => {
+    try { localStorage.removeItem(KEY); } catch {}
+    me = null; dash.hidden = true; gate.hidden = false; step(0); history.replaceState(null, '', location.pathname); top0(); dispatchEvent(new Event('nav-sync'));
+  });
+  $('[data-demo]').addEventListener('click', enter);
+
+  // ---------- création de compte ----------
+  const nf = $<HTMLFormElement>('[data-new]'), of = $<HTMLFormElement>('[data-old]');
+  let s = 0;
+  const step = (n: number) => {
+    s = n;
+    nf.querySelectorAll<HTMLElement>('.g-step').forEach((e) => e.classList.toggle('on', +e.dataset.s! === n));
+    $('[data-back]').hidden = n === 0;
+    $('[data-next]').textContent = n === 2 ? 'Entrer dans mon espace' : n === 1 ? 'Créer mon compte' : 'Continuer';
+    $('.g-house .hs').dataset.stage = String([1, 3, 6][n]);
+  };
+  $('[data-back]').addEventListener('click', () => step(s - 1));
+  nf.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const d = new FormData(nf), name = String(d.get('name')).trim(), err = $('[data-err]');
+    if (s === 0) { err.textContent = name ? '' : 'Indiquez votre prénom pour continuer.'; if (name) step(1); else $('#n-name').focus(); return; }
+    if (s === 1) {
+      me = { name, kind: String(d.get('kind')), city: String(d.get('city')), picks: {} };
+      $('[data-p-name]').textContent = name; $('[data-p-proj]').textContent = `${me.kind}, ${me.city}`;
+      step(2); return;
+    }
+    enter();
+  });
+  $$('[data-g]').forEach((b) => b.addEventListener('click', () => {
+    $$('[data-g]').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+    nf.hidden = b.dataset.g !== 'new'; of.hidden = b.dataset.g !== 'old';
+  }));
+  of.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const d = new FormData(of);
+    if (String(d.get('code')).trim().toUpperCase() === 'AME-2026-0142' && String(d.get('pin')).trim() === '2026') enter();
+    else $('[data-msg]').textContent = 'Code ou accès incorrect. Essayez les codes indiqués ci-dessous.';
+  });
+
+  // ---------- photos, documents, messages ----------
+  const dlg = $<HTMLDialogElement>('[data-zoom-dlg]');
+  $$('[data-zoom]').forEach((b) => b.addEventListener('click', () => { const i = dlg.querySelector('img')!; i.src = b.dataset.zoom!; i.alt = b.querySelector('img')!.alt; dlg.showModal(); }));
+  dlg.addEventListener('click', (e) => { if (e.target !== dlg.querySelector('img')) dlg.close(); });
+  $$('[data-doc]').forEach((b) => b.addEventListener('click', () => toast(`${b.dataset.doc} : disponible dans la version finale.`)));
+  const say = (who: string, t: string) => { const l = $('[data-thread]'), d = document.createElement('div'), p = document.createElement('p'); d.className = who; if (who === 'them') { const b = document.createElement('b'); b.textContent = 'Réponse automatique (exemple)'; d.append(b); } p.textContent = t; d.append(p); l.append(d); l.scrollTop = l.scrollHeight; };
+  $<HTMLFormElement>('[data-msg-form]').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const i = $<HTMLInputElement>('[data-msg-form] input'); if (!i.value.trim()) return;
+    say('me', i.value.trim()); i.value = '';
+    setTimeout(() => say('them', 'Ceci est une démonstration : votre message n’a pas été envoyé.'), 900);
+  });
+
+  if (new URLSearchParams(location.search).has('demo') || me || location.hash === '#carnet') enter();
+</script>

@@ -1,0 +1,89 @@
+---
+// Maison dessinée au trait, qui se construit étape par étape (SVG, aucun poids).
+// data-stage de 0 à 6 : terrain, esquisse, structure, permis, construction, livraison.
+// Utilisée par la méthode (accueil), l'espace client et son aperçu.
+interface Props { stage?: number; class?: string; label?: string }
+const { stage = 6, class: cls = '', label = 'Dessin d’une maison qui se construit étape par étape' } = Astro.props;
+---
+<svg class:list={['hs', cls]} data-stage={stage} viewBox="0 0 600 440" role="img" aria-label={label}>
+  <!-- grue, visible pendant les travaux -->
+  <g class="g only5">
+    <path class="ln" pathLength="1" d="M516 380V52M530 380V52M516 52H530M516 380L530 350L516 320L530 290L516 260L530 230L516 200L530 170L516 140L530 110L516 80L530 52" />
+    <path class="ln" pathLength="1" d="M556 62H300M556 52H300M523 26L300 52M523 26L556 52M523 26V52" />
+    <g class="hook"><path class="ln2" d="M352 62V112" /><path class="gold" d="M334 112H370V122H334Z" /></g>
+  </g>
+  <!-- terrain -->
+  <g class="g s1">
+    <path class="ln" pathLength="1" d="M20 380H580" />
+    <path class="hatch" d="M40 380l-10 12M80 380l-10 12M120 380l-10 12M160 380l-10 12M200 380l-10 12M240 380l-10 12M280 380l-10 12M320 380l-10 12M360 380l-10 12M400 380l-10 12M440 380l-10 12M480 380l-10 12M520 380l-10 12M560 380l-10 12" />
+    <path class="gl" pathLength="1" d="M130 380V356M470 380V356M130 362H470" />
+  </g>
+  <g class="g only1 pin"><path class="gold" d="M300 330c-22-26-32-40-32-56a32 32 0 0 1 64 0c0 16-10 30-32 56Z" /><circle cx="300" cy="273" r="11" class="void" /></g>
+  <!-- esquisse -->
+  <g class="g s2 to4">
+    <path class="dash" d="M140 380V270H460V380M200 270V160H420V270M184 160V148H436V160ZM128 270V258H472V270Z" />
+    <path class="dash thin" d="M110 270H490M170 160H450M140 130V410M460 130V410" />
+  </g>
+  <!-- structure -->
+  <g class="g s3">
+    <path class="col" d="M140 270H148V380H140ZM220 270H228V380H220ZM300 270H308V380H300ZM380 270H388V380H380ZM452 270H460V380H452ZM200 160H208V258H200ZM306 160H314V258H306ZM412 160H420V258H412Z" />
+    <path class="col" d="M128 258H472V270H128ZM184 148H436V160H184Z" />
+  </g>
+  <g class="g s3 to4">
+    <path class="gl" pathLength="1" d="M140 412H460M140 405V419M300 405V419M460 405V419M100 380V148M93 380H107M93 264H107M93 148H107" />
+  </g>
+  <!-- permis -->
+  <g class="g s4 to5">
+    <path class="ln" pathLength="1" d="M42 380V306M88 380V306" /><path class="card" d="M28 246H102V312H28Z" />
+    <path class="ln2" d="M38 260H74M38 271H64" /><circle cx="82" cy="292" r="13" class="gold" /><path class="tick" d="M76 292l4.5 5L89 287" />
+  </g>
+  <!-- construction : murs -->
+  <g class="g s5 walls">
+    <path class="wall" d="M148 270H452V380H148Z" /><path class="wall up" d="M208 160H412V258H208Z" />
+    <path class="brick only5" d="M148 292H220M148 314H220M148 336H220M148 358H220M172 270V292M196 292V314M172 314V336M196 336V358M172 358V380M388 292H452M388 314H452M388 336H452M388 358H452M420 270V292M404 292V314M436 292V314M420 314V336M404 336V358M436 336V358" />
+    <path class="open" d="M236 292H292V350H236ZM322 296H366V380H322ZM226 180H290V240H226ZM330 180H394V240H330Z" />
+    <path class="col" d="M128 258H472V270H128ZM184 148H436V160H184Z" />
+  </g>
+  <!-- livraison -->
+  <g class="g s6">
+    <path class="lit" d="M236 292H292V350H236ZM226 180H290V240H226ZM330 180H394V240H330Z" />
+    <path class="frame" d="M264 292V350M258 180V240M362 180V240M236 292H292V350H236ZM226 180H290V240H226ZM330 180H394V240H330Z" />
+    <path class="door" d="M322 296H366V380H322Z" /><circle cx="358" cy="340" r="3" class="gold" />
+    <path class="gl" pathLength="1" d="M208 250H412M208 238V258M242 242V258M276 242V258M310 242V258M344 242V258M378 242V258M412 238V258" />
+    <path class="green" d="M528 380c-2-40 2-72 8-98l5 1c-4 28-5 58-4 97Z" />
+    <path class="green" d="M540 284c-26-22-48-16-60 2 22-6 42-4 60-2ZM540 284c-14-32-36-38-54-28 24 4 40 14 54 28ZM540 284c6-34 26-44 46-36-22 6-36 18-46 36ZM540 284c22-14 42-8 50 10-18-8-34-10-50-10Z" />
+    <path class="green" d="M396 380c0-20 12-26 20-18 6-12 24-8 24 6 10 0 12 12 12 12Z" />
+    <circle class="sun" cx="96" cy="96" r="26" />
+  </g>
+</svg>
+
+<style is:global>
+  .hs { --ink: #13233b; --ho: #b8862f; --wallc: #fff; --bg: #f4f2ee; display: block; width: 100%; height: auto; overflow: visible; }
+  .hs path, .hs circle { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+  .hs .g { opacity: 0; transform: translateY(10px); transition: opacity .5s, transform .7s cubic-bezier(.22,1,.36,1); }
+  .hs .ln { stroke: var(--ink); stroke-width: 1.6; } .hs .ln2 { stroke: var(--ink); stroke-width: 1.6; }
+  .hs .gl { stroke: var(--ho); stroke-width: 1.6; }
+  .hs .ln, .hs .gl { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1) .1s; }
+  .hs .hatch { stroke: var(--ink); opacity: .35; }
+  .hs .dash { stroke: var(--ink); stroke-width: 1.6; stroke-dasharray: 7 6; } .hs .dash.thin { stroke-width: 1; opacity: .35; }
+  .hs .col { fill: var(--ink); } .hs .wall { fill: var(--wallc); stroke: var(--ink); stroke-width: 1.6; }
+  .hs .open { fill: var(--bg); stroke: var(--ink); stroke-width: 1.4; } .hs .brick { stroke: var(--ink); opacity: .3; }
+  .hs .gold { fill: var(--signal); stroke: none; } .hs circle.gold { fill: var(--signal); }
+  .hs .void { fill: var(--bg); } .hs .card { fill: var(--wallc); stroke: var(--ink); stroke-width: 1.6; } .hs .tick { stroke: var(--ink); stroke-width: 2.4; }
+  .hs .lit { fill: #ffd68f; } .hs .frame { stroke: var(--ink); stroke-width: 2; } .hs .door { fill: var(--ho); stroke: var(--ink); stroke-width: 1.6; }
+  .hs .green { fill: #4e8a68; } .hs circle.sun { fill: var(--signal); }
+  .hs .hook { animation: hs-hook 6s ease-in-out infinite alternate; }
+  @keyframes hs-hook { from { transform: translateX(-24px); } to { transform: translateX(112px); } }
+  /* ce qui est visible à chaque étape */
+  .hs:not([data-stage='0']) .s1, .hs[data-stage='1'] .only1,
+  .hs:is([data-stage='2'], [data-stage='3'], [data-stage='4']) .s2,
+  .hs:is([data-stage='3'], [data-stage='4'], [data-stage='5'], [data-stage='6']) .s3:not(.to4),
+  .hs:is([data-stage='3'], [data-stage='4']) .s3,
+  .hs:is([data-stage='4'], [data-stage='5']) .s4,
+  .hs:is([data-stage='5'], [data-stage='6']) .s5, .hs[data-stage='5'] .only5, .hs[data-stage='6'] .s6 { opacity: 1; transform: none; }
+  .hs:not([data-stage='0']) .s1 :is(.ln, .gl), .hs:is([data-stage='3'], [data-stage='4']) .s3 .gl,
+  .hs:is([data-stage='4'], [data-stage='5']) .s4 .ln, .hs[data-stage='5'] .only5 .ln, .hs[data-stage='6'] .s6 .gl { stroke-dashoffset: 0; }
+  .hs .brick { transition: opacity .4s; } .hs:not([data-stage='5']) .brick { opacity: 0; } .hs[data-stage='5'] .brick { opacity: .3; }
+  .hs.on-dark { --ink: #dfe7f3; --ho: #eaab51; --wallc: #14243c; --bg: #0a1525; }
+  @media (prefers-reduced-motion: reduce) { .hs .g, .hs .ln, .hs .gl { transition: none; } .hs .hook { animation: none; } }
+</style>

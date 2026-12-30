@@ -15,8 +15,11 @@ const path = Astro.url.pathname;
     </nav>
 
     <div class="actions">
-      <a href="/suivi" class="track hide-mobile" title="Espace client — suivi de chantier">
-        <span class="dot live"></span> Suivi chantier
+      <button type="button" class="find" data-search-open aria-label="Rechercher sur le site" title="Rechercher (Ctrl + K)">
+        <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="8.6" cy="8.6" r="5.6" /><path d="M13 13l4.4 4.4" /></svg>
+      </button>
+      <a href="/espace-client" class="track hide-mobile" title="Espace client : suivez votre chantier" aria-label="Espace client">
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="6.6" r="3.6" /><path d="M3 17.6c.7-3.7 3.4-5.4 7-5.4s6.3 1.7 7 5.4" stroke-linecap="round" /></svg> Espace client
       </a>
       <span class="sep hide-mobile" aria-hidden="true"></span>
       <a href="/devis" class="btn small signal hide-mobile">Devis gratuit</a>
@@ -25,12 +28,13 @@ const path = Astro.url.pathname;
       </button>
     </div>
   </div>
+  <i class="bar" data-nav-bar aria-hidden="true"></i>
 </header>
 
 <div class="menu" id="site-menu" data-menu data-lenis-prevent aria-hidden="true">
   <div class="menu-grid wrap">
     <nav class="menu-links">
-      {[{ href: '/', label: 'Accueil' }, ...NAV, { href: '/devis', label: 'Devis' }, { href: '/rendez-vous', label: 'Rendez-vous' }, { href: '/suivi', label: 'Suivi chantier' }, { href: '/contact', label: 'Contact' }].map((n, i) => (
+      {[{ href: '/', label: 'Accueil' }, ...NAV, { href: '/devis', label: 'Devis' }, { href: '/rendez-vous', label: 'Rendez-vous' }, { href: '/espace-client', label: 'Espace client' }, { href: '/contact', label: 'Contact' }].map((n, i) => (
         <a href={n.href} style={`--i:${i}`}>{n.label}</a>
       ))}
     </nav>
@@ -45,7 +49,7 @@ const path = Astro.url.pathname;
 
 <style>
   .nav { position: fixed; inset: 0 0 auto 0; z-index: 90; height: var(--nav-h); transition: background .5s var(--ease), border-color .5s; border-bottom: 1px solid transparent; }
-  .nav.scrolled { background: rgba(0,0,0,.72); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px); border-bottom-color: var(--hair-soft); }
+  .nav.scrolled { background: rgba(10,21,37,.8); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px); border-bottom-color: var(--hair-soft); }
   .nav-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-inline: var(--gutter); }
   .brand { height: 40px; display: block; color: #fff; flex: 0 0 auto; position: relative; text-decoration: none; }
   .brand :global(.am-logo) { --lh: 40px; }
@@ -77,6 +81,11 @@ const path = Astro.url.pathname;
   .links a.active { color: #0b0b0d; background: var(--signal); }
   .links a.active::before, .links a.active + a::before, .links a:hover::before, .links a:hover + a::before { opacity: 0; }
   .sep { width: 1px; height: 22px; background: currentColor; opacity: .2; color: #fff; }
+  .bar { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--signal); transform: scaleX(0); transform-origin: left; }
+  .find { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(255,255,255,.18); background: transparent; color: var(--white-mute); cursor: pointer; transition: border-color .3s, color .3s; }
+  .find:hover { border-color: var(--signal); color: var(--signal); }
+  :global(body.nav-light) .find { border-color: rgba(19,35,59,.2); color: #13233b; }
+  :global(html.menu-open body.nav-light) .find { color: #fff; border-color: var(--hair); }
   .actions { display: flex; align-items: center; gap: 16px; }
   .track { font-family: var(--f-semi); font-size: 12px; letter-spacing: 1.2px; text-transform: uppercase; text-decoration: none; display: inline-flex; gap: 8px; align-items: center; color: var(--white-mute); white-space: nowrap; }
   .actions :global(.btn) { white-space: nowrap; }
@@ -98,7 +107,7 @@ const path = Astro.url.pathname;
   .menu-side { display: grid; align-content: start; gap: 16px; }
   .menu-side a.display-md { text-decoration: none; }
 
-  @media (max-width: 1280px) { .actions .track { display: none; } .sep { display: none; } }
+  @media (max-width: 1280px) { .actions .track { font-size: 0; gap: 0; width: 40px; height: 40px; justify-content: center; border: 1px solid currentColor; border-radius: 50%; } .sep { display: none; } .actions { gap: 10px; } }
   @media (max-width: 1180px) {
     .links { display: none; }
     .burger { display: block; }
@@ -123,10 +132,23 @@ const path = Astro.url.pathname;
   const burger = document.querySelector<HTMLButtonElement>('[data-burger]')!;
   const menu = document.querySelector<HTMLElement>('[data-menu]')!;
   // la barre reste toujours visible : elle devient seulement opaque après le haut de page
-  const onScroll = () => {
-    nav.classList.toggle('scrolled', window.scrollY > 40 || document.body.hasAttribute('data-nav-solid'));
+  // et prend la couleur de la section qui passe dessous (claire ou bleu nuit).
+  const bar = nav.querySelector<HTMLElement>('[data-nav-bar]')!;
+  const blocks = [...document.querySelectorAll<HTMLElement>('main > *, .footer')].filter((e) => !/^(SCRIPT|STYLE|DIALOG)$/.test(e.tagName));
+  let raf = 0;
+  const sync = () => {
+    raf = 0;
+    nav.classList.toggle('scrolled', scrollY > 40 || document.body.hasAttribute('data-nav-solid'));
+    const max = document.documentElement.scrollHeight - innerHeight;
+    bar.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`;
+    const y = nav.offsetHeight / 2;
+    const cur = blocks.find((e) => { const r = e.getBoundingClientRect(); return r.height > 0 && r.top <= y && r.bottom > y; });
+    if (cur) document.body.classList.toggle('nav-light', cur.matches('[data-build]') ? !cur.classList.contains('dark') : cur.matches('.light, .paper'));
   };
+  const onScroll = () => { if (!raf) raf = requestAnimationFrame(sync); };
   addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', onScroll);
+  addEventListener('nav-sync', onScroll);
   onScroll();
   const setMenu = (open: boolean) => {
     document.documentElement.classList.toggle('menu-open', open);

@@ -1,7 +1,7 @@
 # AM Engineering : contexte du projet
 
 À lire en premier à chaque reprise. Ce fichier dit où on en est, ce qui est fait et ce qui reste, pour ne pas refaire deux fois le même travail.
-Dernière mise à jour : 20 décembre 2026.
+Dernière mise à jour : 30 décembre 2026.
 
 ## Le projet
 - **Client** : site vitrine d'AM Engineering (le « + » a été abandonné), cabinet BTP, construction et architecture en Côte d'Ivoire. Le fondateur est un ami de l'utilisateur, avec un double diplôme d'architecte et d'ingénieur d'État.
@@ -26,7 +26,7 @@ Dernière mise à jour : 20 décembre 2026.
 - **Visite** :
   - `/visite` : visite 360° en photos réelles
   - `/visite/maquette` : ancienne maquette 3D, mise de côté
-- **Formulaires et outils** : `/devis`, `/rendez-vous`, `/suivi` (démo : AME-2026-0142 / PIN 2026), `/outils`, `/contact`, `/avis`
+- **Formulaires et outils** : `/devis`, `/rendez-vous`, `/espace-client` (démo : AME-2026-0142 / 2026 ; `/suivi` y redirige), `/outils`, `/contact`, `/avis`
 - **Pages légales et institutionnelles** : `/a-propos`, `/mentions-legales`, `/confidentialite`, `404`
 
 ## Fait
@@ -167,12 +167,8 @@ Dernière mise à jour : 20 décembre 2026.
 
 ## Hero 3D : plus de défilement bloqué (20/12/2026)
 - **Retour du client** : devoir défiler jusqu'au bout de l'animation (section de 1800vh) avant de voir la suite gâche l'expérience de ceux qui passent vite.
-- **Trois propositions à comparer**, choisies par l'adresse `?hero=…` (script en ligne juste avant `.build`, qui pose `html[data-hero]`) :
-  - `?hero=chapitres` (**par défaut**) et `?hero=video` : l'animation se joue seule comme une vidéo, le hero ne fait qu'un écran et la page défile librement. Pause automatique quand le hero sort de l'écran ou que l'onglet est caché, reprise au même endroit au retour. Mouvement réduit : maison terminée affichée directement. La barre d'étapes et le bouton pause ont été **retirés à la demande de l'utilisateur** (20/12) : ces deux modes sont donc identiques pour l'instant.
-  - `?hero=fond` (proposition du client) : la 3D est fixée derrière toute la page et avance avec le défilement jusqu'aux réalisations ; les sections deviennent translucides (84 à 86 %). Textes, compteurs et rideau du chantier masqués.
-  - `?hero=defilement` : l'ancienne version (section de 1800vh), gardée pour comparaison.
-- **Durées du lecteur** (`index.astro`) : titre 3,2 s, chantier 46 s, « À votre tour » 2,6 s, rideau vers la photo 2,4 s. Le rideau se déclenche donc au temps dans ces modes.
-- Une fois le mode choisi par le client, on pourra supprimer les autres.
+- **Mode retenu par le client (30/12)** : l'animation se joue seule comme une vidéo, le hero tient dans un écran et la page défile librement. Pause automatique hors écran ou onglet caché. Mouvement réduit : maison terminée affichée directement. Les modes `?hero=video`, `fond` et `defilement` ont été supprimés du code.
+- **Durées du lecteur** (`index.astro`) : titre 4,6 s, chantier 46 s, « À votre tour » 2,6 s, rideau vers la photo 2,4 s. Le rideau se déclenche donc au temps dans ces modes.
 
 ## Hero 3D : fluidité (20/12/2026)
 - **Cause des blocages de quelques secondes** : des shaders recompilés en pleine animation. Mesuré : 25 recompilations, dont 12 à 13 d'un coup à la tombée de la nuit, quand les phares de la voiture et la lumière de la piscine apparaissaient avec leur groupe (Three.js recompile tous les matériaux éclairés si le nombre de lumières change). Aussi : la bascule « translucide » de « Sous la peau », la qualité adaptative qui coupait les ombres (recompilation de tout) et des géométries envoyées au GPU à leur première apparition.
@@ -206,6 +202,23 @@ Dernière mise à jour : 20 décembre 2026.
 - Affiché une fois par session (`sessionStorage` `am-loader`). Ajouter `?loader` à l'adresse pour le revoir (démo au client).
 - Défilement bloqué pendant le chargement (`html.am-loading`, `__lenis.stop()`). À la fin, `body.loaded` déclenche l'apparition des titres du hero de l'accueil.
 - Images légères dédiées et préchargées : `public/logo/loader-mark.webp`, `public/logo/loader-text.webp`. Mouvement réduit : version courte en fondu.
+
+## Améliorations et nouveautés (30/12/2026, demande du client)
+Le client voulait voir des améliorations dans toutes les sections de l'accueil. L'utilisateur a laissé le choix libre.
+- **Couleurs** : le noir pur devient un bleu nuit profond (`--night` dans `global.css`), le texte des sections claires passe en bleu nuit. La carte reste noire (demande de l'utilisateur).
+- **Accueil, un composant par section** : `Launcher`, `Film`, `Lab`, `ClientSpace`, `Works`, `Method`, `Engagement`, `Team`, et `House.astro` (maison au trait, `data-stage` de 0 à 6, réutilisée partout).
+- **Améliorations** :
+  - titre du hero qui change de mot (liste `words` dans `index.astro`, seulement des mots féminins à cause de « on **la** bâtit ») ;
+  - menu qui prend la couleur de la section dessous, trait or de progression ; bandeau cookies réduit, affiché après le premier défilement ou 15 s ;
+  - vraies photos de chantier dans « L'entreprise » et « Notre engagement » ;
+  - laboratoire en tuiles animées ; réalisations en panneaux qui s'ouvrent, **sans défilement épinglé** ; méthode avec la maison qui se dessine ; équipe en 11 silhouettes, sans nom ni photo ; ville au trait dans le pied de page.
+- **Nouveautés** :
+  - lanceur de projet sous le hero (`--launch-h` lui réserve la place), qui ouvre `/devis` prérempli (`type`, `s`, `f`, `c`, `st`) ;
+  - film du chantier : photos et textes tirés des `steps` de `projects.ts` ;
+  - budget express, calculé par `estimate.ts` (ratios indicatifs, **à calibrer avec les vrais prix du cabinet**) ;
+  - espace client `/espace-client` ; heure d'Abidjan et de la ville du client à l'étranger ;
+  - recherche rapide (`Search.astro`, loupe, Ctrl + K ou « / ») ; transitions entre les pages en CSS (`@view-transition`).
+- **Espace client : c'est une démonstration.** Aucun compte réel, rien n'est envoyé, le prénom et les choix restent dans le navigateur (`localStorage`, clé `am-client-demo`). Aucun mot de passe n'est demandé à la création. Pour de vrais comptes, il faut : un service de comptes et une base de données (par exemple Supabase), l'envoi de SMS ou d'e-mails, un écran où l'équipe saisit photos, étapes et documents, et une politique de confidentialité adaptée.
 
 ## À faire plus tard (demandé par l'utilisateur)
 - **Maquette 3D** (`/visite/maquette`) : on la laisse telle quelle pour l'instant, à retravailler plus tard.

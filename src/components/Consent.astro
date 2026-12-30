@@ -6,7 +6,7 @@
 <div class="consent" data-consent hidden role="dialog" aria-live="polite" aria-label="Préférences de confidentialité">
   <div class="c-main">
     <p class="eyebrow">Confidentialité</p>
-    <p class="c-text">Nous utilisons des traceurs pour faire fonctionner le site, mesurer son audience et améliorer votre expérience. Vous choisissez. <a href="/confidentialite" class="link">En savoir plus</a></p>
+    <p class="c-text">Cookies : le nécessaire pour le site, le reste seulement si vous êtes d’accord. <a href="/confidentialite" class="link">En savoir plus</a></p>
     <div class="c-prefs" data-prefs hidden>
       <label class="check"><input type="checkbox" checked disabled /> <span><strong>Essentiels</strong> — navigation, sécurité, formulaires. Toujours actifs.</span></label>
       <label class="check"><input type="checkbox" data-c="analytics" /> <span><strong>Mesure d'audience</strong> — statistiques anonymisées.</span></label>
@@ -22,12 +22,14 @@
 </div>
 
 <style>
-  .consent { position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 120; max-width: 980px; margin-inline: auto; background: rgba(10,10,10,.94); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid var(--hair); border-radius: var(--r-sm); padding: 22px 24px; display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: end; animation: up .8s var(--ease) both; }
+  .consent { position: fixed; left: 16px; bottom: 16px; z-index: 120; width: min(400px, 100vw - 32px); background: rgba(14,27,47,.95); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid var(--hair); border-radius: var(--r-sm); padding: 16px 18px; display: grid; gap: 14px; animation: up .8s var(--ease) both; }
   @keyframes up { from { transform: translateY(30px); opacity: 0; } }
-  .c-text { margin: 6px 0 0; font-size: 14px; color: var(--white-mute); line-height: 1.6; }
+  .c-text { margin: 6px 0 0; font-size: 13px; color: var(--white-mute); line-height: 1.5; }
+  .c-actions .btn { flex: 1 1 auto; min-height: 36px; padding: 10px 12px; font-size: 11px; letter-spacing: 1px; }
+  .c-main .eyebrow { display: none; }
   .c-prefs { display: grid; gap: 12px; margin-top: 16px; }
-  .c-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
-  @media (max-width: 760px) { .consent { grid-template-columns: 1fr; } .c-actions { justify-content: stretch; } .c-actions .btn { flex: 1; } }
+  .c-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  @media (max-width: 760px) { .c-actions { flex-wrap: nowrap; gap: 6px; } .c-actions .btn { padding: 10px 6px; font-size: 11px; letter-spacing: .2px; text-transform: none; white-space: nowrap; } }
 </style>
 
 <script>
@@ -43,7 +45,14 @@
   let stored: any = null;
   try { stored = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch {}
   (window as any).__consent = stored || { analytics: false, personalization: false, marketing: false };
-  if (!stored) setTimeout(() => (box.hidden = false), 2200);
+  // aucun traceur n'est posé avant le choix : on laisse d'abord voir le premier écran
+  if (!stored) {
+    let shown = false;
+    const show = () => { if (shown) return; shown = true; removeEventListener('scroll', onS); if (!localStorage.getItem(KEY)) box.hidden = false; };
+    const onS = () => { if (scrollY > innerHeight * 0.6) show(); };
+    addEventListener('scroll', onS, { passive: true });
+    setTimeout(show, 15000);
+  }
   const all = (v: boolean) => ({ analytics: v, personalization: v, marketing: v });
   box.querySelector('[data-c-accept]')!.addEventListener('click', () => save(all(true)));
   box.querySelector('[data-c-refuse]')!.addEventListener('click', () => save(all(false)));

@@ -1,0 +1,132 @@
+---
+// Recherche rapide dans tout le site (bouton loupe du menu, Ctrl/Cmd + K, ou « / »).
+import { SERVICES, FAQ, SITE, waLink } from '../data/site';
+import { PROJECTS } from '../data/projects';
+type Item = { t: string; d: string; h: string; g: string; k?: string };
+const items: Item[] = [
+  { g: 'Pages', t: 'Demander un devis', d: 'Estimation en direct, puis devis détaillé', h: '/devis', k: 'prix tarif cout budget estimation' },
+  { g: 'Pages', t: 'Espace client', d: 'Suivre mon chantier, créer mon compte', h: '/espace-client', k: 'suivi connexion compte photos avancement documents' },
+  { g: 'Pages', t: 'Réalisations', d: 'Chantiers et études', h: '/realisations', k: 'projets portfolio references photos' },
+  { g: 'Pages', t: 'Simulateur 3D', d: 'Composer sa maison et voir le prix', h: '/configurateur', k: 'maquette configurateur villa' },
+  { g: 'Pages', t: 'Visite immersive', d: 'Une maison en photos à 360°', h: '/visite', k: 'vr casque panorama' },
+  { g: 'Pages', t: 'Prendre rendez-vous', d: 'Choisir un créneau', h: '/rendez-vous', k: 'rdv appel visio' },
+  { g: 'Pages', t: 'L’entreprise', d: 'Équipe, valeurs, méthode', h: '/a-propos', k: 'equipe qui sommes nous a propos' },
+  { g: 'Pages', t: 'Contact', d: SITE.phone, h: '/contact', k: 'telephone adresse message' },
+  { g: 'Outils', t: 'Calculateur de matériaux', d: 'Ciment, sable, gravier, agglos, aciers', h: '/outils#materiaux', k: 'beton sac quantite' },
+  { g: 'Outils', t: 'Planning et saisons des pluies', d: 'Caler son chantier sur la météo', h: '/outils#planning', k: 'calendrier delai' },
+  { g: 'Outils', t: 'Simulateur de crédit', d: 'Mensualités et financement', h: '/outils#financement', k: 'banque pret' },
+  ...SERVICES.map((s) => ({ g: 'Expertises', t: s.title, d: s.short, h: `/services/${s.slug}`, k: s.prestations.join(' ') })),
+  ...PROJECTS.map((p) => ({ g: 'Réalisations', t: p.title, d: [p.category, p.place].filter(Boolean).join(' · '), h: `/realisations/${p.slug}` })),
+  ...FAQ.map((f) => ({ g: 'Questions', t: f.q, d: f.a, h: '/#faq', k: '' })),
+  { g: 'Contact', t: 'Écrire sur WhatsApp', d: SITE.mobile, h: waLink(), k: 'message' },
+];
+---
+<dialog class="sr" data-search aria-label="Recherche sur le site" data-lenis-prevent>
+  <div class="sr-in">
+    <label class="sr-top">
+      <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="8.6" cy="8.6" r="5.6" /><path d="M13 13l4.4 4.4" /></svg>
+      <input type="search" placeholder="Que cherchez-vous ? Piscine, permis, devis…" autocomplete="off" spellcheck="false" data-q aria-label="Rechercher" />
+      <button type="button" data-x aria-label="Fermer la recherche">Fermer</button>
+    </label>
+    <div class="sr-list" data-list role="listbox" aria-label="Résultats"></div>
+    <p class="sr-foot"><kbd>↑</kbd><kbd>↓</kbd> choisir <kbd>Entrée</kbd> ouvrir <kbd>Ctrl</kbd><kbd>K</kbd> rechercher</p>
+  </div>
+</dialog>
+<script type="application/json" id="sr-data" is:inline set:html={JSON.stringify(items).replace(/</g, '\\u003c')} />
+
+<style is:global>
+  .sr { margin: 0 auto; top: 12vh; width: min(660px, 100vw - 24px); max-height: 76vh; padding: 0; border: 0; border-radius: 18px; background: #fff; color: #13233b; overflow: hidden; box-shadow: 0 40px 100px -30px rgba(10,21,37,.7); }
+  .sr[open] { animation: sr-in .32s cubic-bezier(.22,1,.36,1); }
+  .sr::backdrop { background: rgba(10,21,37,.62); backdrop-filter: blur(5px); }
+  @keyframes sr-in { from { opacity: 0; transform: translateY(-18px) scale(.97); } }
+  .sr-in { display: flex; flex-direction: column; max-height: 76vh; }
+  .sr-top { display: flex; align-items: center; gap: 14px; padding: 6px 12px 6px 20px; border-bottom: 1px solid #e7e3db; }
+  .sr-top svg { flex: 0 0 auto; color: #8f6420; }
+  .sr-top input { flex: 1; min-width: 0; height: 56px; border: 0; background: none; font-size: 18px; color: #13233b; outline: none; }
+  .sr-top input::placeholder { color: #6b7687; } .sr-top input::-webkit-search-cancel-button { display: none; }
+  .sr-top button { border: 0; background: #f4f2ee; color: #33425a; border-radius: 20px; padding: 9px 14px; font-size: 13px; cursor: pointer; }
+  .sr-list { overflow-y: auto; padding: 8px; overscroll-behavior: contain; }
+  .sr-g { margin: 12px 12px 6px; font-family: var(--f-semi); font-weight: 600; font-size: 13px; color: #8f6420; }
+  .sr-i { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; align-items: center; padding: 10px 12px; border-radius: 10px; text-decoration: none; color: inherit; }
+  .sr-i b { font-weight: 500; font-size: 16px; } .sr-i small { grid-column: 1; font-size: 13.5px; color: #5f6b7f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sr-i i { grid-row: 1 / 3; grid-column: 2; font-style: normal; color: #8f6420; opacity: 0; transform: translateX(-6px); transition: .2s; }
+  .sr-i[aria-selected='true'] { background: #f4f2ee; } .sr-i[aria-selected='true'] i { opacity: 1; transform: none; }
+  .sr-i mark { background: rgba(234,171,81,.4); color: inherit; border-radius: 2px; }
+  .sr-none { padding: 26px 14px; margin: 0; color: #33425a; } .sr-none a { color: #8f6420; }
+  .sr-foot { margin: 0; padding: 10px 20px; border-top: 1px solid #e7e3db; font-size: 12.5px; color: #5f6b7f; }
+  .sr-foot kbd { font: inherit; border: 1px solid #d8d3ca; border-radius: 5px; padding: 1px 6px; margin: 0 2px 0 8px; } .sr-foot kbd + kbd { margin-left: 0; }
+  @media (max-width: 760px) { .sr { top: 10px; } .sr-foot { display: none; } .sr-top input { font-size: 16px; } }
+  @media (prefers-reduced-motion: reduce) { .sr[open] { animation: none; } }
+</style>
+
+<script>
+  type Item = { t: string; d: string; h: string; g: string; k?: string };
+  const dlg = document.querySelector<HTMLDialogElement>('[data-search]')!;
+  const input = dlg.querySelector<HTMLInputElement>('[data-q]')!;
+  const list = dlg.querySelector<HTMLElement>('[data-list]')!;
+  const items: Item[] = JSON.parse(document.getElementById('sr-data')!.textContent!);
+  const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/’/g, "'").toLowerCase();
+  const index = items.map((it) => ({ it, t: norm(it.t), all: norm(`${it.t} ${it.d} ${it.k ?? ''} ${it.g}`) }));
+  let sel = 0;
+  const pick = (i: number) => {
+    const els = [...list.querySelectorAll<HTMLElement>('.sr-i')];
+    if (!els.length) return;
+    sel = (i + els.length) % els.length;
+    els.forEach((e, k) => e.setAttribute('aria-selected', String(k === sel)));
+    els[sel].scrollIntoView({ block: 'nearest' });
+  };
+  const label = (t: string, w: string[]) => {
+    // surligne le premier mot trouvé, sans jamais interpréter le texte comme du HTML
+    const b = document.createElement('b'), n = norm(t);
+    const hit = w.find((x) => n.includes(x));
+    if (!hit || n.length !== t.length) { b.textContent = t; return b; }
+    const i = n.indexOf(hit), m = document.createElement('mark');
+    m.textContent = t.slice(i, i + hit.length);
+    b.append(t.slice(0, i), m, t.slice(i + hit.length));
+    return b;
+  };
+  const render = () => {
+    const words = norm(input.value).split(/\s+/).filter(Boolean);
+    const found = words.length
+      ? index.filter((x) => words.every((w) => x.all.includes(w))).sort((a, b) => Number(words.every((w) => b.t.includes(w))) - Number(words.every((w) => a.t.includes(w)))).slice(0, 12)
+      : index.filter((x) => x.it.g === 'Pages');
+    list.replaceChildren();
+    if (!found.length) {
+      const p = document.createElement('p'); p.className = 'sr-none';
+      p.append('Aucun résultat. ');
+      const a = document.createElement('a'); a.href = '/contact'; a.textContent = 'Posez-nous la question'; p.append(a, '.');
+      list.append(p); return;
+    }
+    [...new Set(found.map((f) => f.it.g))].forEach((g) => {
+      const h = document.createElement('p'); h.className = 'sr-g'; h.textContent = g; list.append(h);
+      found.filter((f) => f.it.g === g).forEach(({ it }) => {
+        const a = document.createElement('a'); a.className = 'sr-i'; a.href = it.h; a.setAttribute('role', 'option');
+        if (it.h.startsWith('http')) { a.target = '_blank'; a.rel = 'noopener'; }
+        const s = document.createElement('small'); s.textContent = it.d;
+        const i = document.createElement('i'); i.textContent = '→';
+        a.append(label(it.t, words), i, s); list.append(a);
+        a.addEventListener('click', () => dlg.close());
+      });
+    });
+    list.querySelectorAll<HTMLElement>('.sr-i').forEach((e, k) => e.addEventListener('pointermove', () => { if (sel !== k) pick(k); }));
+    pick(0);
+  };
+  const lenis = () => (window as any).__lenis;
+  const open = () => { if (dlg.open) return; input.value = ''; render(); dlg.showModal(); lenis()?.stop(); input.focus(); };
+  dlg.addEventListener('close', () => { if (!document.documentElement.classList.contains('menu-open')) lenis()?.start(); });
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  dlg.querySelector('[data-x]')!.addEventListener('click', (e) => { e.preventDefault(); dlg.close(); });
+  input.addEventListener('input', render);
+  dlg.addEventListener('keydown', (e) => {
+    // un champ « search » garde la première pression sur Échap pour se vider : on ferme directement
+    if (e.key === 'Escape') { e.preventDefault(); dlg.close(); return; }
+    if (e.key === 'ArrowDown') { e.preventDefault(); pick(sel + 1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); pick(sel - 1); }
+    else if (e.key === 'Enter' && e.target === input) { e.preventDefault(); list.querySelectorAll<HTMLElement>('.sr-i')[sel]?.click(); }
+  });
+  document.querySelectorAll('[data-search-open]').forEach((b) => b.addEventListener('click', open));
+  addEventListener('keydown', (e) => {
+    const typing = (e.target as HTMLElement).closest?.('input, textarea, select, [contenteditable]');
+    if ((e.key.toLowerCase() === 'k' && (e.ctrlKey || e.metaKey)) || (e.key === '/' && !typing && !document.querySelector('dialog[open]'))) { e.preventDefault(); open(); }
+  });
+</script>

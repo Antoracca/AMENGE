@@ -9,6 +9,21 @@ const socials = [
   { href: SITE.socials.facebook, label: 'Facebook', t: 'fb' },
   { href: SITE.socials.youtube, label: 'YouTube', t: 'yt' },
 ].filter((s) => s.href && s.href !== '#');
+
+// Silhouette de ville dessinée au trait, fenêtres qui s'allument (positions fixes, sans hasard au rendu)
+const rnd = (i: number) => { const v = Math.sin(i * 127.1) * 43758.5453; return v - Math.floor(v); };
+let bx = 0;
+const blocks = Array.from({ length: 26 }, (_, i) => {
+  const w = 34 + Math.round(rnd(i + 1) * 40), h = 34 + Math.round(rnd(i + 40) * 104 * (i % 4 === 1 ? 1.25 : 0.8));
+  const b = { x: bx, w, h, i }; bx += w + (i % 3 === 0 ? 12 : 3); return b;
+});
+const lights = blocks.flatMap((b) => {
+  const out: { x: number; y: number; d: number }[] = [];
+  for (let x = b.x + 8; x < b.x + b.w - 8; x += 11) for (let y = 160 - b.h + 10; y < 148; y += 15) {
+    const r = rnd(x * 3.1 + y * 7.7); if (r > 0.66) out.push({ x, y, d: Math.round(r * 5200 - 3400) });
+  }
+  return out;
+});
 ---
 
 <footer class="footer">
@@ -20,6 +35,12 @@ const socials = [
       <a href="/rendez-vous" class="btn">Prendre rendez-vous</a>
     </div>
   </div>
+
+  <svg class="sky" viewBox={`0 0 ${bx} 162`} preserveAspectRatio="xMidYMax slice" aria-hidden="true" data-reveal="fade">
+    <path class="sky-l" pathLength="1" d={`M0 160${blocks.map((b) => `H${b.x}V${160 - b.h}H${b.x + b.w}V160`).join('')}H${bx}`} />
+    <path class="sky-l" pathLength="1" d="M742 160V14M742 24H676M742 24H842M742 14L690 24M742 14L826 24M820 24V56M732 160V24" />
+    {lights.map((l) => <rect x={l.x} y={l.y} width="5" height="7" style={`--d:${l.d}ms`} />)}
+  </svg>
 
   <div class="cols wrap">
     <div class="col brandcol">
@@ -41,7 +62,7 @@ const socials = [
       <a href="/configurateur">Simulateur 3D</a>
       <a href="/visite">Visite immersive</a>
       <a href="/outils">Outils & calculateurs</a>
-      <a href="/suivi">Suivi de chantier</a>
+      <a href="/espace-client">Espace client</a>
       <a href="/avis">Donner mon avis</a>
       <a href="/a-propos">L’entreprise</a>
     </div>
@@ -61,10 +82,15 @@ const socials = [
 </footer>
 
 <style>
-  .footer { background: #000; border-top: 1px solid var(--hair-soft); position: relative; overflow: hidden; padding-top: clamp(80px, 10vw, 140px); }
+  .footer { background: var(--night); border-top: 1px solid var(--hair-soft); position: relative; overflow: hidden; padding-top: clamp(80px, 10vw, 140px); }
   .cta { display: grid; gap: 32px; padding-bottom: clamp(64px, 8vw, 120px); }
   .big { text-decoration: none; transition: color .4s; }
   .big:hover { color: var(--white-mute); }
+  .sky { display: block; width: 100%; height: clamp(90px, 13vw, 190px); margin-bottom: -1px; }
+  .sky-l { fill: none; stroke: #3a5276; stroke-width: 1.2; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 3s var(--ease); vector-effect: non-scaling-stroke; }
+  .sky rect { fill: var(--signal); opacity: 0; transition: opacity .5s; transition-delay: calc(.7s + var(--d)); }
+  .sky:global(.in) .sky-l { stroke-dashoffset: 0; }
+  .sky:global(.in) rect { opacity: .85; }
   .cols { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.2fr; gap: 40px; padding-block: 56px; border-top: 1px solid var(--hair-soft); }
   .col { display: grid; align-content: start; gap: 12px; font-size: 14px; }
   .col a { text-decoration: none; color: var(--white-mute); transition: color .25s; }
@@ -81,7 +107,7 @@ const socials = [
   .legal { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-block: 24px; border-top: 1px solid var(--hair-soft); font-size: 13px; color: var(--white-mute); }
   .legal a, .linkbtn { color: var(--white-mute); text-decoration: none; background: none; border: 0; padding: 0; cursor: pointer; font-size: 13px; }
   .legal a:hover, .linkbtn:hover { color: #fff; }
-  .giant { font-family: var(--f-display); font-weight: 700; font-size: 15.5vw; line-height: .78; letter-spacing: -0.01em; white-space: nowrap; text-align: center; color: transparent; -webkit-text-stroke: 1px #1c1c21; margin-top: 24px; transform: translateY(14%); user-select: none; }
+  .giant { font-family: var(--f-display); font-weight: 700; font-size: 15.5vw; line-height: .78; letter-spacing: -0.01em; white-space: nowrap; text-align: center; color: transparent; -webkit-text-stroke: 1px #22344f; margin-top: 24px; transform: translateY(14%); user-select: none; }
   .giant span { -webkit-text-stroke: 1px rgba(234,171,81,.45); }
   @media (max-width: 960px) { .cols { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 560px) { .cols { grid-template-columns: 1fr; } }

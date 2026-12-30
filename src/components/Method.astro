@@ -1,0 +1,62 @@
+---
+// Méthode : la maison se dessine au fur et à mesure que l'on lit les étapes.
+import House from './House.astro';
+import { PROCESS } from '../data/site';
+---
+<section class="section paper mt" id="methode" data-method>
+  <div class="wrap mt-grid">
+    <div class="mt-left">
+      <h2 class="display-xl" data-split>Six temps.<br />Zéro zone grise.</h2>
+      <div class="mt-house"><House stage={0} /></div>
+    </div>
+    <ol class="mt-list">
+      {PROCESS.map((s) => <li><button type="button"><b class="display-md">{s.t}</b><span>{s.d}</span></button></li>)}
+    </ol>
+  </div>
+</section>
+<style>
+  .mt-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: clamp(36px, 6vw, 96px); align-items: start; }
+  .mt-left { position: sticky; top: calc(var(--nav-h) + 36px); }
+  .mt-house { margin-top: clamp(20px, 3vw, 40px); max-width: 600px; } .mt-house :global(.hs) { --bg: #fff; max-height: 52vh; }
+  .mt-list { list-style: none; margin: 0; padding: 6vh 0 0; position: relative; }
+  .mt-list li { position: relative; padding-left: 34px; }
+  .mt-list li::before { content: ''; position: absolute; left: 5px; top: 0; bottom: 0; width: 2px; background: #e2e0da; }
+  .mt-list li::after { content: ''; position: absolute; left: 5px; top: 0; bottom: 0; width: 2px; background: var(--signal); transform: scaleY(0); transform-origin: top; transition: transform .5s var(--ease); }
+  .mt-list li:global(.done)::after { transform: none; }
+  .mt-list button { display: grid; gap: 8px; width: 100%; padding: clamp(18px, 2.7vh, 28px) 0; text-align: left; background: none; border: 0; cursor: pointer; color: #13233b; opacity: .42; transition: opacity .4s, transform .5s var(--ease); position: relative; }
+  .mt-list button::before { content: ''; position: absolute; left: -34px; top: clamp(26px, 3.5vh, 36px); width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 2px solid #c9c4b8; z-index: 1; transition: .4s; }
+  .mt-list li:global(.done) button { opacity: .75; } .mt-list li:global(.done) button::before { background: var(--signal); border-color: var(--signal); }
+  .mt-list li:global(.cur) button { opacity: 1; transform: translateX(8px); } .mt-list li:global(.cur) button::before { box-shadow: 0 0 0 7px rgba(234,171,81,.25); left: -42px; }
+  .mt-list span { color: #33425a; max-width: 44ch; font-size: 16.5px; line-height: 1.55; }
+  @media (max-width: 860px) {
+    .mt-grid { grid-template-columns: 1fr; gap: 0; }
+    .mt-left { top: var(--nav-h); background: var(--paper); z-index: 2; padding-bottom: 14px; box-shadow: 0 16px 20px -14px #fff; }
+    .mt-left h2 { font-size: 30px; } .mt-house :global(.hs) { max-height: 30vh; } .mt-house { margin-top: 10px; }
+    .mt-list { padding-top: 24px; } .mt-list button { min-height: 128px; align-content: start; }
+  }
+</style>
+<script>
+  const root = document.querySelector<HTMLElement>('[data-method]')!;
+  const house = root.querySelector<SVGElement>('.hs')!;
+  const lis = [...root.querySelectorAll<HTMLElement>('.mt-list li')];
+  let cur = -1, hold = 0;
+  const set = (n: number) => {
+    if (n === cur) return; cur = n;
+    house.dataset.stage = String(n + 1);
+    lis.forEach((l, k) => { l.classList.toggle('done', k <= n); l.classList.toggle('cur', k === n); });
+  };
+  let raf = 0;
+  const sync = () => {
+    raf = 0; if (Date.now() < hold) return;
+    const line = innerHeight * (innerWidth > 860 ? 0.62 : 0.78);
+    let n = -1; lis.forEach((l, k) => { if (l.getBoundingClientRect().top < line) n = k; });
+    set(n);
+  };
+  addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(sync); }, { passive: true });
+  lis.forEach((l, k) => {
+    const go = () => { hold = Date.now() + 900; set(k); };
+    l.addEventListener('click', go);
+    l.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') go(); });
+  });
+  sync();
+</script>

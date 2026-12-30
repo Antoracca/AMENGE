@@ -1,0 +1,138 @@
+---
+// Laboratoire AM : chaque tuile montre l'outil en action. Le budget express est utilisable sur place.
+import { STANDING } from '../scripts/estimate';
+const rain = [1, 2, 4, 6, 9, 10, 6, 2, 3, 6, 5, 3]; // allure des saisons des pluies dans le sud (voir /outils), pas des mesures
+const months = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+---
+<section class="section light lab" data-lab aria-label="Le laboratoire AM">
+  <div class="wrap">
+    <div class="lab-head">
+      <h2 class="display-xl" data-split>Voir votre projet<br />avant de bâtir.</h2>
+      <p class="lead" data-reveal>Essayez, réglez, comparez. Vous décidez en voyant, pas en espérant.</p>
+    </div>
+    <div class="lab-grid">
+      <form class="tl budget" data-budget data-reveal>
+        <div class="tl-t"><h3>Budget express</h3><p>Déplacez la surface, changez le standing : le prix suit.</p></div>
+        <output class="bx-out"><b class="num" data-r>…</b><span data-sub></span></output>
+        <label class="bx-range"><span>Surface <b data-s-out>200 m²</b></span><input class="range" type="range" name="s" min="60" max="800" step="10" value="200" /></label>
+        <div class="bx-row" role="radiogroup" aria-label="Standing">
+          {Object.entries(STANDING).map(([k, v]) => <label><input type="radio" name="st" value={k} checked={k === 'standard'} /><span>{v.label}</span></label>)}
+        </div>
+        <div class="bx-row" role="radiogroup" aria-label="Niveaux">
+          {[['1', 'Plain-pied'], ['2', 'R+1'], ['3', 'R+2']].map(([k, l]) => <label><input type="radio" name="f" value={k} checked={k === '2'} /><span>{l}</span></label>)}
+        </div>
+        <div class="bx-lots" data-lots></div>
+        <div class="bx-foot"><a class="btn" data-go href="/devis">Demander le devis détaillé</a><small>Ordre de grandeur indicatif, hors terrain.</small></div>
+      </form>
+
+      <a class="tl sim" href="/configurateur" data-reveal data-delay="80">
+        <div class="tl-t"><h3>Simulateur 3D</h3><p>Niveaux, toit, piscine : composez votre maison et regardez-la changer.</p></div>
+        <svg viewBox="0 0 240 200" aria-hidden="true">
+          <path class="so" d="M120 196L12 142 120 88 228 142Z" />
+          {[0, 1, 2].map((k) => <g class={`fl f${k}`}><path class="r" d="M120 172V138L186 105V139Z" /><path class="l" d="M120 172V138L54 105V139Z" /><path class="t" d="M120 138L54 105 120 72 186 105Z" /><path class="w" d="M134 154V141L152 132V145ZM160 141V128L176 120V133ZM106 154V141L88 132V145ZM80 141V128L64 120V133Z" /></g>)}
+        </svg>
+      </a>
+
+      <a class="tl sun" href="/configurateur#soleil" data-reveal data-delay="140">
+        <svg viewBox="0 0 240 130" aria-hidden="true"><path class="arc" d="M20 112A100 92 0 0 1 220 112" /><g class="orb"><circle cx="20" cy="112" r="11" /></g><path class="gr" d="M8 112H232" /><path class="sh" d="M96 112H144L200 124H150Z" /><path class="ho" d="M96 112V84L120 68L144 84V112Z" /></svg>
+        <div class="tl-t"><h3>Héliodon d’Abidjan</h3><p>La course du soleil sur votre façade, heure par heure.</p></div>
+      </a>
+
+      <a class="tl rain" href="/outils#planning" data-reveal data-delay="200">
+        <div class="bars" aria-hidden="true">{rain.map((v, i) => <span class={v > 5 ? 'hot' : ''} style={`--v:${v / 10};--i:${i}`}><i></i>{months[i]}</span>)}</div>
+        <div class="tl-t"><h3>Planning des pluies</h3><p>Un chantier calé sur les saisons, sans fondations sous l’averse.</p></div>
+      </a>
+
+      <a class="tl tour" href="/visite" data-reveal>
+        <span class="pano" aria-hidden="true"></span>
+        <div class="tl-t"><h3>Visite à 360°</h3><p>Entrez dans la maison, pièce par pièce, de jour comme de nuit.</p></div>
+      </a>
+
+      <a class="tl mat" href="/outils#materiaux" data-reveal data-delay="80">
+        <div class="wall" aria-hidden="true">{Array.from({ length: 14 }, (_, i) => <i style={`--i:${i}`}></i>)}</div>
+        <div class="tl-t"><h3>Calcul des matériaux</h3><p>Ciment, agglos, aciers, sable : vos quantités en quelques secondes.</p></div>
+      </a>
+
+      <a class="tl rdv" href="/rendez-vous" data-reveal data-delay="140">
+        <div class="cal" aria-hidden="true">{Array.from({ length: 15 }, (_, i) => <i class={i === 8 ? 'ok' : ''}></i>)}</div>
+        <div class="tl-t"><h3>Rendez-vous</h3><p>Choisissez un créneau, sur place, par téléphone ou en visio.</p></div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .lab-head { display: grid; grid-template-columns: 1fr minmax(0, 380px); gap: 20px 60px; align-items: end; margin-bottom: clamp(32px, 4vw, 56px); }
+  .lab-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(292px, auto); gap: 14px; }
+  .tl { position: relative; overflow: hidden; border-radius: 16px; background: #fff; color: #13233b; text-decoration: none; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+  .tl h3 { margin: 0; font-family: var(--f-display); font-weight: 700; font-size: 27px; line-height: 1.05; } .tl p { margin: 6px 0 0; font-size: 15.5px; line-height: 1.5; color: #4a5568; }
+  a.tl::after { content: '→'; position: absolute; right: 18px; top: 18px; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: #13233b; color: #fff; transform: scale(0); transition: transform .4s var(--ease); z-index: 2; }
+  a.tl:hover::after, a.tl:focus-visible::after { transform: none; }
+  /* budget */
+  .budget { grid-column: span 2; grid-row: span 2; background: #13233b; color: #fff; padding: clamp(22px, 2.6vw, 36px); gap: 20px; } .budget h3 { font-size: 36px; } .budget p { color: #c4cfdf; font-size: 16.5px; }
+  .bx-out { display: grid; gap: 2px; } .bx-out b { font-size: clamp(38px, 4.5vw, 64px); line-height: 1; color: var(--signal); font-weight: 700; white-space: nowrap; } .bx-out span { color: #c4cfdf; font-size: 15px; }
+  .bx-range { display: grid; gap: 14px; font-size: 15px; } .bx-range span { display: flex; justify-content: space-between; } .bx-range b { font-size: 18px; }
+  .budget .range { background: linear-gradient(90deg, var(--signal) var(--p, 20%), #3b4f6e var(--p, 20%)); height: 4px; border-radius: 3px; }
+  .budget .range::-webkit-slider-thumb { width: 26px; height: 26px; background: var(--signal); border-color: #13233b; box-shadow: 0 0 0 2px var(--signal); } .budget .range::-moz-range-thumb { width: 20px; height: 20px; background: var(--signal); border-color: #13233b; box-shadow: 0 0 0 2px var(--signal); }
+  .bx-row { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: #0c182a; }
+  .bx-row label { flex: 1; cursor: pointer; } .bx-row input { position: absolute; opacity: 0; width: 1px; } .bx-row span { display: block; text-align: center; padding: 10px 4px; font-size: 14.5px; border-radius: 9px; color: #c4cfdf; transition: .25s; }
+  .bx-row input:checked + span { background: #fff; color: #13233b; font-weight: 500; } .bx-row input:focus-visible + span { outline: 2px solid var(--signal); }
+  .bx-lots { display: grid; gap: 7px; } .bx-lots :global(div) { display: grid; grid-template-columns: 172px 1fr 62px; gap: 12px; align-items: center; font-size: 14px; color: #c4cfdf; } .bx-lots :global(i) { height: 7px; border-radius: 4px; background: #8fa9cf; transform-origin: left; transform: scaleX(var(--w)); transition: transform .4s var(--ease); } .bx-lots :global(em) { font-style: normal; text-align: right; color: #fff; }
+  .bx-foot { display: flex; align-items: center; gap: 12px 20px; flex-wrap: wrap; } .bx-foot .btn { --b: var(--signal); background: var(--signal); color: #13233b; } .bx-foot .btn::before { background: #fff; } .light .bx-foot .btn:hover { color: #13233b; } .bx-foot small { color: #a9b7cb; font-size: 13.5px; }
+  /* simulateur */
+  .sim { grid-column: span 2; flex-direction: row; align-items: stretch; background: #e9edf4; } .sim .tl-t { max-width: 46%; align-self: end; } .sim svg { position: absolute; right: 2%; top: 0; height: 100%; width: 58%; }
+  .sim .so { fill: #d3dbe7; } .fl { transition: transform .7s var(--ease), opacity .4s; } .fl .r { fill: #a9b7cc; } .fl .l { fill: #fff; } .fl .t { fill: #f6f8fb; stroke: #13233b; stroke-width: 1; } .fl .w { fill: #13233b; }
+  .f1 { transform: translateY(-34px); } .f2 { transform: translateY(-104px); opacity: 0; } .f2 .t { fill: var(--signal); } .sim:hover .f1 { transform: translateY(-36px); } .sim:hover .f2 { transform: translateY(-72px); opacity: 1; }
+  .sim:hover svg { overflow: visible; }
+  /* soleil */
+  .sun { background: #fdeccb; } .sun svg { width: 100%; } .sun .arc { fill: none; stroke: #c98f2f; stroke-width: 1.6; stroke-dasharray: 4 6; } .sun .gr { stroke: #13233b; stroke-width: 2; } .sun .ho { fill: #13233b; } .sun .orb circle { fill: #ef9d28; }
+  .orb { transform-origin: 120px 112px; animation: orb 7s ease-in-out infinite alternate; } @keyframes orb { from { transform: rotate(18deg) scaleY(.96); } to { transform: rotate(162deg); } }
+  .sun .sh { fill: #13233b; opacity: .18; transform-origin: 120px 112px; animation: sh 7s ease-in-out infinite alternate; } @keyframes sh { from { transform: skewX(24deg) scaleX(1); } to { transform: skewX(-66deg) scaleX(1); } }
+  /* pluies */
+  .bars { display: flex; gap: 5px; height: 128px; } .bars span { flex: 1; display: grid; grid-template-rows: 1fr auto; align-items: end; justify-items: center; gap: 6px; font-size: 12px; color: #5f6b7f; } .bars i { width: 100%; height: calc(var(--v) * 100%); border-radius: 3px 3px 0 0; background: #cbd6e6; transform-origin: bottom; transform: scaleY(0); transition: transform .7s var(--ease) calc(var(--i) * 45ms); } .bars .hot i { background: #3e74b8; } .rain:global(.in) .bars i { transform: none; } .rain:hover .bars i { animation: bar .7s var(--ease) calc(var(--i) * 35ms); } @keyframes bar { 40% { transform: scaleY(.55); } }
+  /* visite */
+  .tour { grid-column: span 2; color: #fff; justify-content: flex-end; } .tour p { color: #e8edf5; } .pano { position: absolute; inset: 0; background: url(/pano/veranda-1k.jpg) 0 46% / auto 165%; animation: pano 34s linear infinite alternate; } .tour .tl-t { position: relative; z-index: 1; } .tour::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(0deg, rgba(10,21,37,.85), transparent 70%); } .tour .tl-t { z-index: 2; } .tour::after { background: var(--signal) !important; color: #13233b !important; }
+  @keyframes pano { to { background-position-x: 100%; } }
+  /* matériaux */
+  .mat { background: #ece6da; } .wall { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; height: 124px; align-content: end; } .wall i { grid-column: span 2; height: 26px; border-radius: 2px; background: #9aa1ab; transform: translateY(-60px); opacity: 0; transition: transform .5s cubic-bezier(.3,1.4,.5,1) calc((13 - var(--i)) * 60ms), opacity .2s calc((13 - var(--i)) * 60ms); } .wall i:nth-child(5), .wall i:nth-child(9), .wall i:nth-child(10) { grid-column: span 1; } .wall i:nth-child(3n) { background: #b3b9c1; } .mat:global(.in) .wall i { transform: none; opacity: 1; } .mat:hover .wall i { animation: brick .5s calc((13 - var(--i)) * 35ms); } @keyframes brick { 40% { transform: translateY(-10px); } }
+  /* rendez-vous */
+  .cal { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; } .cal i { aspect-ratio: 1.25; border-radius: 6px; background: #eef0f4; transition: background .3s; } .cal .ok { background: var(--signal); animation: ok 2.8s infinite; } .rdv:hover .cal i:nth-child(even) { background: #dfe4ec; } @keyframes ok { 0%, 60%, 100% { transform: none; } 75% { transform: scale(1.14); } }
+  .lab:not(:global(.live)) :is(.orb, .sh, .pano, .cal .ok) { animation-play-state: paused; }
+  @media (max-width: 1080px) { .lab-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 860px) { .lab-head { grid-template-columns: 1fr; } }
+  @media (max-width: 600px) {
+    .lab-grid { gap: 10px; grid-auto-rows: auto; } .tl { padding: 16px; border-radius: 14px; min-height: 250px; } .tl h3 { font-size: 23px; } .tl p { font-size: 14px; } .budget h3 { font-size: 30px; }
+    .bx-lots :global(div) { grid-template-columns: 132px 1fr 50px; font-size: 13px; gap: 8px; } .bx-row span { font-size: 13px; letter-spacing: 0; } .bars { height: 96px; gap: 3px; } .bars span { font-size: 10px; } .wall { height: 100px; } .wall i { height: 21px; } .sim .tl-t { max-width: 54%; } .sim svg { width: 62%; right: -8%; top: -12%; }
+  }
+  @media (prefers-reduced-motion: reduce) { .wall i, .bars i { transform: none; opacity: 1; } }
+</style>
+
+<script>
+  import { estimate, type Standing } from '../scripts/estimate';
+  const lab = document.querySelector<HTMLElement>('[data-lab]')!;
+  new IntersectionObserver(([e]) => lab.classList.toggle('live', e.isIntersecting)).observe(lab);
+  const form = lab.querySelector<HTMLFormElement>('[data-budget]')!;
+  const $ = (k: string) => form.querySelector<HTMLElement>(`[data-${k}]`)!;
+  const M = (n: number) => (n / 1e6).toLocaleString('fr-FR', { maximumFractionDigits: 0 });
+  // regroupe les lots pour rester lisible d'un coup d'œil
+  const groups: [string, number[]][] = [['Études et fondations', [0, 1]], ['Structure et murs', [2, 3]], ['Toit et ouvertures', [4, 5]], ['Réseaux', [6]], ['Finitions et aléas', [7, 8]]];
+  const rows = groups.map(([k]) => { const d = document.createElement('div'), s = document.createElement('span'), i = document.createElement('i'), e = document.createElement('em'); s.textContent = k; d.append(s, i, e); $('lots').append(d); return { i, e }; });
+  let shown = 0, raf = 0;
+  const update = () => {
+    const v = (n: string) => (form.elements.namedItem(n) as any).value as string;
+    const s = +v('s'), e = estimate({ surface: s, floors: +v('f'), standing: v('st') as Standing });
+    $('s-out').textContent = `${s} m²`;
+    (form.elements.namedItem('s') as HTMLElement).style.setProperty('--p', `${((s - 60) / 740) * 100}%`);
+    const ratio = e.high / e.low, from = shown || e.low, t0 = performance.now();
+    cancelAnimationFrame(raf);
+    const tick = (t: number) => { const k = Math.min(1, (t - t0) / 320); shown = from + (e.low - from) * (1 - (1 - k) ** 3); $('r').textContent = `${M(shown)} à ${M(shown * ratio)} M FCFA`; if (k < 1) raf = requestAnimationFrame(tick); };
+    raf = requestAnimationFrame(tick);
+    $('sub').textContent = `Environ ${e.months} mois de chantier, ${Math.round(e.perM2 / 1000).toLocaleString('fr-FR')} 000 FCFA le m²`;
+    const g = groups.map(([, idx]) => idx.reduce((a, i) => a + e.lots[i].v, 0)), max = Math.max(...g);
+    rows.forEach((r, i) => { r.i.style.setProperty('--w', String(g[i] / max)); r.e.textContent = `${M(g[i])} M`; });
+    ($('go') as HTMLAnchorElement).href = '/devis?' + new URLSearchParams({ type: 'neuf', s: v('s'), f: v('f'), st: v('st') });
+  };
+  form.addEventListener('input', update);
+  form.addEventListener('submit', (e) => e.preventDefault());
+  update();
+</script>
