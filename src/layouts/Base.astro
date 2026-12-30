@@ -12,6 +12,7 @@ import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import Consent from '../components/Consent.astro';
 import WhatsApp from '../components/WhatsApp.astro';
+import Search from '../components/Search.astro';
 import Loader from '../components/Loader.astro';
 import { SITE } from '../data/site';
 
@@ -50,7 +51,7 @@ const ld = {
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preload" href="/logo/loader-mark.webp" as="image" type="image/webp" />
     <link rel="preload" href="/logo/loader-text.webp" as="image" type="image/webp" />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#0a1525" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
@@ -67,6 +68,7 @@ const ld = {
     <Footer />
     <Consent />
     <WhatsApp />
+    <Search />
 
     <script>
       import '../scripts/ui';

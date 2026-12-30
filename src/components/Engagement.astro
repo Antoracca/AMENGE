@@ -1,0 +1,57 @@
+---
+// Notre engagement : quatre valeurs, quatre photos de nos propres chantiers et études.
+import { VALUES } from '../data/site';
+const P = '/img/projets';
+const photos = [
+  { src: `${P}/dalle-ebimpe/04-ferraillage-gaines.jpg`, c: 'Ferraillage et réseaux avant coulage, Ebimpé' },
+  { src: `${P}/quai-abatta/11-escalier-fini.jpg`, c: 'Escalier terminé, Abatta' },
+  { src: `${P}/maison-r2-etude-3d/01.jpg`, c: 'Étude 3D d’une maison R+2' },
+  { src: `${P}/quai-abatta/02-ossature.jpg`, c: 'Ossature du quai sur la lagune, Abatta' },
+];
+---
+<section class="section eg" data-eng aria-label="Notre engagement">
+  <div class="wrap eg-grid">
+    <div class="eg-words">
+      {VALUES.map((v, i) => (
+        <button type="button" class:list={['eg-w', { on: i === 0 }]} aria-pressed={i === 0 ? 'true' : 'false'}>
+          <span class="display-xl">{v.t}</span><span class="eg-d"><span>{v.d}</span></span>
+        </button>
+      ))}
+    </div>
+    <div class="eg-pics" data-reveal>
+      {photos.map((p, i) => <figure class:list={[{ on: i === 0 }]}><img src={p.src} alt={p.c} loading="lazy" decoding="async" /><figcaption>{p.c}</figcaption></figure>)}
+    </div>
+  </div>
+</section>
+<style>
+  .eg-grid { display: grid; grid-template-columns: 1.2fr .8fr; gap: clamp(32px, 6vw, 90px); align-items: center; }
+  .eg-w { display: block; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--hair); padding: 18px 0; color: #fff; cursor: pointer; }
+  .eg-w .display-xl { display: block; font-size: clamp(34px, 4.9vw, 72px); color: transparent; -webkit-text-stroke: 1px #7f93b3; transition: color .4s, transform .6s var(--ease), -webkit-text-stroke-color .4s; }
+  .eg-w.on .display-xl { color: #fff; -webkit-text-stroke-color: transparent; transform: translateX(12px); }
+  .eg-d { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .5s var(--ease); } .eg-d > span { overflow: hidden; min-height: 0; padding-left: 12px; font-size: 17px; line-height: 1.6; color: var(--white-mute); max-width: 52ch; }
+  .eg-w.on .eg-d { grid-template-rows: 1fr; } .eg-w.on { border-bottom-color: var(--signal); }
+  .eg-pics { position: relative; aspect-ratio: 4 / 5; border-radius: 14px; overflow: hidden; background: var(--night-lift); }
+  .eg-pics figure { position: absolute; inset: 0; margin: 0; clip-path: inset(100% 0 0 0); z-index: 0; }
+  .eg-pics figure:global(.prev) { clip-path: inset(0); z-index: 1; }
+  .eg-pics figure.on { clip-path: inset(0); z-index: 2; transition: clip-path .75s cubic-bezier(.77,0,.18,1); }
+  .eg-pics img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.12); transition: transform 1.4s var(--ease); } .eg-pics .on img { transform: none; }
+  .eg-pics figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 48px 20px 18px; font-size: 14.5px; color: #fff; background: linear-gradient(transparent, rgba(10,21,37,.85)); }
+  @media (max-width: 860px) { .eg-grid { grid-template-columns: 1fr; } .eg-pics { aspect-ratio: 5 / 4; order: -1; } }
+</style>
+<script>
+  const root = document.querySelector<HTMLElement>('[data-eng]')!;
+  const w = [...root.querySelectorAll<HTMLElement>('.eg-w')], p = [...root.querySelectorAll<HTMLElement>('figure')];
+  let cur = 0, touched = false, seen = false;
+  const set = (n: number) => {
+    if (n === cur) return;
+    p.forEach((x, k) => { x.classList.toggle('prev', k === cur); x.classList.toggle('on', k === n); });
+    w.forEach((x, k) => { x.classList.toggle('on', k === n); x.setAttribute('aria-pressed', String(k === n)); });
+    cur = n;
+  };
+  w.forEach((x, k) => {
+    x.addEventListener('click', () => { touched = true; set(k); });
+    x.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { touched = true; set(k); } });
+  });
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; }, { threshold: 0.4 }).observe(root);
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(() => { if (seen && !touched && !document.hidden) set((cur + 1) % w.length); }, 3200);
+</script>

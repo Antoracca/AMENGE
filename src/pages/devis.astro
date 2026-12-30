@@ -215,7 +215,7 @@ const types = [
 </style>
 
 <script>
-  import { estimate, mfcfa } from '../scripts/estimate';
+  import { estimate, mfcfa, PROJECT_FACTOR } from '../scripts/estimate';
   import { submitForm, formData, validate, whatsappLink } from '../scripts/forms';
 
   const form = document.querySelector<HTMLFormElement>('[data-devis]')!;
@@ -230,7 +230,7 @@ const types = [
   // pré-remplissage depuis le simulateur 3D ou une page expertise
   const q = new URLSearchParams(location.search);
   const set = (name: string, v: string | null) => { if (v == null) return; const el = form.elements.namedItem(name) as HTMLInputElement | null; if (el) el.value = v; };
-  set('surface', q.get('s')); set('floors', q.get('f')); set('standing', q.get('st')); set('city', q.get('c')); set('service', q.get('service'));
+  set('type', q.get('type')); set('surface', q.get('s')); set('floors', q.get('f')); set('standing', q.get('st')); set('city', q.get('c')); set('service', q.get('service'));
   if (q.get('pool') === '1') (form.querySelector('[name=opt][value=pool]') as HTMLInputElement).checked = true;
   if (q.get('sol') === '1') (form.querySelector('[name=opt][value=solar]') as HTMLInputElement).checked = true;
   if (q.get('fe') === '1') (form.querySelector('[name=opt][value=fence]') as HTMLInputElement).checked = true;
@@ -254,7 +254,7 @@ const types = [
     const opts = ([] as string[]).concat(d.opt || []);
     $('[data-out-surface]').textContent = d.surface + ' m²';
     const type = d.type as string;
-    const factor = type === 'renovation' ? 0.55 : type === 'extension' ? 0.9 : type === 'plans' ? 0.08 : 1;
+    const factor = PROJECT_FACTOR[type] ?? 1;
     const e = estimate({ surface: +d.surface, floors: Math.min(3, +d.floors), standing: d.standing, city: d.city, pool: opts.includes('pool'), solar: opts.includes('solar'), fence: opts.includes('fence'), basement: opts.includes('basement') });
     if (type === 'vrd' || type === 'expertise') {
       $('[data-s-low]').textContent = 'Sur étude'; $('[data-s-high]').textContent = '';

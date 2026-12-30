@@ -48,7 +48,7 @@ const delay = (k: number) => k * 55 + (k % 2) * 70; // vague de gauche à droite
 <style>
   /* Fond qui défile : chaque photo arrive en 8 lamelles qui montent du bas en vague (liseré or en tête),
      pendant que la précédente part vers le haut. Zoom lent pendant l’affichage, et léger suivi de la souris. */
-  .bg-slides { overflow: hidden; background: #000; }
+  .bg-slides { overflow: hidden; background: var(--night); }
   .slides { position: absolute; inset: -6% 0; z-index: 0; }
   .slides-move { position: absolute; inset: -24px; transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1); }
   .slide { position: absolute; inset: 0; visibility: hidden; container-type: size; }
@@ -58,7 +58,7 @@ const delay = (k: number) => k * 55 + (k % 2) * 70; // vague de gauche à droite
   .slide.out { z-index: 1; }
   @keyframes slide-kb { from { transform: scale(1.02); } to { transform: scale(1.1); } }
   .strip { position: absolute; top: 0; bottom: 0; left: calc(var(--k) * 100cqw / var(--n)); width: calc(100cqw / var(--n) + 1px); overflow: hidden; transform: translate3d(0, 101%, 0); will-change: transform; }
-  .strip-in { position: absolute; top: 0; bottom: 0; left: calc(var(--k) * -100cqw / var(--n)); width: 100cqw; background: #000 var(--img) center / cover no-repeat; filter: saturate(0.75) brightness(0.48) contrast(1.1); transform: translate3d(0, -35%, 0); will-change: transform; }
+  .strip-in { position: absolute; top: 0; bottom: 0; left: calc(var(--k) * -100cqw / var(--n)); width: 100cqw; background: var(--night) var(--img) center / cover no-repeat; filter: saturate(0.75) brightness(0.48) contrast(1.1); transform: translate3d(0, -35%, 0); will-change: transform; }
   .strip::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--signal); box-shadow: 0 0 18px 2px rgba(234, 171, 81, 0.55); opacity: 0; }
   .slide.on .strip, .slide.on .strip-in { transform: none; }
   .slide.in .strip, .slide.out .strip, .slide.in .strip-in, .slide.out .strip-in { transition: transform 1s cubic-bezier(0.76, 0, 0.24, 1) var(--d), filter 1s ease var(--d); }

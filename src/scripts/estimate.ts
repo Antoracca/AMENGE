@@ -37,6 +37,9 @@ export type EstimateInput = {
   units?: number; // nombre de logements
 };
 
+/** Part du coût d'une construction neuve selon la nature du projet (devis, lanceur de l'accueil). */
+export const PROJECT_FACTOR: Record<string, number> = { neuf: 1, renovation: 0.55, extension: 0.9, plans: 0.08 };
+
 export const LOTS = [
   { k: 'Études & honoraires', p: 0.08 },
   { k: 'Terrassement & fondations', p: 0.12 },

@@ -1,0 +1,160 @@
+---
+// Le film du chantier : les vraies photos d'un chantier rejouées dans l'ordre, étape par étape.
+// Les textes et les légendes viennent de src/data/projects.ts (rien d'inventé).
+import { PROJECTS } from '../data/projects';
+const tabs: Record<string, string> = { 'quai-abatta': 'Quai de bateau', 'dalle-ebimpe': 'Dalle à hourdis', 'rehabilitation-abatta': 'Résidence rénovée' };
+const films = PROJECTS.filter((p) => tabs[p.slug] && p.steps && p.gallery).map((p) => {
+  const frames = p.steps!.flatMap((s, si) => [...s.shots].sort((a, b) => a - b).map((i) => ({ src: p.gallery![i].src, cap: p.gallery![i].caption ?? '', wide: p.gallery![i].w > p.gallery![i].h, s: si })));
+  return { slug: p.slug, tab: tabs[p.slug], title: p.title, place: p.place, steps: p.steps!.map((s) => ({ t: s.title, x: s.text })), frames };
+});
+---
+<section class="section film" id="film" data-film aria-label="Le film du chantier">
+  <div class="wrap-wide">
+    <div class="fm-head">
+      <h2 class="display-xl" data-split>Le film<br />du chantier.</h2>
+      <div data-reveal>
+        <p class="lead">Nos vrais chantiers, rejoués du premier jour au dernier. Lancez la lecture ou faites glisser la barre.</p>
+        <div class="fm-tabs" role="group" aria-label="Choisir un chantier">
+          {films.map((f, i) => <button type="button" class:list={['chip', { active: i === 0 }]} data-tab={i} aria-pressed={i === 0 ? 'true' : 'false'}>{f.tab}</button>)}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="fm-stage" data-stage aria-hidden="true"></div>
+  <div class="wrap fm-ctl">
+    <button type="button" class="fm-play" data-play aria-label="Lire le film"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path class="i-play" d="M7 4.5v15l12.5-7.5z" /><path class="i-pause" d="M6 4.5h4.2v15H6zM13.8 4.5H18v15h-4.2z" /></svg></button>
+    <div class="fm-line">
+      <div class="fm-steps" data-steps></div>
+      <input type="range" min="0" value="0" step="1" data-seek aria-label="Avancer dans le chantier" />
+    </div>
+  </div>
+  <div class="wrap fm-txt">
+    <div data-txt aria-live="polite"><h3 class="display-md" data-t></h3><p data-x></p></div>
+    <a class="link-arrow" data-link href="/realisations"><span>Voir ce chantier</span> →</a>
+  </div>
+  <script type="application/json" data-json is:inline set:html={JSON.stringify(films).replace(/</g, '\\u003c')} />
+</section>
+
+<style>
+  .film { overflow: hidden; }
+  .fm-head { display: grid; grid-template-columns: 1fr minmax(0, 460px); gap: 28px 60px; align-items: end; margin-bottom: clamp(28px, 4vw, 52px); }
+  .fm-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .fm-tabs .chip { font-size: 14px; letter-spacing: .2px; text-transform: none; padding: 9px 16px; color: var(--white-mute); }
+  .fm-tabs .chip.active { background: var(--signal); border-color: var(--signal); color: #13233b; }
+  .fm-stage { position: relative; height: clamp(340px, 58vh, 580px); perspective: 1500px; cursor: grab; touch-action: pan-y; user-select: none; }
+  .fm-stage:active { cursor: grabbing; }
+  .fm-stage :global(figure) { position: absolute; top: 0; left: 50%; height: 100%; margin: 0; border-radius: 12px; overflow: hidden; background: var(--night-lift); transition: transform .62s cubic-bezier(.22,1,.36,1), opacity .5s; will-change: transform; transform-origin: center; }
+  .fm-stage :global(figure.wide) { width: min(76vw, clamp(500px, 88vh, 880px)); margin-left: calc(min(76vw, clamp(500px, 88vh, 880px)) / -2); }
+  .fm-stage :global(figure:not(.wide)) { width: min(72vw, clamp(255px, 43.5vh, 435px)); margin-left: calc(min(72vw, clamp(255px, 43.5vh, 435px)) / -2); }
+  .fm-stage :global(img) { width: 100%; height: 100%; object-fit: cover; pointer-events: none; transition: filter .5s; }
+  .fm-stage :global(figure:not(.cur) img) { filter: brightness(.45) saturate(.6); }
+  .fm-stage :global(figcaption) { position: absolute; left: 0; right: 0; bottom: 0; padding: 44px 18px 16px; font-size: 14.5px; line-height: 1.4; color: #fff; background: linear-gradient(transparent, rgba(10,21,37,.85)); opacity: 0; transition: opacity .4s .15s; }
+  .fm-stage :global(.cur figcaption) { opacity: 1; }
+  .fm-ctl { display: grid; grid-template-columns: 60px 1fr; gap: 24px; align-items: center; margin-top: 34px; }
+  .fm-play { width: 60px; height: 60px; border-radius: 50%; border: 0; background: var(--signal); color: #13233b; display: grid; place-items: center; cursor: pointer; transition: transform .3s var(--ease), background .3s; }
+  .fm-play:hover { transform: scale(1.07); background: #f5bf6d; }
+  .fm-play .i-pause, .film:global(.playing) .i-play { display: none; } .film:global(.playing) .i-pause { display: block; }
+  .fm-line { position: relative; min-width: 0; }
+  .fm-steps { display: flex; gap: 5px; }
+  .fm-steps :global(button) { flex: var(--n) 1 0; min-width: 0; text-align: left; border: 0; background: none; padding: 0 4px 16px 0; color: var(--mute); font-size: 14.5px; line-height: 1.25; cursor: pointer; position: relative; transition: color .3s; }
+  .fm-steps :global(button span) { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fm-steps :global(button.on) { color: #fff; font-weight: 500; }
+  .fm-steps :global(button::after), .fm-steps :global(button::before) { content: ''; position: absolute; left: 0; right: 0; bottom: 3px; height: 4px; border-radius: 3px; background: var(--hair); }
+  .fm-steps :global(button::before) { z-index: 1; background: var(--signal); transform: scaleX(var(--k, 0)); transform-origin: left; transition: transform .5s var(--ease); }
+  .fm-line input { position: absolute; left: 0; right: 0; bottom: -10px; width: 100%; height: 30px; margin: 0; opacity: 0; cursor: pointer; }
+  .fm-line:focus-within .fm-steps { outline: 2px solid var(--signal); outline-offset: 8px; border-radius: 4px; }
+  .fm-txt { display: flex; justify-content: space-between; align-items: start; gap: 24px 60px; margin-top: 26px; min-height: 112px; }
+  .fm-txt h3 { font-size: 28px; } .fm-txt p { margin: 8px 0 0; max-width: 62ch; color: var(--white-mute); }
+  .fm-txt a { flex: 0 0 auto; margin-top: 8px; }
+  @media (max-width: 860px) { .fm-head { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) {
+    .fm-stage { height: 400px; } .fm-stage :global(figure.wide) { height: 62%; top: 19%; width: 84vw; margin-left: -42vw; }
+    .fm-ctl { grid-template-columns: 52px 1fr; gap: 16px; } .fm-play { width: 52px; height: 52px; }
+    .fm-steps :global(button span) { display: none; } .fm-steps :global(button) { height: 30px; }
+    .fm-txt { display: grid; min-height: 210px; align-content: start; }
+  }
+  @media (prefers-reduced-motion: reduce) { .fm-stage :global(figure) { transition: none; } }
+</style>
+
+<script>
+  type Film = { slug: string; steps: { t: string; x: string }[]; frames: { src: string; cap: string; wide: boolean; s: number }[] };
+  const root = document.querySelector<HTMLElement>('[data-film]')!;
+  const q = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  const films: Film[] = JSON.parse(q('[data-json]').textContent!);
+  const stage = q('[data-stage]'), steps = q('[data-steps]'), seek = q<HTMLInputElement>('[data-seek]'), txt = q('[data-txt]');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let f = films[0], i = 0, step = -1, timer = 0, visible = false, touched = false, playing = false;
+  let figs: HTMLElement[] = [];
+
+  const go = (n: number) => {
+    i = Math.max(0, Math.min(f.frames.length - 1, n));
+    figs.forEach((el, k) => {
+      const d = k - i, a = Math.abs(d), img = el.querySelector('img')!;
+      if (visible && a <= 3 && !img.src) img.src = f.frames[k].src; // seulement les photos proches
+      el.classList.toggle('cur', d === 0);
+      el.style.zIndex = String(50 - a);
+      el.style.opacity = a > 3 ? '0' : '1';
+      el.style.transform = d ? `translateX(${Math.sign(d) * (54 + a * 24)}%) translateZ(${-a * 130}px) rotateY(${-Math.sign(d) * 34}deg)` : 'none';
+    });
+    const cur = f.frames[i];
+    [...steps.children].forEach((b, s) => {
+      const own = f.frames.map((x, k) => [x.s, k]).filter(([x]) => x === s).map(([, k]) => k);
+      const k = i >= own[own.length - 1] ? 1 : i < own[0] ? 0 : (i - own[0] + 1) / own.length;
+      (b as HTMLElement).style.setProperty('--k', String(k));
+      b.classList.toggle('on', s === cur.s);
+    });
+    seek.value = String(i);
+    seek.setAttribute('aria-valuetext', `${f.steps[cur.s].t} : ${cur.cap}`);
+    if (cur.s !== step) {
+      step = cur.s;
+      q('[data-t]').textContent = f.steps[step].t; q('[data-x]').textContent = f.steps[step].x;
+      if (!reduce) txt.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.22,1,.36,1)' });
+    }
+  };
+  const play = (on: boolean) => {
+    playing = on; clearInterval(timer);
+    root.classList.toggle('playing', on);
+    q('[data-play]').setAttribute('aria-label', on ? 'Mettre en pause' : 'Lire le film');
+    if (on) timer = window.setInterval(() => { if (document.hidden) return; if (i >= f.frames.length - 1) play(false); else go(i + 1); }, 1500);
+  };
+  const load = (n: number) => {
+    f = films[n]; step = -1;
+    stage.replaceChildren(...(figs = f.frames.map((fr) => {
+      const el = document.createElement('figure'); el.classList.toggle('wide', fr.wide);
+      const img = document.createElement('img'); img.alt = ''; img.decoding = 'async';
+      const c = document.createElement('figcaption'); c.textContent = fr.cap;
+      el.append(img, c); return el;
+    })));
+    steps.replaceChildren(...f.steps.map((s, k) => {
+      const b = document.createElement('button'), t = document.createElement('span'); b.type = 'button';
+      t.textContent = s.t; b.append(t); b.setAttribute('aria-label', s.t);
+      b.style.setProperty('--n', String(f.frames.filter((x) => x.s === k).length));
+      b.addEventListener('click', () => { touched = true; play(false); go(f.frames.findIndex((x) => x.s === k)); });
+      return b;
+    }));
+    seek.max = String(f.frames.length - 1);
+    q<HTMLAnchorElement>('[data-link]').href = '/realisations/' + f.slug;
+    go(0);
+  };
+  root.querySelectorAll<HTMLElement>('[data-tab]').forEach((b) => b.addEventListener('click', () => {
+    root.querySelectorAll('[data-tab]').forEach((x) => { x.classList.toggle('active', x === b); x.setAttribute('aria-pressed', String(x === b)); });
+    touched = true; load(+b.dataset.tab!); play(!reduce);
+  }));
+  q('[data-play]').addEventListener('click', () => { touched = true; if (!playing && i >= f.frames.length - 1) go(0); play(!playing); });
+  seek.addEventListener('input', () => { touched = true; play(false); go(+seek.value); });
+  // glisser les photos à la souris ou au doigt
+  let x0: number | null = null, i0 = 0;
+  stage.addEventListener('pointerdown', (e) => { x0 = e.clientX; i0 = i; touched = true; play(false); stage.setPointerCapture(e.pointerId); });
+  stage.addEventListener('pointermove', (e) => { if (x0 !== null) { const n = i0 - Math.round((e.clientX - x0) / 90); if (n !== i) go(n); } });
+  const end = (e: PointerEvent) => {
+    if (x0 !== null && e.type === 'pointerup' && Math.abs(e.clientX - x0) < 5) { const r = stage.getBoundingClientRect(), k = (e.clientX - r.left) / r.width; go(i + (k > 0.65 ? 1 : k < 0.35 ? -1 : 0)); }
+    x0 = null;
+  };
+  stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end);
+  new IntersectionObserver(([en]) => {
+    visible = en.isIntersecting;
+    if (visible) { go(i); if (!touched && !reduce && i < f.frames.length - 1) play(true); }
+    else if (playing) { play(false); }
+  }, { threshold: 0.25 }).observe(stage);
+  load(0);
+</script>
