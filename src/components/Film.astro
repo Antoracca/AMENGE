@@ -1,19 +1,22 @@
 ---
-// Le film du chantier : les vraies photos d'un chantier rejouées dans l'ordre, étape par étape.
+// Les différentes étapes du chantier : les vraies photos d'un chantier, dans l'ordre, en boucle sans fin.
+// Images légères dans public/img/film (webp), aperçu flou intégré à la page, tout est chargé une seule fois.
 // Les textes et les légendes viennent de src/data/projects.ts (rien d'inventé).
 import { PROJECTS } from '../data/projects';
+import BLUR from '../data/film-blur.json';
 const tabs: Record<string, string> = { 'quai-abatta': 'Quai de bateau', 'dalle-ebimpe': 'Dalle à hourdis', 'rehabilitation-abatta': 'Résidence rénovée' };
+const light = (s: string) => s.replace('/img/projets/', '/img/film/').replace(/\.jpg$/, '.webp');
 const films = PROJECTS.filter((p) => tabs[p.slug] && p.steps && p.gallery).map((p) => {
-  const frames = p.steps!.flatMap((s, si) => [...s.shots].sort((a, b) => a - b).map((i) => ({ src: p.gallery![i].src, cap: p.gallery![i].caption ?? '', wide: p.gallery![i].w > p.gallery![i].h, s: si })));
+  const frames = p.steps!.flatMap((s, si) => [...s.shots].sort((a, b) => a - b).map((i) => ({ i, src: light(p.gallery![i].src) })).map(({ i, src }) => ({ src, ph: (BLUR as Record<string, string>)[src] ?? '', cap: p.gallery![i].caption ?? '', wide: p.gallery![i].w > p.gallery![i].h, s: si })));
   return { slug: p.slug, tab: tabs[p.slug], title: p.title, place: p.place, steps: p.steps!.map((s) => ({ t: s.title, x: s.text })), frames };
 });
 ---
-<section class="section film" id="film" data-film aria-label="Le film du chantier">
+<section class="section film" id="film" data-film aria-label="Les différentes étapes du chantier">
   <div class="wrap-wide">
     <div class="fm-head">
-      <h2 class="display-xl" data-split>Le film<br />du chantier.</h2>
+      <h2 class="display-xl" data-split>Les différentes étapes<br />du chantier.</h2>
       <div data-reveal>
-        <p class="lead">Nos vrais chantiers, rejoués du premier jour au dernier. Lancez la lecture ou faites glisser la barre.</p>
+        <p class="lead">Nos vrais chantiers, du premier jour au dernier. Choisissez une étape ou faites glisser les photos.</p>
         <div class="fm-tabs" role="group" aria-label="Choisir un chantier">
           {films.map((f, i) => <button type="button" class:list={['chip', { active: i === 0 }]} data-tab={i} aria-pressed={i === 0 ? 'true' : 'false'}>{f.tab}</button>)}
         </div>
@@ -22,7 +25,6 @@ const films = PROJECTS.filter((p) => tabs[p.slug] && p.steps && p.gallery).map((
   </div>
   <div class="fm-stage" data-stage aria-hidden="true"></div>
   <div class="wrap fm-ctl">
-    <button type="button" class="fm-play" data-play aria-label="Lire le film"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path class="i-play" d="M7 4.5v15l12.5-7.5z" /><path class="i-pause" d="M6 4.5h4.2v15H6zM13.8 4.5H18v15h-4.2z" /></svg></button>
     <div class="fm-line">
       <div class="fm-steps" data-steps></div>
       <input type="range" min="0" value="0" step="1" data-seek aria-label="Avancer dans le chantier" />
@@ -36,40 +38,39 @@ const films = PROJECTS.filter((p) => tabs[p.slug] && p.steps && p.gallery).map((
 </section>
 
 <style>
-  .film { overflow: hidden; }
-  .fm-head { display: grid; grid-template-columns: 1fr minmax(0, 460px); gap: 28px 60px; align-items: end; margin-bottom: clamp(28px, 4vw, 52px); }
+  /* une couleur par étape, toutes de même clarté pour rester harmonieuses sur le bleu nuit */
+  .film { overflow: hidden; padding-block: clamp(80px, 8vw, 116px) clamp(60px, 6vw, 90px); --c: #eaab51; }
+  .film :global([data-c='0']) { --c: #eaab51; } .film :global([data-c='1']) { --c: #ee9674; } .film :global([data-c='2']) { --c: #63c9b6; } .film :global([data-c='3']) { --c: #86b8f0; } .film :global([data-c='4']) { --c: #c9d579; }
+  .fm-head { display: grid; grid-template-columns: 1fr minmax(0, 420px); gap: 28px 60px; align-items: end; margin-bottom: clamp(24px, 2.6vw, 38px); }
   .fm-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
   .fm-tabs .chip { font-size: 14px; letter-spacing: .2px; text-transform: none; padding: 9px 16px; color: var(--white-mute); }
   .fm-tabs .chip.active { background: var(--signal); border-color: var(--signal); color: #13233b; }
-  .fm-stage { position: relative; height: clamp(340px, 58vh, 580px); perspective: 1500px; cursor: grab; touch-action: pan-y; user-select: none; }
+  .fm-stage { position: relative; height: clamp(320px, 50vh, 560px); perspective: 1500px; cursor: grab; touch-action: pan-y; user-select: none; }
   .fm-stage:active { cursor: grabbing; }
-  .fm-stage :global(figure) { position: absolute; top: 0; left: 50%; height: 100%; margin: 0; border-radius: 12px; overflow: hidden; background: var(--night-lift); transition: transform .62s cubic-bezier(.22,1,.36,1), opacity .5s; will-change: transform; transform-origin: center; }
+  .fm-stage :global(figure) { position: absolute; top: 0; left: 50%; height: 100%; margin: 0; border-radius: 12px; overflow: hidden; background: var(--night-lift) center / cover; transition: transform .8s cubic-bezier(.22,1,.36,1), opacity .5s; will-change: transform; transform-origin: center; }
   .fm-stage :global(figure.wide) { width: min(76vw, clamp(500px, 88vh, 880px)); margin-left: calc(min(76vw, clamp(500px, 88vh, 880px)) / -2); }
   .fm-stage :global(figure:not(.wide)) { width: min(72vw, clamp(255px, 43.5vh, 435px)); margin-left: calc(min(72vw, clamp(255px, 43.5vh, 435px)) / -2); }
-  .fm-stage :global(img) { width: 100%; height: 100%; object-fit: cover; pointer-events: none; transition: filter .5s; }
+  .fm-stage :global(img) { width: 100%; height: 100%; object-fit: cover; pointer-events: none; opacity: 0; transition: filter .5s, opacity .45s; }
+  .fm-stage :global(.ok img) { opacity: 1; }
   .fm-stage :global(figure:not(.cur) img) { filter: brightness(.45) saturate(.6); }
   .fm-stage :global(figcaption) { position: absolute; left: 0; right: 0; bottom: 0; padding: 44px 18px 16px; font-size: 14.5px; line-height: 1.4; color: #fff; background: linear-gradient(transparent, rgba(10,21,37,.85)); opacity: 0; transition: opacity .4s .15s; }
   .fm-stage :global(.cur figcaption) { opacity: 1; }
-  .fm-ctl { display: grid; grid-template-columns: 60px 1fr; gap: 24px; align-items: center; margin-top: 34px; }
-  .fm-play { width: 60px; height: 60px; border-radius: 50%; border: 0; background: var(--signal); color: #13233b; display: grid; place-items: center; cursor: pointer; transition: transform .3s var(--ease), background .3s; }
-  .fm-play:hover { transform: scale(1.07); background: #f5bf6d; }
-  .fm-play .i-pause, .film:global(.playing) .i-play { display: none; } .film:global(.playing) .i-pause { display: block; }
+  .fm-ctl { margin-top: 26px; }
   .fm-line { position: relative; min-width: 0; }
   .fm-steps { display: flex; gap: 5px; }
-  .fm-steps :global(button) { flex: var(--n) 1 0; min-width: 0; text-align: left; border: 0; background: none; padding: 0 4px 16px 0; color: var(--mute); font-size: 14.5px; line-height: 1.25; cursor: pointer; position: relative; transition: color .3s; }
+  .fm-steps :global(button) { flex: calc(var(--n) + 2) 1 0; min-width: 0; text-align: left; border: 0; background: none; padding: 0 4px 16px 0; color: color-mix(in srgb, var(--c) 62%, #8d9bb0); font-size: 15.5px; line-height: 1.25; cursor: pointer; position: relative; transition: color .3s; }
   .fm-steps :global(button span) { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .fm-steps :global(button.on) { color: #fff; font-weight: 500; }
+  .fm-steps :global(button:hover) { color: var(--c); } .fm-steps :global(button.on) { color: var(--c); font-weight: 600; }
   .fm-steps :global(button::after), .fm-steps :global(button::before) { content: ''; position: absolute; left: 0; right: 0; bottom: 3px; height: 4px; border-radius: 3px; background: var(--hair); }
-  .fm-steps :global(button::before) { z-index: 1; background: var(--signal); transform: scaleX(var(--k, 0)); transform-origin: left; transition: transform .5s var(--ease); }
+  .fm-steps :global(button::before) { z-index: 1; background: var(--c); transform: scaleX(var(--k, 0)); transform-origin: left; transition: transform .5s var(--ease); }
   .fm-line input { position: absolute; left: 0; right: 0; bottom: -10px; width: 100%; height: 30px; margin: 0; opacity: 0; cursor: pointer; }
   .fm-line:focus-within .fm-steps { outline: 2px solid var(--signal); outline-offset: 8px; border-radius: 4px; }
-  .fm-txt { display: flex; justify-content: space-between; align-items: start; gap: 24px 60px; margin-top: 26px; min-height: 112px; }
-  .fm-txt h3 { font-size: 28px; } .fm-txt p { margin: 8px 0 0; max-width: 62ch; color: var(--white-mute); }
+  .fm-txt { display: flex; justify-content: space-between; align-items: start; gap: 24px 60px; margin-top: 22px; min-height: 112px; }
+  .fm-txt h3 { font-size: 30px; color: var(--c); } .fm-txt p { margin: 8px 0 0; max-width: 62ch; color: var(--white-mute); }
   .fm-txt a { flex: 0 0 auto; margin-top: 8px; }
   @media (max-width: 860px) { .fm-head { grid-template-columns: 1fr; } }
   @media (max-width: 760px) {
     .fm-stage { height: 400px; } .fm-stage :global(figure.wide) { height: 62%; top: 19%; width: 84vw; margin-left: -42vw; }
-    .fm-ctl { grid-template-columns: 52px 1fr; gap: 16px; } .fm-play { width: 52px; height: 52px; }
     .fm-steps :global(button span) { display: none; } .fm-steps :global(button) { height: 30px; }
     .fm-txt { display: grid; min-height: 210px; align-content: start; }
   }
@@ -77,59 +78,84 @@ const films = PROJECTS.filter((p) => tabs[p.slug] && p.steps && p.gallery).map((
 </style>
 
 <script>
-  type Film = { slug: string; steps: { t: string; x: string }[]; frames: { src: string; cap: string; wide: boolean; s: number }[] };
+  type Film = { slug: string; steps: { t: string; x: string }[]; frames: { src: string; ph: string; cap: string; wide: boolean; s: number }[] };
+  const PAS = 1800; // durée d'une photo
   const root = document.querySelector<HTMLElement>('[data-film]')!;
   const q = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
   const films: Film[] = JSON.parse(q('[data-json]').textContent!);
   const stage = q('[data-stage]'), steps = q('[data-steps]'), seek = q<HTMLInputElement>('[data-seek]'), txt = q('[data-txt]');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let f = films[0], i = 0, step = -1, timer = 0, visible = false, touched = false, playing = false;
-  let figs: HTMLElement[] = [];
+  // téléphone ou connexion lente : version légère des photos (environ 20 Ko)
+  const net = (navigator as any).connection;
+  const small = innerWidth <= 760 || !!net?.saveData || /2g|3g/.test(net?.effectiveType ?? '');
+  let f = films[0], i = 0, step = -1, visible = false, drag = false, next = 0, figs: HTMLElement[] = [];
+
+  // chaque chantier est construit une fois et gardé : ses photos ne sont jamais redemandées
+  const kept = new Map<Film, HTMLElement[]>();
+  const build = (film: Film) => {
+    let list = kept.get(film);
+    if (!list) kept.set(film, (list = film.frames.map((fr) => {
+      const el = document.createElement('figure'); el.classList.toggle('wide', fr.wide); el.dataset.c = String(fr.s % 5);
+      if (fr.ph) el.style.backgroundImage = `url("${fr.ph}")`;
+      const img = document.createElement('img'); img.alt = ''; img.draggable = false;
+      const c = document.createElement('figcaption'); c.textContent = fr.cap;
+      el.append(img, c); return el;
+    })));
+    return list;
+  };
+  const ready = (el: HTMLElement) => el.classList.contains('ok');
+  const fetchOne = (film: Film, k: number) => new Promise<void>((done) => {
+    const el = build(film)[k], img = el.querySelector('img')!;
+    if (ready(el)) return done();
+    const ok = () => { el.classList.add('ok'); done(); };
+    img.addEventListener('error', () => { img.removeAttribute('src'); setTimeout(done, 1500); }, { once: true }); // réseau coupé : réessayée au tour suivant
+    img.addEventListener('load', () => (img.decode ? img.decode().then(ok, ok) : ok()), { once: true });
+    img.fetchPriority = film === f ? 'high' : 'low';
+    img.src = small ? film.frames[k].src.replace('.webp', '-s.webp') : film.frames[k].src;
+  });
+  // trois à la fois, en partant de la photo affichée, puis les autres chantiers
+  const busy = new Set<Film>();
+  const fetchAll = async (film: Film) => {
+    if (busy.has(film)) return; busy.add(film);
+    const n = film.frames.length, from = film === f ? i : 0;
+    const line = Array.from({ length: n }, (_, k) => (from + k) % n);
+    await Promise.all([0, 1, 2].map(async () => { while (line.length) await fetchOne(film, line.shift()!); }));
+    busy.delete(film);
+  };
 
   const go = (n: number) => {
-    i = Math.max(0, Math.min(f.frames.length - 1, n));
+    const len = f.frames.length;
+    i = ((n % len) + len) % len; next = performance.now() + PAS;
     figs.forEach((el, k) => {
-      const d = k - i, a = Math.abs(d), img = el.querySelector('img')!;
-      if (visible && a <= 3 && !img.src) img.src = f.frames[k].src; // seulement les photos proches
+      let d = (((k - i) % len) + len) % len; if (d > len / 2) d -= len; // le plus court chemin : la boucle n'a ni début ni fin
+      const a = Math.abs(d);
       el.classList.toggle('cur', d === 0);
       el.style.zIndex = String(50 - a);
-      el.style.opacity = a > 3 ? '0' : '1';
-      el.style.transform = d ? `translateX(${Math.sign(d) * (54 + a * 24)}%) translateZ(${-a * 130}px) rotateY(${-Math.sign(d) * 34}deg)` : 'none';
+      el.style.opacity = a > 2 ? '0' : '1';
+      el.style.transform = d ? `translateX(${Math.sign(d) * (54 + Math.min(a, 3) * 24)}%) translateZ(${-Math.min(a, 3) * 130}px) rotateY(${-Math.sign(d) * 34}deg)` : 'none';
     });
     const cur = f.frames[i];
     [...steps.children].forEach((b, s) => {
-      const own = f.frames.map((x, k) => [x.s, k]).filter(([x]) => x === s).map(([, k]) => k);
-      const k = i >= own[own.length - 1] ? 1 : i < own[0] ? 0 : (i - own[0] + 1) / own.length;
-      (b as HTMLElement).style.setProperty('--k', String(k));
+      const own = f.frames.flatMap((x, k) => (x.s === s ? [k] : []));
+      (b as HTMLElement).style.setProperty('--k', String(i >= own[own.length - 1] ? 1 : i < own[0] ? 0 : (i - own[0] + 1) / own.length));
       b.classList.toggle('on', s === cur.s);
     });
     seek.value = String(i);
     seek.setAttribute('aria-valuetext', `${f.steps[cur.s].t} : ${cur.cap}`);
     if (cur.s !== step) {
-      step = cur.s;
+      step = cur.s; txt.dataset.c = String(step % 5);
       q('[data-t]').textContent = f.steps[step].t; q('[data-x]').textContent = f.steps[step].x;
       if (!reduce) txt.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.22,1,.36,1)' });
     }
   };
-  const play = (on: boolean) => {
-    playing = on; clearInterval(timer);
-    root.classList.toggle('playing', on);
-    q('[data-play]').setAttribute('aria-label', on ? 'Mettre en pause' : 'Lire le film');
-    if (on) timer = window.setInterval(() => { if (document.hidden) return; if (i >= f.frames.length - 1) play(false); else go(i + 1); }, 1500);
-  };
   const load = (n: number) => {
     f = films[n]; step = -1;
-    stage.replaceChildren(...(figs = f.frames.map((fr) => {
-      const el = document.createElement('figure'); el.classList.toggle('wide', fr.wide);
-      const img = document.createElement('img'); img.alt = ''; img.decoding = 'async';
-      const c = document.createElement('figcaption'); c.textContent = fr.cap;
-      el.append(img, c); return el;
-    })));
+    stage.replaceChildren(...(figs = build(f)));
     steps.replaceChildren(...f.steps.map((s, k) => {
-      const b = document.createElement('button'), t = document.createElement('span'); b.type = 'button';
+      const b = document.createElement('button'), t = document.createElement('span'); b.type = 'button'; b.dataset.c = String(k % 5);
       t.textContent = s.t; b.append(t); b.setAttribute('aria-label', s.t);
       b.style.setProperty('--n', String(f.frames.filter((x) => x.s === k).length));
-      b.addEventListener('click', () => { touched = true; play(false); go(f.frames.findIndex((x) => x.s === k)); });
+      b.addEventListener('click', () => go(f.frames.findIndex((x) => x.s === k)));
       return b;
     }));
     seek.max = String(f.frames.length - 1);
@@ -138,23 +164,29 @@ const films = PROJECTS.filter((p) => tabs[p.slug] && p.steps && p.gallery).map((
   };
   root.querySelectorAll<HTMLElement>('[data-tab]').forEach((b) => b.addEventListener('click', () => {
     root.querySelectorAll('[data-tab]').forEach((x) => { x.classList.toggle('active', x === b); x.setAttribute('aria-pressed', String(x === b)); });
-    touched = true; load(+b.dataset.tab!); play(!reduce);
+    load(+b.dataset.tab!); fetchAll(f);
   }));
-  q('[data-play]').addEventListener('click', () => { touched = true; if (!playing && i >= f.frames.length - 1) go(0); play(!playing); });
-  seek.addEventListener('input', () => { touched = true; play(false); go(+seek.value); });
+  seek.addEventListener('input', () => go(+seek.value));
+
+  // la lecture ne s'arrête jamais : elle attend seulement que la photo suivante soit prête (réseau lent)
+  if (!reduce) setInterval(() => {
+    if (!visible || drag || document.hidden || performance.now() < next) return;
+    const k = (i + 1) % f.frames.length;
+    if (ready(figs[k])) go(k); else fetchAll(f);
+  }, 120);
+
   // glisser les photos à la souris ou au doigt
-  let x0: number | null = null, i0 = 0;
-  stage.addEventListener('pointerdown', (e) => { x0 = e.clientX; i0 = i; touched = true; play(false); stage.setPointerCapture(e.pointerId); });
-  stage.addEventListener('pointermove', (e) => { if (x0 !== null) { const n = i0 - Math.round((e.clientX - x0) / 90); if (n !== i) go(n); } });
+  let x0 = 0, i0 = 0;
+  stage.addEventListener('pointerdown', (e) => { drag = true; x0 = e.clientX; i0 = i; stage.setPointerCapture(e.pointerId); });
+  stage.addEventListener('pointermove', (e) => { if (drag) { const n = i0 - Math.round((e.clientX - x0) / 90), len = f.frames.length; if ((((n - i) % len) + len) % len) go(n); } });
   const end = (e: PointerEvent) => {
-    if (x0 !== null && e.type === 'pointerup' && Math.abs(e.clientX - x0) < 5) { const r = stage.getBoundingClientRect(), k = (e.clientX - r.left) / r.width; go(i + (k > 0.65 ? 1 : k < 0.35 ? -1 : 0)); }
-    x0 = null;
+    if (drag && e.type === 'pointerup' && Math.abs(e.clientX - x0) < 5) { const r = stage.getBoundingClientRect(), k = (e.clientX - r.left) / r.width; go(i + (k > 0.65 ? 1 : k < 0.35 ? -1 : 0)); }
+    drag = false; next = performance.now() + PAS;
   };
   stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end);
-  new IntersectionObserver(([en]) => {
-    visible = en.isIntersecting;
-    if (visible) { go(i); if (!touched && !reduce && i < f.frames.length - 1) play(true); }
-    else if (playing) { play(false); }
-  }, { threshold: 0.25 }).observe(stage);
+  new IntersectionObserver(([en]) => { visible = en.isIntersecting; }, { threshold: 0.2 }).observe(stage);
+  // les photos partent bien avant que la section arrive à l'écran
+  const early = new IntersectionObserver(async ([en]) => { if (!en.isIntersecting) return; early.disconnect(); for (const film of [f, ...films.filter((x) => x !== f)]) await fetchAll(film); }, { rootMargin: '2500px 0px' });
+  early.observe(root);
   load(0);
 </script>

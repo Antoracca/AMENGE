@@ -106,7 +106,8 @@ Dernière mise à jour : 30 décembre 2026.
 ## Phase 2 : section « Nos prestations » (faite le 02/12/2026)
 - **Référence** : la vidéo du client (`docs/client-2026-12-02/video/reference-prestations.mp4`, gardée en local, hors Git). Même principe, avec notre propre style.
 - **Composant `src/components/Poles.astro`**, placé dans la section « Six pôles, une seule entreprise » de l'accueil (sous-titre « Nos prestations · 6 pôles »).
-- **Fiches** : photo en bichromie bleu nuit qui passe en couleur au survol, pastille ronde blanche avec l'icône (Phosphor Icons duotone, MIT, paquet `@phosphor-icons/core`, composant `PoleIcon.astro` ; plan, compas, grue, usine, immeuble, poignée de main), « Pôle d'expertise », titre, texte court, trois prestations, « Voir le détail ». Des repères d'angle dorés apparaissent au survol.
+- **Depuis le 30/12**, les fiches ci-dessous sont remplacées par une pyramide de losanges (voir « Deuxième série de retours »). Le panneau de détail est inchangé.
+- **Fiches (ancienne version)** : photo en bichromie bleu nuit qui passe en couleur au survol, pastille ronde blanche avec l'icône (Phosphor Icons duotone, MIT, paquet `@phosphor-icons/core`, composant `PoleIcon.astro` ; plan, compas, grue, usine, immeuble, poignée de main), « Pôle d'expertise », titre, texte court, trois prestations, « Voir le détail ». Des repères d'angle dorés apparaissent au survol.
   - Ordinateur : 3 colonnes.
   - Tablette : 2 colonnes.
   - Téléphone : carrousel à faire glisser, avec points et flèches ; la liste des prestations y est masquée.
@@ -220,6 +221,14 @@ Le client voulait voir des améliorations dans toutes les sections de l'accueil.
   - recherche rapide (`Search.astro`, loupe, Ctrl + K ou « / ») ; transitions entre les pages en CSS (`@view-transition`).
 - **Espace client : c'est une démonstration.** Aucun compte réel, rien n'est envoyé, le prénom et les choix restent dans le navigateur (`localStorage`, clé `am-client-demo`). Aucun mot de passe n'est demandé à la création. Pour de vrais comptes, il faut : un service de comptes et une base de données (par exemple Supabase), l'envoi de SMS ou d'e-mails, un écran où l'équipe saisit photos, étapes et documents, et une politique de confidentialité adaptée.
 
+## Deuxième série de retours (30/12/2026)
+- **Listes de choix** : `src/scripts/select.ts` et `src/styles/select.css` remplacent l'apparence de tous les `<select>` du site (chargés dans `Base.astro`). Le vrai `<select>` reste caché et garde la valeur, donc les formulaires ne changent pas. Réglages : `data-title`, `data-cols`, `data-slider`, `data-w`, `data-btn`, et sur les options `data-svg`, `data-d`, `data-t`.
+- **« Les différentes étapes du chantier »** (`Film.astro`, ancien « film du chantier ») : boucle sans fin, sans bouton pause, une couleur par étape. Photos légères dans `public/img/film/` (webp, version `-s` pour téléphone et connexion lente), aperçus flous dans `src/data/film-blur.json`. La lecture attend que la photo suivante soit prête. **Si une photo d'une étape change dans `projects.ts`, régénérer ses deux webp et son aperçu.**
+- **Cache** : `vercel.json` garde `/img` et `/pano` 30 jours dans le navigateur. Pour remplacer une image, lui donner un nouveau nom.
+- **Six pôles** : pyramide de losanges (1, 2, 3), en quinconce sur téléphone. Le choix avance seul, un clic sur le losange choisi ouvre le panneau de détail.
+- **« Voir votre projet avant de bâtir »** : `Tour360.astro`, grande visite à 360° qui tourne seule et change de pièce (WebGL direct, sans Three.js). Dessous, `Lab.astro` refait : simulateur 3D et budget express, puis planning des pluies, matériaux, rendez-vous. Tuile « Héliodon » retirée de l'accueil.
+- **« Des études aux chantiers »** : un panneau toutes les 2 secondes, en boucle ; le survol garde la main.
+
 ## À faire plus tard (demandé par l'utilisateur)
 - **Maquette 3D** (`/visite/maquette`) : on la laisse telle quelle pour l'instant, à retravailler plus tard.
 - **Performance** : la simulation de l'accueil rame ou bugue quand on défile très vite, sur le portable de l'utilisateur (Intel UHD 620).
@@ -238,4 +247,5 @@ Le client voulait voir des améliorations dans toutes les sections de l'accueil.
 - **Interface** : ni curseur en croix, ni points jaunes clignotants. L'écran de chargement, d'abord refusé, a été demandé par le client le 20/12 (voir plus haut). Il veut une interface discrète, qui ne cache pas l'image.
 - **Contrôles** : tout doit marcher à la souris et au clavier, pas seulement au tactile.
 - **Pas de numérotation** (02/12) : aucune liste ni carte numérotée (01, 02… ou A, B…). Utiliser des icônes, des puces ou des traits.
+- **Style des sections** (30/12) : épuré, réaliste, de vraies photos ; pas trop de couleurs ni de détails, pas de grilles de cartes banales, pas de listes déroulantes natives, pas de bouton pause sur les défilements (boucle continue).
 - **Mémoire** : il oublie facilement, d'où ce fichier à tenir à jour à la fin de chaque session.

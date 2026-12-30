@@ -1,0 +1,150 @@
+---
+// Visite à 360° de l'accueil : un grand aperçu qui tourne tout seul et change de pièce, qu'on peut
+// faire glisser pour regarder autour de soi. WebGL direct (un seul rectangle), sans Three.js.
+// Les photos sont celles de /visite (src/data/tour.ts).
+import { TOUR } from '../data/tour';
+// angle de départ (degrés) : la vue tourne ensuite d'environ 36° vers la droite avant la pièce suivante
+const pick: Record<string, number> = { sejour: -48, repas: -112, cuisine: 130, suite: 78, terrasse: -26, jardin: 30 };
+const rooms = Object.entries(pick).map(([id, yaw]) => { const r = TOUR.find((x) => x.id === id)!; return { id, label: r.label, file: r.file, yaw }; });
+---
+<section class="section t3" data-t3 aria-label="Voir votre projet avant de bâtir">
+  <div class="wrap-wide">
+    <div class="t3-head">
+      <h2 class="display-xl" data-split>Voir votre projet<br />avant de bâtir.</h2>
+      <p class="lead" data-reveal>Entrez dans la maison avant le premier parpaing. Faites glisser l’image pour regarder autour de vous.</p>
+    </div>
+  </div>
+  <div class="t3-view" data-view style={`background-image:url(/pano/${rooms[0].file}-1k.jpg)`}>
+    <canvas data-cv aria-hidden="true"></canvas>
+    <div class="t3-bar wrap-wide">
+      <p class="t3-now"><b data-name>{rooms[0].label}</b><span>Exemple de visite, photos réelles à 360°</span></p>
+      <a href="/visite" class="btn t3-go" data-go data-wa-avoid>Commencer la visite <svg class="arrow" viewBox="0 0 16 16"><path d="M1 8h13M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
+    </div>
+  </div>
+  <div class="wrap-wide">
+    <div class="t3-rooms" role="group" aria-label="Choisir une pièce">
+      {rooms.map((r, i) => (
+        <button type="button" class:list={{ on: i === 0 }} data-room={i} aria-pressed={i === 0 ? 'true' : 'false'}>
+          <span><img src={`/pano/${r.file}-thumb.jpg`} alt="" loading="lazy" decoding="async" /></span>{r.label}
+        </button>
+      ))}
+    </div>
+  </div>
+  <script type="application/json" data-json is:inline set:html={JSON.stringify(rooms)} />
+</section>
+
+<style>
+  .t3 { padding-bottom: clamp(48px, 6vw, 84px); }
+  .t3-head { display: grid; grid-template-columns: 1fr minmax(0, 420px); gap: 20px 60px; align-items: end; margin-bottom: clamp(28px, 3.6vw, 50px); }
+  .t3-view { position: relative; height: clamp(440px, 68vh, 800px); overflow: hidden; background: #0c182a center / auto 160%; cursor: grab; touch-action: pan-y; user-select: none; }
+  .t3-view:active { cursor: grabbing; }
+  .t3-view canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .6s; }
+  .t3:global(.gl) canvas { opacity: 1; }
+  .t3-view::after { content: ''; position: absolute; inset: auto 0 0; height: 38%; background: linear-gradient(transparent, rgba(10,21,37,.78)); pointer-events: none; }
+  .t3-bar { position: absolute; z-index: 1; left: 0; right: 0; bottom: clamp(20px, 3vw, 40px); display: flex; justify-content: space-between; align-items: end; gap: 20px; pointer-events: none; }
+  .t3-now { margin: 0; display: grid; gap: 4px; color: #fff; } .t3-now b { font-family: var(--f-display); font-weight: 700; font-size: clamp(32px, 4vw, 60px); line-height: 1; } .t3-now span { font-size: 15px; color: #dbe3ef; }
+  .t3-go { pointer-events: auto; flex: none; background: #fff; --b: #fff; color: #13233b; } .t3-go::before { background: var(--signal); } .t3-go:hover { color: #13233b; border-color: var(--signal); }
+  .t3-rooms { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+  .t3-rooms button { border: 0; background: none; padding: 0; text-align: left; color: var(--white-mute); font-size: 15.5px; cursor: pointer; transition: color .3s; }
+  .t3-rooms span { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; margin-bottom: 10px; } .t3-rooms img { width: 100%; height: 100%; object-fit: cover; opacity: .55; transition: opacity .4s, transform .8s var(--ease); }
+  .t3-rooms span::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--signal); transform: scaleX(0); transform-origin: left; }
+  .t3-rooms :is(.on, button:hover) { color: #fff; } .t3-rooms .on img, .t3-rooms button:hover img { opacity: 1; } .t3-rooms .on img { transform: scale(1.06); }
+  .t3-rooms .on span::after { transform: scaleX(var(--k, 1)); }
+  @media (max-width: 860px) {
+    .t3-head { grid-template-columns: 1fr; } .t3-view { height: 68vh; min-height: 420px; }
+    .t3-rooms { display: flex; overflow-x: auto; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scrollbar-width: none; } .t3-rooms::-webkit-scrollbar { display: none; } .t3-rooms button { flex: 0 0 148px; }
+  }
+  @media (max-width: 600px) { .t3-bar { display: grid; gap: 16px; } .t3-go { justify-self: start; } }
+</style>
+
+<script>
+  type Room = { id: string; label: string; file: string; yaw: number };
+  const root = document.querySelector<HTMLElement>('[data-t3]')!;
+  const rooms: Room[] = JSON.parse(root.querySelector('[data-json]')!.textContent!);
+  const view = root.querySelector<HTMLElement>('[data-view]')!, cv = root.querySelector<HTMLCanvasElement>('[data-cv]')!;
+  const btns = [...root.querySelectorAll<HTMLElement>('[data-room]')], name = root.querySelector<HTMLElement>('[data-name]')!;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const slow = !!(navigator as any).connection?.saveData || /2g|3g/.test((navigator as any).connection?.effectiveType ?? '');
+  const STAY = 9000, RAD = Math.PI / 180;
+  const label = (i: number) => {
+    name.textContent = rooms[i].label;
+    btns.forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-pressed', String(k === i)); b.style.removeProperty('--k'); });
+  };
+
+  const start = () => {
+    const gl = cv.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' });
+    if (!gl) return btns.forEach((b, i) => b.addEventListener('click', () => { label(i); view.style.backgroundImage = `url(/pano/${rooms[i].file}-1k.jpg)`; }));
+    const sh = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); return s; };
+    const pr = gl.createProgram()!;
+    gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 p;varying vec2 v;void main(){v=p;gl_Position=vec4(p,0.,1.);}'));
+    gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, `precision highp float;varying vec2 v;uniform sampler2D a,b;uniform vec4 ca,cb;uniform float m,asp;
+      vec3 look(sampler2D t,vec4 c){vec3 d=normalize(vec3(v.x*asp*c.z,v.y*c.z,1.));float s=sin(c.y),k=cos(c.y);d=vec3(d.x,d.y*k+d.z*s,d.z*k-d.y*s);
+      return texture2D(t,vec2(fract((atan(d.x,d.z)+c.x)/6.2831853+.5),.5-asin(clamp(d.y,-1.,1.))/3.1415927)).rgb;}
+      void main(){vec3 c=look(a,ca);if(m>0.)c=mix(c,look(b,cb),m);gl_FragColor=vec4(c,1.);}`));
+    gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return;
+    gl.useProgram(pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const p = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(p); gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
+    const U = Object.fromEntries(['a', 'b', 'ca', 'cb', 'm', 'asp'].map((n) => [n, gl.getUniformLocation(pr, n)]));
+    gl.uniform1i(U.a, 0); gl.uniform1i(U.b, 1);
+
+    type Tex = { t: WebGLTexture; q: number };
+    const tex: (Tex | undefined)[] = [];
+    const put = (i: number, im: TexImageSource, q: number) => {
+      const o = (tex[i] ??= { t: gl.createTexture()!, q: 0 }); if (o.q >= q) return; o.q = q;
+      gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, o.t);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im);
+      for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+      dirty = true;
+    };
+    const asked = new Set<string>();
+    // la photo légère d'abord, la photo nette ensuite (sauf connexion lente)
+    const grab = async (i: number, size: '1k' | '4k') => {
+      const url = `/pano/${rooms[i].file}-${size}.jpg`; if (asked.has(url)) return; asked.add(url);
+      try {
+        const im = new Image(); im.fetchPriority = size === '4k' ? 'low' : 'auto'; im.src = url; await im.decode();
+        put(i, 'createImageBitmap' in window ? await createImageBitmap(im) : im, size === '4k' ? 2 : 1);
+      } catch { asked.delete(url); }
+    };
+    const need = async (i: number) => { await grab(i, '1k'); if (!slow && gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 4096) await grab(i, '4k'); };
+
+    let cur = 0, from = -1, mix = 1, want = 0, dirty = true, live = false, raf = 0, last = 0, stay = 0, drag = false, vx = 0;
+    const cam = rooms.map((r) => ({ y: r.yaw * RAD, p: -0.05 }));
+    const to = (i: number) => { want = i; label(i); stay = 0; need(i); };
+    const size = () => { const d = Math.min(devicePixelRatio || 1, 1.5), w = Math.round(view.clientWidth * d), h = Math.round(view.clientHeight * d); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); dirty = true; } };
+    const frame = (t: number) => {
+      raf = live ? requestAnimationFrame(frame) : 0;
+      const dt = Math.min(50, t - (last || t)); last = t;
+      if (want !== cur && tex[want]) { from = cur; cur = want; mix = 0; }
+      if (!tex[cur]) return;
+      if (mix < 1) { mix = Math.min(1, mix + dt / 900); dirty = true; }
+      if (!drag) {
+        vx *= Math.pow(0.996, dt); if (Math.abs(vx) > 1e-5) { cam[cur].y += vx * dt; dirty = true; }
+        if (!reduce) { cam[cur].y += dt * 0.00007; if (from >= 0) cam[from].y += dt * 0.00007; dirty = true; stay += dt; btns[cur].style.setProperty('--k', String(Math.min(1, stay / STAY))); if (stay > STAY) to((cur + 1) % rooms.length); }
+      }
+      if (!dirty) return; dirty = false;
+      const asp = cv.width / cv.height, z = asp > 1 ? 0.62 : 0.78, e = mix * mix * (3 - 2 * mix), A = from >= 0 && mix < 1 ? from : cur;
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex[A]!.t); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex[cur]!.t);
+      gl.uniform4f(U.ca, cam[A].y, cam[A].p, z * (1 - 0.12 * (A === cur ? 0 : e)), 0); gl.uniform4f(U.cb, cam[cur].y, cam[cur].p, z * (1.1 - 0.1 * e), 0);
+      gl.uniform1f(U.m, A === cur ? 0 : e); gl.uniform1f(U.asp, asp);
+      gl.drawArrays(gl.TRIANGLES, 0, 3); root.classList.add('gl');
+    };
+    btns.forEach((b, i) => b.addEventListener('click', () => to(i)));
+    let px = 0, py = 0, pt = 0;
+    view.addEventListener('pointerdown', (e) => { if ((e.target as HTMLElement).closest('a')) return; drag = true; vx = 0; px = e.clientX; py = e.clientY; pt = e.timeStamp; stay = 0; view.setPointerCapture(e.pointerId); });
+    view.addEventListener('pointermove', (e) => {
+      if (!drag) return; const k = 1.5 / view.clientHeight, dx = -(e.clientX - px) * k;
+      cam[cur].y += dx; if (e.pointerType === 'mouse') cam[cur].p = Math.max(-0.7, Math.min(0.7, cam[cur].p + (e.clientY - py) * k));
+      vx = dx / Math.max(8, e.timeStamp - pt); px = e.clientX; py = e.clientY; pt = e.timeStamp; dirty = true;
+    });
+    const up = () => { drag = false; stay = 0; }; view.addEventListener('pointerup', up); view.addEventListener('pointercancel', up);
+    new ResizeObserver(size).observe(view); size();
+    cv.addEventListener('webglcontextlost', () => { live = false; root.classList.remove('gl'); });
+    new IntersectionObserver(([e]) => { live = e.isIntersecting && !gl.isContextLost(); if (live && !raf) { last = 0; raf = requestAnimationFrame(frame); } }, { threshold: 0.05 }).observe(view);
+    // toutes les pièces en version légère, puis la première en version nette
+    need(0).then(async () => { for (let i = 1; i < rooms.length; i++) await grab(i, '1k'); });
+  };
+  const early = new IntersectionObserver(([e]) => { if (e.isIntersecting) { early.disconnect(); start(); } }, { rootMargin: '500px 0px' });
+  early.observe(view);
+</script>

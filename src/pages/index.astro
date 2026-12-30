@@ -4,6 +4,7 @@ import Compare from '../components/Compare.astro';
 import { SERVICES, STATS, FAQ, IMG, img } from '../data/site';
 import Launcher from '../components/Launcher.astro';
 import Film from '../components/Film.astro';
+import Tour360 from '../components/Tour360.astro';
 import Lab from '../components/Lab.astro';
 import ClientSpace from '../components/ClientSpace.astro';
 import Works from '../components/Works.astro';
@@ -135,17 +136,15 @@ import CiMap from '../components/CiMap.astro';
 
   <!-- EXPERTISES ======================================================== -->
   <section class="section paper expertises">
-    <div class="wrap">
-      <div class="ex-head">
-        <p class="eyebrow" data-reveal>Nos prestations · 6 pôles</p>
+    <div class="wrap-wide">
+      <Poles>
         <h2 class="display-xl" data-split>Six pôles,<br />une seule entreprise.</h2>
-        <p class="lead ex-lead" data-reveal>De l'étude à la mise en service, nous intervenons sur toute la chaîne technique de vos projets. Moins d'intermédiaires, des délais mieux tenus.</p>
-      </div>
-      <Poles />
-      <div class="center"><a href="/services" class="btn">Tous nos pôles</a></div>
+        <p class="lead ex-lead" data-reveal>De l'étude à la mise en service, nous intervenons sur toute la chaîne technique de vos projets.</p>
+      </Poles>
     </div>
   </section>
 
+  <Tour360 />
   <Lab />
 
   <!-- DU TRAIT AU REEL ================================================= -->
