@@ -1,8 +1,15 @@
 ---
-// L'équipe : onze silhouettes casquées, éclairées par fonction (aucun nom, aucune photo : non fournis).
+// L'équipe : onze casques réalistes (rendu Blender), un par personne, éclairés par fonction.
+// Aucun visage ni nom : ils n'ont pas été fournis, et des personnes générées passeraient pour la vraie équipe.
 import { TEAM, TEAM_INTRO } from '../data/site';
-const people = TEAM.flatMap((m, r) => Array.from({ length: m.n }, () => r));
-const helmet = ['#eaab51', '#f7f7f7', '#f7f7f7', '#eaab51', '#eaab51', '#f7f7f7', '#7fa3d6', '#7fa3d6'];
+// Position de chaque casque dans l'image, en % (ligne POSITIONS affichée par tools/blender/scenes.py).
+const at = (n: number, cy: number, x0: number, step: number) => Array.from({ length: n }, (_, i) => ({ x: x0 + i * step, y: cy }));
+const WIDE = at(11, 57.6, 6.9, 8.62);
+const TALL = [...at(6, 35.7, 12.1, 15.16), ...at(5, 64.2, 20, 15)];
+const roles = TEAM.flatMap((m, r) => Array.from({ length: m.n }, () => r));
+// Voile sombre percé autour des casques d'une fonction.
+const holes = (pos: { x: number; y: number }[], r: number, rx: number, ry: number) =>
+  pos.filter((_, i) => roles[i] === r).map((p) => `radial-gradient(${rx}% ${ry}% at ${p.x.toFixed(1)}% ${p.y}%, #000 45%, transparent)`).join(',');
 ---
 <section class="section light tm" data-team aria-label="L'équipe">
   <div class="wrap">
@@ -10,16 +17,13 @@ const helmet = ['#eaab51', '#f7f7f7', '#f7f7f7', '#eaab51', '#eaab51', '#f7f7f7'
       <h2 class="display-xl" data-split>Onze ingénieurs<br />et techniciens.</h2>
       <div data-reveal><p class="body-mute">{TEAM_INTRO}</p><a href="/a-propos" class="link-arrow"><span>Découvrir l'entreprise</span> →</a></div>
     </div>
-    <div class="tm-line" data-reveal="fade" aria-hidden="true">
-      {people.map((r, i) => (
-        <svg viewBox="0 0 90 190" data-r={r} style={`--i:${i};--h:${0.93 + ((i * 37) % 9) / 100}`}>
-          <path class="b" d="M8 190v-62c0-24 14-34 37-34s37 10 37 34v62z" />
-          <path class="v" d="M24 97l10 93h22l10-93c-6-2-12-3-21-3s-15 1-21 3z" /><path class="n" d="M34 94l11 14 11-14z" />
-          <path class="t" d="M12 146h66M12 156h66" />
-          <circle class="f" cx="45" cy="66" r="21" />
-          <path d="M20 60c0-19 10-30 25-30s25 11 25 30z" fill={helmet[r]} class="hm" /><path d="M14 60h62v5H14z" fill={helmet[r]} class="hm" /><path d="M41 28h8v24h-8z" fill={helmet[r]} class="hm" />
-        </svg>
-      ))}
+    <div class="tm-shot" data-reveal="fade">
+      <picture>
+        <source media="(max-width: 700px)" srcset="/img/equipe/casques-mobile.webp" width="1080" height="860" />
+        <img src="/img/equipe/casques-1200.webp" srcset="/img/equipe/casques-1200.webp 1200w, /img/equipe/casques-2400.webp 2400w" sizes="(max-width: 1400px) 95vw, 1320px"
+          width="2400" height="760" alt="Onze casques de chantier alignés sur une étagère, un pour chaque membre de l'équipe" loading="lazy" decoding="async" />
+      </picture>
+      {TEAM.map((_, r) => <i data-r={r} aria-hidden="true" style={`--w:${holes(WIDE, r, 6, 25)};--t:${holes(TALL, r, 10.5, 17)}`} />)}
     </div>
     <ul class="tm-roles">
       {TEAM.map((m, r) => <li><button type="button" data-r={r}><b>{m.r}{m.n > 1 && <em> × {m.n}</em>}</b><span>{m.d}</span></button></li>)}
@@ -28,29 +32,25 @@ const helmet = ['#eaab51', '#f7f7f7', '#f7f7f7', '#eaab51', '#eaab51', '#f7f7f7'
 </section>
 <style>
   .tm-head { display: grid; grid-template-columns: 1fr minmax(0, 400px); gap: 24px 60px; align-items: end; margin-bottom: 48px; } .tm-head p { margin: 0 0 14px; }
-  .tm-line { display: flex; align-items: flex-end; border-bottom: 3px solid #13233b; padding-inline: 1%; }
-  .tm-line svg { flex: 1 1 0; min-width: 0; height: auto; margin-inline: -.4%; transform: translateY(100%); clip-path: inset(0 0 100% 0); transition: transform .8s var(--ease) calc(var(--i) * 55ms), clip-path .8s var(--ease) calc(var(--i) * 55ms); }
-  .tm-line:global(.in) svg { transform: scale(var(--h)); transform-origin: bottom; clip-path: inset(0); }
-  .tm-line .b { fill: #13233b; } .tm-line .v { fill: #1d3557; } .tm-line .n { fill: #fff; } .tm-line .t { stroke: #eaab51; stroke-width: 5; } .tm-line .f { fill: #8a5a3c; } .tm-line .hm { stroke: #13233b; stroke-width: 2.4; }
-  .tm-line svg:nth-child(3n) .f { fill: #6f452c; } .tm-line svg :is(.b, .v, .t, .f, .hm, .n) { transition: opacity .35s; }
-  .tm:global(.pick) .tm-line svg:not(:global(.hi)) > * { opacity: .16; }
-  .tm-line svg:global(.hi) { transform: scale(1.08) !important; transition: transform .4s var(--ease) !important; }
+  .tm-shot { position: relative; overflow: hidden; border-radius: 6px; background: #8d8a84; }
+  .tm-shot img { display: block; width: 100%; height: auto; }
+  /* Un voile par fonction : tout s'assombrit sauf ses casques. */
+  .tm-shot i { position: absolute; inset: 0; opacity: 0; transition: opacity .45s var(--ease); pointer-events: none; background: rgba(10,18,32,.64);
+    mask: linear-gradient(#000, #000), var(--w); mask-composite: exclude, add; }
+  .tm-shot i:global(.on) { opacity: 1; }
   .tm-roles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); }
   .tm-roles button { width: 100%; height: 100%; text-align: left; display: grid; align-content: start; gap: 4px; padding: 20px 16px 20px 0; background: none; border: 0; border-bottom: 1px solid #dcd8cf; color: #13233b; cursor: pointer; transition: padding .4s var(--ease), background .3s; }
   .tm-roles button:hover, .tm-roles button:focus-visible, .tm-roles button:global(.on) { background: #fff; padding-left: 16px; border-bottom-color: #eaab51; }
-  .tm-roles b { font-weight: 500; font-size: 18px; } .tm-roles em { font-style: normal; color: #8f6420; } .tm-roles span { font-size: 14.5px; color: #4a5568; }
+  .tm-roles b { font-weight: 500; font-size: 18px; } .tm-roles em { font-style: normal; color: #8f6420; white-space: nowrap; } .tm-roles span { font-size: 14.5px; color: #4a5568; }
   @media (max-width: 900px) { .tm-head { grid-template-columns: 1fr; } .tm-roles { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 700px) { .tm-shot i { mask: linear-gradient(#000, #000), var(--t); mask-composite: exclude, add; } }
   @media (max-width: 460px) { .tm-roles { column-gap: 14px; } .tm-roles b { font-size: 16px; } .tm-roles button { padding-right: 4px; } }
-  @media (prefers-reduced-motion: reduce) { .tm-line svg { transform: none; clip-path: none; transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .tm-shot i { transition: none; } }
 </style>
 <script>
   const root = document.querySelector<HTMLElement>('[data-team]')!;
-  const btn = [...root.querySelectorAll<HTMLElement>('.tm-roles button')], ppl = [...root.querySelectorAll<SVGElement>('.tm-line svg')];
-  const set = (r: string | null) => {
-    root.classList.toggle('pick', r !== null);
-    ppl.forEach((p) => p.classList.toggle('hi', p.dataset.r === r));
-    btn.forEach((b) => b.classList.toggle('on', b.dataset.r === r));
-  };
+  const btn = [...root.querySelectorAll<HTMLElement>('.tm-roles button')], veil = [...root.querySelectorAll<HTMLElement>('.tm-shot i')];
+  const set = (r: string | null) => [...btn, ...veil].forEach((e) => e.classList.toggle('on', e.dataset.r === r));
   btn.forEach((b) => {
     b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') set(b.dataset.r!); });
     b.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') set(null); });

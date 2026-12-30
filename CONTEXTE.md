@@ -212,7 +212,7 @@ Le client voulait voir des améliorations dans toutes les sections de l'accueil.
   - titre du hero qui change de mot (liste `words` dans `index.astro`, seulement des mots féminins à cause de « on **la** bâtit ») ;
   - menu qui prend la couleur de la section dessous, trait or de progression ; bandeau cookies réduit, affiché après le premier défilement ou 15 s ;
   - vraies photos de chantier dans « L'entreprise » et « Notre engagement » ;
-  - laboratoire en tuiles animées ; réalisations en panneaux qui s'ouvrent, **sans défilement épinglé** ; méthode avec la maison qui se dessine ; équipe en 11 silhouettes, sans nom ni photo ; ville au trait dans le pied de page.
+  - laboratoire en tuiles animées ; réalisations en panneaux qui s'ouvrent, **sans défilement épinglé** ; méthode et équipe en images réalistes (voir « Rendus Blender » plus bas) ; ville au trait dans le pied de page.
 - **Nouveautés** :
   - lanceur de projet sous le hero (`--launch-h` lui réserve la place), qui ouvre `/devis` prérempli (`type`, `s`, `f`, `c`, `st`) ;
   - film du chantier : photos et textes tirés des `steps` de `projects.ts` ;
@@ -228,6 +228,18 @@ Le client voulait voir des améliorations dans toutes les sections de l'accueil.
 - **Six pôles** : pyramide de losanges (1, 2, 3), en quinconce sur téléphone. Le choix avance seul, un clic sur le losange choisi ouvre le panneau de détail.
 - **« Voir votre projet avant de bâtir »** : `Tour360.astro`, grande visite à 360° qui tourne seule et change de pièce (WebGL direct, sans Three.js). Dessous, `Lab.astro` refait : simulateur 3D et budget express, puis planning des pluies, matériaux, rendez-vous. Tuile « Héliodon » retirée de l'accueil.
 - **« Des études aux chantiers »** : un panneau toutes les 2 secondes, en boucle ; le survol garde la main.
+
+## Rendus Blender : « Six temps » et « Onze ingénieurs et techniciens » (30/12/2026)
+- **Retour de l'utilisateur** : la maison au trait et les bonshommes n'étaient pas beaux ; il veut du réaliste, et plus de ligne jaune ni de points à côté des étapes.
+- **Six temps** (`Method.astro`) : une image par étape, en fondu quand on lit, survole ou touche une étape. Il ne reste que les textes. La même villa se suit partout : croquis dans le carnet, maquette, ossature, dossier de permis, chantier, villa livrée. Sur connexion lente, l'image précédente reste affichée tant que la suivante n'est pas prête.
+- **Équipe** (`Team.astro`) : onze casques avec le logo, un par personne, dans l'ordre de `TEAM` ; survoler ou toucher une fonction éclaire ses casques. Pas de personnes générées : elles passeraient pour la vraie équipe. À remplacer par de vraies photos si le client en envoie.
+- **Aucune 3D dans le navigateur** : ce sont des WebP dans `public/img/methode/` et `public/img/equipe/`.
+- **Refaire une image** (Blender 4.5, scripts dans `tools/blender/`) :
+  1. `node tools/blender/planches.mjs <dossier textures>` (plan, façade, carnet, dossier) ;
+  2. `blender --background --python tools/blender/scenes.py -- <scène> <dossier textures> <sortie.png> 100 48` (scènes : ecouter, concevoir, calculer, autoriser, construire, livrer, equipe, equipe-mobile) ;
+  3. `node tools/blender/exporter.mjs <dossier des rendus>` (fichiers nommés `<scène>-100.png`).
+  - Pour un essai rapide : 40 % et 12 échantillons au lieu de 100 et 48.
+  - Si le cadrage des casques change, reporter la ligne `POSITIONS` affichée par le script dans `Team.astro` (`WIDE`, `TALL`).
 
 ## À faire plus tard (demandé par l'utilisateur)
 - **Maquette 3D** (`/visite/maquette`) : on la laisse telle quelle pour l'instant, à retravailler plus tard.
