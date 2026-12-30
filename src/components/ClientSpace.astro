@@ -1,6 +1,7 @@
 ---
 // Présentation de l'espace client sur l'accueil : un téléphone animé, et les clients à l'étranger.
-// L'écran du téléphone est un exemple de démonstration, signalé comme tel.
+// Cadre du téléphone : iPhone 17 Pro de James Jingyi (github.com/jamesjingyi/mockup-device-frames), offert pour les maquettes.
+// L'heure de l'écran est celle d'Abidjan, en direct.
 import House from './House.astro';
 import { waLink } from '../data/site';
 const cities = [['Europe/Paris', 'Paris'], ['Europe/Brussels', 'Bruxelles'], ['Europe/London', 'Londres'], ['Europe/Rome', 'Milan'], ['America/Montreal', 'Montréal'], ['America/New_York', 'New York'], ['Africa/Casablanca', 'Casablanca'], ['Africa/Dakar', 'Dakar'], ['Asia/Dubai', 'Dubaï'], ['Asia/Shanghai', 'Guangzhou']];
@@ -16,19 +17,34 @@ const cities = [['Europe/Paris', 'Paris'], ['Europe/Brussels', 'Bruxelles'], ['E
         <li data-scr="2"><b>Vos décisions</b><span>Un choix à faire ? Vous validez d’un geste.</span></li>
         <li data-scr="3"><b>Le budget</b><span>Ce qui est engagé, ce qui reste.</span></li>
       </ul>
-      <div class="row" data-reveal><a href="/espace-client" class="btn cs-main">Créer mon compte</a><a href="/espace-client?demo" class="btn">Voir la démonstration</a></div>
+      <div class="row" data-reveal><a href="/espace-client" class="btn cs-main">Créer mon compte</a><a href="/espace-client?demo" class="btn">Voir l’espace client</a></div>
     </div>
     <div class="cs-phone" data-reveal data-delay="120">
       <div class="ph" aria-hidden="true">
-        <div class="ph-top"><span>Villa Horizon</span><small>Exemple</small></div>
+        <div class="ph-scr">
+          <div class="ph-st"><b class="num" data-abj>--:--</b><span>
+            <svg viewBox="0 0 19 12" width="19" height="12"><rect x="0" y="7.5" width="3.2" height="4.5" rx="1" /><rect x="5.2" y="5" width="3.2" height="7" rx="1" /><rect x="10.4" y="2.5" width="3.2" height="9.5" rx="1" /><rect x="15.6" width="3.2" height="12" rx="1" /></svg>
+            <i>5G</i>
+            <svg viewBox="0 0 27 13" width="27" height="13"><rect x=".5" y=".5" width="23" height="12" rx="3.8" fill="none" stroke="currentColor" opacity=".4" /><rect x="2" y="2" width="20" height="9" rx="2.5" /><path d="M25 4.5v4c.8-.3 1.4-1.1 1.4-2s-.6-1.7-1.4-2z" opacity=".5" /></svg>
+          </span></div>
+          <div class="ph-top"><img src="/logo/loader-mark.webp" alt="" width="34" height="20" loading="lazy" /><span>Villa Horizon</span></div>
         <div class="ph-view">
           <div class="sc on"><p class="ph-h">Avancement</p><House stage={0} /><p class="ph-big num"><span data-pct>0</span> %</p><div class="ph-bar"><i></i></div><p class="ph-s">Toiture en cours</p></div>
           <div class="sc"><p class="ph-h">Journal</p><img src="/img/projets/dalle-ebimpe/thumbs/03-hourdis.jpg" alt="" loading="lazy" /><p class="ph-s"><b>Pose des hourdis</b><br />Surface du plancher couverte.</p><img src="/img/projets/dalle-ebimpe/thumbs/06-escalier.jpg" alt="" loading="lazy" /></div>
           <div class="sc"><p class="ph-h">À valider</p><div class="ph-card"><span class="tiles"><i></i><i></i><i></i><i></i></span><p><b>Carrelage du séjour</b><br />Grès clair, grand format</p><span class="ph-ok">Valider</span></div><p class="ph-done">✓ Choix enregistré</p></div>
           <div class="sc"><p class="ph-h">Budget</p><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="46" /><circle class="v" cx="60" cy="60" r="46" pathLength="100" /><text x="60" y="66" text-anchor="middle">62 %</text></svg><p class="ph-s">Engagé à ce jour</p><div class="ph-l"><span>Structure</span><b>Soldée</b></div><div class="ph-l"><span>Toiture</span><b>En cours</b></div><div class="ph-l"><span>Finitions</span><b>À venir</b></div></div>
         </div>
+          <div class="ph-tabs">
+            <span class="on"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z" /></svg>Suivi</span>
+            <span><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2.5" /><path d="m4.5 16 4.5-4.5 3.5 3.5 2.5-2.5 4.5 4.5" /><circle cx="15.5" cy="9" r="1.2" /></svg>Photos</span>
+            <span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" /><path d="m8.5 12.3 2.5 2.5 4.7-5.3" /></svg>Valider</span>
+            <span><svg viewBox="0 0 24 24"><path d="M12 3.5V12h8.5A8.5 8.5 0 1 1 12 3.5z" /><path d="M15.5 4.2a8.5 8.5 0 0 1 4.3 4.3h-4.3z" /></svg>Budget</span>
+          </div>
+          <i class="ph-home"></i>
+        </div>
+        <img class="ph-frame" src="/img/iphone-17-pro.webp" alt="" width="760" height="1566" loading="lazy" decoding="async" />
+        <i class="ph-cam"></i>
       </div>
-      <p class="cs-note">Exemple de démonstration</p>
     </div>
   </div>
   <div class="wrap">
@@ -50,18 +66,23 @@ const cities = [['Europe/Paris', 'Paris'], ['Europe/Brussels', 'Bruxelles'], ['E
   .cs-copy li b { font-weight: 500; font-size: 18px; color: #13233b; } .cs-copy li:global(.on) { background: #f8f6f1; } .cs-copy li:global(.on)::before { transform: none; transition: transform 3.4s linear; }
   .cs-main { background: #13233b; --b: #13233b; color: #fff; } .cs-main::before { background: var(--signal); } .paper .cs-main:hover { color: #13233b; }
   .cs-phone { justify-self: center; perspective: 1400px; position: relative; padding: 24px 40px; } .cs-phone::before { content: ''; position: absolute; inset: 12% -6% 12%; background: #f4f2ee; border-radius: 28px; }
-  .ph { position: relative; width: 300px; height: 600px; border-radius: 44px; background: #0a1525; padding: 12px; box-shadow: 0 50px 80px -40px rgba(19,35,59,.65), inset 0 0 0 2px #33455f; transform: rotateY(-14deg) rotateX(5deg); transition: transform .9s var(--ease); display: flex; flex-direction: column; }
-  .cs-phone:hover .ph { transform: none; }
-  .ph-top { display: flex; justify-content: space-between; align-items: center; color: #fff; padding: 12px 18px 14px; font-weight: 500; } .ph-top small { font-size: 12px; color: #13233b; background: var(--signal); border-radius: 10px; padding: 1px 9px; }
-  .ph-view { position: relative; flex: 1; border-radius: 30px; overflow: hidden; background: #f4f2ee; color: #13233b; }
-  .sc { position: absolute; inset: 0; padding: 22px 20px; display: flex; flex-direction: column; gap: 14px; transform: translateX(100%); transition: transform .6s cubic-bezier(.7,0,.2,1); background: #f4f2ee; } .sc.on { transform: none; } .sc:global(.out) { transform: translateX(-30%); }
+  /* téléphone : l'écran passe sous le cadre en image (PNG transparent) */
+  .ph { position: relative; width: 326px; aspect-ratio: 1318 / 2716; filter: drop-shadow(0 34px 34px rgba(19,35,59,.3)); transition: transform .9s var(--ease); } .cs-phone:hover .ph { transform: translateY(-8px); }
+  .ph-frame { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .ph-scr { position: absolute; inset: 1.5% 3.9%; border-radius: 46px; overflow: hidden; background: #f4f2ee; color: #13233b; display: flex; flex-direction: column; }
+  .ph-cam { position: absolute; left: 59%; top: 5.15%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: #30d158; box-shadow: 0 0 5px rgba(48,209,88,.6); }
+  .ph-st { display: flex; justify-content: space-between; align-items: center; height: 54px; padding: 6px 24px 0 34px; flex: none; } .ph-st b { font-family: var(--f-body); font-weight: 600; font-size: 16.5px; letter-spacing: 0; } .ph-st span { display: flex; align-items: center; gap: 5px; } .ph-st svg { fill: currentColor; width: auto; height: 11.5px; } .ph-st i { font-style: normal; font-weight: 600; font-size: 13.5px; line-height: 1; }
+  .ph-top { display: flex; align-items: center; gap: 10px; padding: 8px 20px 10px; font-weight: 600; font-size: 16px; flex: none; } .ph-top img { width: 34px; height: auto; }
+  .ph-view { position: relative; flex: 1; overflow: hidden; }
+  .ph-tabs { display: flex; justify-content: space-around; padding: 9px 10px 26px; background: #fff; border-top: 1px solid #e6e2d9; flex: none; } .ph-tabs span { display: grid; justify-items: center; gap: 3px; width: 60px; font-size: 11.5px; color: #8791a1; transition: color .3s; } .ph-tabs svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; } .ph-tabs .on { color: #13233b; font-weight: 600; }
+  .ph-home { position: absolute; left: 50%; bottom: 8px; width: 116px; height: 4.5px; margin-left: -58px; border-radius: 4px; background: #13233b; }
+  .sc { position: absolute; inset: 0; padding: 8px 20px 14px; display: flex; flex-direction: column; gap: 13px; transform: translateX(100%); transition: transform .6s cubic-bezier(.7,0,.2,1); background: #f4f2ee; } .sc.on { transform: none; } .sc:global(.out) { transform: translateX(-30%); }
   .sc p { margin: 0; } .ph-h { font-family: var(--f-display); font-weight: 700; font-size: 26px; } .ph-s { font-size: 14.5px; line-height: 1.45; } .sc img { width: 100%; height: 156px; object-fit: cover; border-radius: 12px; }
   .ph-big { font-size: 56px; font-weight: 700; line-height: 1; } .ph-bar { height: 8px; border-radius: 5px; background: #dcd8cf; overflow: hidden; } .ph-bar i { display: block; height: 100%; width: 62%; background: var(--signal); transform: scaleX(0); transform-origin: left; } .sc.on .ph-bar i { transform: none; transition: transform 1.6s .4s var(--ease); }
   .ph-card { background: #fff; border-radius: 16px; padding: 12px; display: grid; gap: 14px; font-size: 14.5px; line-height: 1.45; } .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; height: 190px; } .tiles i { background: linear-gradient(120deg, #ddd6c9, #ece7dd 45%, #d5cdbd); } .tiles i:nth-child(2n) { background: linear-gradient(210deg, #ddd6c9, #f0ebe2 55%, #d8d0c2); }
   .ph-ok { text-align: center; padding: 12px; border-radius: 24px; background: #13233b; color: #fff; font-weight: 500; } .sc.on .ph-ok { animation: press 3.4s; } @keyframes press { 0%, 38% { transform: none; background: #13233b; color: #fff; } 45% { transform: scale(.92); } 52%, 100% { background: #2f7d55; color: #fff; transform: none; } } .ph-done { color: #226243; font-weight: 500; opacity: 0; } .sc.on .ph-done { opacity: 1; transition: opacity .3s 1.7s; }
   .sc > svg:not(:global(.hs)) { width: 180px; align-self: center; } .sc circle { fill: none; stroke: #dcd8cf; stroke-width: 12; } .sc circle.v { stroke: var(--signal); stroke-dasharray: 0 100; transform: rotate(-90deg); transform-origin: center; } .sc.on circle.v { stroke-dasharray: 62 100; transition: stroke-dasharray 1.4s .3s var(--ease); } .sc text { font: 700 24px var(--f-display); fill: #13233b; }
   .ph-l { display: flex; justify-content: space-between; font-size: 14.5px; padding-bottom: 9px; border-bottom: 1px solid #dcd8cf; } .ph-l b { font-weight: 500; }
-  .cs-note { position: relative; text-align: center; margin: 18px 0 0; font-size: 14px; color: #5f6b7f; }
   .ab { margin-top: clamp(48px, 7vw, 96px); display: grid; grid-template-columns: 1fr auto auto auto; gap: 20px 44px; align-items: center; padding: 30px clamp(20px, 3vw, 40px); border-radius: 16px; background: #f4f2ee; }
   .ab-t p { margin: 8px 0 0; color: #33425a; font-size: 15.5px; max-width: 54ch; } .ab-t h3 { font-size: 27px; }
   .ab-c { display: grid; line-height: 1.2; } .ab-c b { font-size: 46px; line-height: 1; } .ab-c span { font-size: 15px; color: #33425a; } .ab-sel { display: inline-flex; gap: 5px; align-items: baseline; } .ab-sel :global(.ab-b) { position: relative; border: 0; border-bottom: 2px solid var(--signal); background: none; color: #13233b; font-weight: 500; padding: 2px 20px 2px 0; } .ab-sel :global(.ab-b::after) { content: ''; position: absolute; right: 4px; top: 50%; width: 6px; height: 6px; margin-top: -5px; border: solid #b8862f; border-width: 0 2px 2px 0; transform: rotate(45deg); }
@@ -69,17 +90,18 @@ const cities = [['Europe/Paris', 'Paris'], ['Europe/Brussels', 'Bruxelles'], ['E
   @media (max-width: 1080px) { .ab { grid-template-columns: auto auto 1fr; } .ab-t { grid-column: 1 / -1; } .ab .btn { justify-self: end; } }
   @media (max-width: 860px) { .cs-grid { grid-template-columns: 1fr; } .cs-copy li { grid-template-columns: 1fr; } }
   @media (max-width: 560px) { .ab { grid-template-columns: 1fr 1fr; } .ab .btn { grid-column: 1 / -1; justify-self: stretch; } .cs-copy .btn { flex: 1 1 100%; } .cs-phone { padding-inline: 0; } }
-  @media (prefers-reduced-motion: reduce) { .ph { transform: none; } .sc { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .ph, .sc { transition: none; } }
 </style>
 <script>
   const root = document.querySelector<HTMLElement>('[data-cs]')!;
-  const sc = [...root.querySelectorAll<HTMLElement>('.sc')], li = [...root.querySelectorAll<HTMLElement>('[data-scr]')];
+  const sc = [...root.querySelectorAll<HTMLElement>('.sc')], li = [...root.querySelectorAll<HTMLElement>('[data-scr]')], tabs = [...root.querySelectorAll<HTMLElement>('.ph-tabs span')];
   const house = root.querySelector<SVGElement>('.hs')!, pct = root.querySelector<HTMLElement>('[data-pct]')!;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let cur = -1, timer = 0, build: number[] = [];
   const show = (n: number) => {
     sc.forEach((s, k) => { s.classList.toggle('out', k === cur && k !== n); s.classList.toggle('on', k === n); });
     li.forEach((l, k) => l.classList.toggle('on', k === n));
+    tabs.forEach((l, k) => l.classList.toggle('on', k === n));
     cur = n; build.forEach(clearTimeout); build = [];
     if (n === 0) {
       if (reduce) { house.dataset.stage = '5'; pct.textContent = '62'; return; }
@@ -97,6 +119,6 @@ const cities = [['Europe/Paris', 'Paris'], ['Europe/Brussels', 'Bruxelles'], ['E
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
   if ([...city.options].some((o) => o.value === tz)) city.value = tz;
   const at = (z: string) => new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: z });
-  const tick = () => { root.querySelector('[data-abj]')!.textContent = at('Africa/Abidjan'); root.querySelector('[data-loc]')!.textContent = at(city.value); };
-  city.addEventListener('change', tick); setInterval(tick, 10000); tick();
+  const tick = () => { const h = at('Africa/Abidjan'); root.querySelectorAll('[data-abj]').forEach((e) => { e.textContent = h; }); root.querySelector('[data-loc]')!.textContent = at(city.value); };
+  city.addEventListener('change', tick); setInterval(tick, 1000); tick();
 </script>
