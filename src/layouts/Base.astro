@@ -8,6 +8,7 @@ import '@fontsource/barlow-semi-condensed/700.css';
 import '@fontsource/barlow-condensed/600.css';
 import '@fontsource/barlow-condensed/700.css';
 import '../styles/global.css';
+import '../styles/select.css';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import Consent from '../components/Consent.astro';
@@ -72,6 +73,10 @@ const ld = {
 
     <script>
       import '../scripts/ui';
+    </script>
+    <script>
+      import { enhanceAll } from '../scripts/select';
+      enhanceAll();
     </script>
   </body>
 </html>

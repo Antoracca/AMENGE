@@ -1,5 +1,6 @@
 ---
 // Réalisations de l'accueil : six panneaux qui s'ouvrent au survol (ordinateur) ou se font glisser (téléphone).
+// Un panneau s'ouvre tout seul toutes les 2 secondes, en boucle ; la souris garde la main tant qu'elle est dessus.
 // Aucun défilement épinglé.
 import { PROJECTS } from '../data/projects';
 const pick = ['quai-abatta', 'maison-r2-etude-3d', 'dalle-ebimpe', 'cabinet-medical', 'hangar-metallique', 'cypecad-dalles-post-tension'];
@@ -53,13 +54,32 @@ const list = pick.map((s) => PROJECTS.find((p) => p.slug === s)!).filter(Boolean
   }
 </style>
 <script>
-  const ps = [...document.querySelectorAll<HTMLElement>('.wk-p')];
-  const on = (p: HTMLElement) => ps.forEach((x) => x.classList.toggle('on', x === p));
-  let t = 0;
+  const row = document.querySelector<HTMLElement>('.wk-row')!;
+  const ps = [...row.querySelectorAll<HTMLElement>('.wk-p')];
+  let cur = 0, t = 0, visible = false, held = false, next = 0;
+  const phone = () => innerWidth <= 900;
+  const on = (p: HTMLElement) => { cur = ps.indexOf(p); ps.forEach((x) => x.classList.toggle('on', x === p)); next = performance.now() + 2000; };
   ps.forEach((p) => {
     p.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { clearTimeout(t); t = window.setTimeout(() => on(p), 70); } });
-    p.addEventListener('focus', () => on(p));
+    p.addEventListener('focus', () => { if (p.matches(':focus-visible')) { held = true; on(p); } });
+    p.addEventListener('blur', () => { held = false; });
     // tablette : le premier toucher ouvre le panneau, le second ouvre la fiche
-    p.addEventListener('click', (e) => { if (!p.classList.contains('on') && innerWidth > 900) { e.preventDefault(); on(p); } });
+    p.addEventListener('click', (e) => { if (!p.classList.contains('on') && !phone()) { e.preventDefault(); on(p); } });
   });
+  row.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') held = true; });
+  row.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { clearTimeout(t); held = false; next = performance.now() + 2000; } });
+  // téléphone : on laisse la personne faire glisser, puis la boucle reprend
+  row.addEventListener('touchstart', () => { held = true; clearTimeout(t); }, { passive: true });
+  const release = () => { clearTimeout(t); t = window.setTimeout(() => { held = false; const x = row.scrollLeft; cur = ps.reduce((b, p, k) => (Math.abs(p.offsetLeft - ps[0].offsetLeft - x) < Math.abs(ps[b].offsetLeft - ps[0].offsetLeft - x) ? k : b), 0); next = performance.now() + 2000; }, 1500); };
+  row.addEventListener('touchend', release, { passive: true }); row.addEventListener('touchcancel', release, { passive: true });
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(() => {
+    if (!visible || held || document.hidden || performance.now() < next) return;
+    const k = (cur + 1) % ps.length;
+    if (!ps[k].querySelector('img')!.complete) return; // réseau lent : jamais de panneau vide
+    on(ps[k]);
+    if (phone()) row.scrollTo({ left: ps[k].offsetLeft - ps[0].offsetLeft, behavior: 'smooth' });
+  }, 100);
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; next = performance.now() + 2000; }, { threshold: 0.35 }).observe(row);
+  const early = new IntersectionObserver(([e]) => { if (e.isIntersecting) { early.disconnect(); ps.forEach((p) => { p.querySelector('img')!.loading = 'eager'; }); } }, { rootMargin: '1800px 0px' });
+  early.observe(row);
 </script>

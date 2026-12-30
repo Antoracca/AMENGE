@@ -1,8 +1,19 @@
 ---
 // Lanceur de projet : une phrase à compléter, une fourchette en direct, puis le devis prérempli.
 // Collé au bas du premier écran de l'accueil (la hauteur du hero lui laisse la place).
-const what = [['neuf', 'construire'], ['renovation', 'rénover'], ['extension', 'agrandir'], ['plans', 'faire les plans d’']];
-const kinds = [['1', 'une maison basse', 140], ['2', 'une villa duplex', 250], ['3', 'une villa R+2', 380], ['4', 'un immeuble', 900]] as const;
+// svg : icônes 48×48 du panneau de choix (voir src/scripts/select.ts)
+const what = [
+  ['neuf', 'construire', 'Construire', 'Un bâtiment neuf, de l’étude aux clés', '<path d="M8 40h32M12 40V22L24 12l12 10v18"/><path class="g" d="M20 40V29h8v11"/>'],
+  ['renovation', 'rénover', 'Rénover', 'Remettre à neuf un bâtiment existant', '<path d="M10 10h24v9H10zM34 14h5v9H24v6"/><path class="g" d="M21 29h6v11h-6z"/>'],
+  ['extension', 'agrandir', 'Agrandir', 'Ajouter un étage, une aile, une dépendance', '<path d="M6 40V24l10-8 10 8v16z"/><path class="g" stroke-dasharray="3 4" d="M26 40h16V24H26"/><path class="g" d="M31 32h6M34 29v6"/>'],
+  ['plans', 'faire les plans d’', 'Faire les plans', 'Architecture, structure, permis de construire', '<path d="M8 10h32v28H8z"/><path class="g" d="M8 24h14V10M30 38V24h10M22 24v5"/>'],
+];
+const kinds = [
+  ['1', 'une maison basse', 140, 'Maison basse', 'Plain-pied, autour de 140 m²', '<path d="M5 40h38M9 40V28h30v12M6 28l7-8h22l7 8z"/><path class="g" d="M21 40v-8h6v8M13 32h4M31 32h4"/>'],
+  ['2', 'une villa duplex', 250, 'Villa duplex', 'Un étage (R+1), autour de 250 m²', '<path d="M5 40h38M9 40V26h30v14M14 26V13h25v13M11 13h31"/><path class="g" d="M18 18h6M29 18h6M14 31h7M28 40v-9h6v9"/>'],
+  ['3', 'une villa R+2', 380, 'Villa R+2', 'Deux étages, autour de 380 m²', '<path d="M5 41h38M9 41V29h30v12M13 29V18h26v11M18 18V8h21v10M15 8h27"/><path class="g" d="M23 13h11M18 23h6M29 23h6M14 34h7M28 41v-7h6v7"/>'],
+  ['4', 'un immeuble', 900, 'Immeuble', 'Quatre niveaux et plus, dès 900 m²', '<path d="M8 42h32M13 42V6h22v36"/><path class="g" d="M18 12h4M26 12h4M18 19h4M26 19h4M18 26h4M26 26h4M21 42v-8h6v8"/>'],
+] as const;
 const places = [
   ['Abidjan — Cocody', 'à Cocody'], ['Abidjan — Riviera / Bingerville', 'à Bingerville'], ['Abidjan — Marcory / Zone 4', 'à Marcory'], ['Abidjan — Yopougon / Abobo', 'à Yopougon'],
   ['Grand-Bassam / Assinie', 'à Grand-Bassam'], ['Yamoussoukro', 'à Yamoussoukro'], ['Bouaké', 'à Bouaké'], ['San-Pédro', 'à San-Pédro'], ['Autre ville', 'dans une autre ville'],
@@ -13,11 +24,11 @@ const sizes = [80, 100, 140, 180, 250, 320, 380, 500, 700, 900, 1200];
   <form class="lz-in wrap-wide">
     <p class="lz-say">
       <span>Je veux</span>
-      <span class="lz-sel"><select name="type" aria-label="Nature du projet">{what.map(([v, l]) => <option value={v}>{l.replace(' d’', '')}</option>)}</select></span>
-      <span data-link hidden>d’</span><span class="lz-sel"><select name="f" aria-label="Type de bâtiment">{kinds.map(([v, l, s]) => <option value={v} data-s={s} selected={v === '2'}>{l}</option>)}</select></span>
-      <span class="lz-sel"><select name="c" aria-label="Lieu">{places.map(([v, l]) => <option value={v}>{l}</option>)}</select></span>
+      <select name="type" class="lz-n" data-btn="lz-b" data-title="Que voulez-vous faire ?" data-w="560" data-cols="2" aria-label="Nature du projet">{what.map(([v, l, t, d, svg]) => <option value={v} data-t={t} data-d={d} data-svg={svg}>{l.replace(' d’', '')}</option>)}</select>
+      <span data-link hidden>d’</span><select name="f" class="lz-n" data-btn="lz-b" data-title="Quel bâtiment ?" data-w="560" data-cols="2" aria-label="Type de bâtiment">{kinds.map(([v, l, s, t, d, svg]) => <option value={v} data-s={s} data-t={t} data-d={d} data-svg={svg} selected={v === '2'}>{l}</option>)}</select>
+      <select name="c" class="lz-n" data-btn="lz-b" data-title="Où se trouve le terrain ?" data-w="430" data-cols="2" aria-label="Lieu">{places.map(([v, l]) => <option value={v} data-t={l.replace(/^(à|dans une) /, '').replace(/^a/, 'A')}>{l}</option>)}</select>
       <span>sur</span>
-      <span class="lz-sel"><select name="s" aria-label="Surface">{sizes.map((s) => <option value={s} selected={s === 250}>{s} m²</option>)}</select></span>
+      <select name="s" class="lz-n" data-btn="lz-b" data-title="Quelle surface ?" data-w="400" data-slider="60,1500,10,m²" aria-label="Surface">{sizes.map((s) => <option value={s} selected={s === 250}>{s} m²</option>)}</select>
     </p>
     <div class="lz-out">
       <p><small>Première fourchette, à titre indicatif</small><b class="num" data-range aria-live="polite">…</b></p>
@@ -30,11 +41,10 @@ const sizes = [80, 100, 140, 180, 250, 320, 380, 500, 700, 900, 1200];
   .lz { position: relative; z-index: 3; min-height: var(--launch-h); display: grid; align-items: center; border-top: 3px solid var(--signal); box-shadow: 0 -20px 50px -34px rgba(19,35,59,.5); }
   .lz-in { display: flex; align-items: center; justify-content: space-between; gap: 20px 40px; padding-block: 16px; }
   .lz-say { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; font-family: var(--f-semi); font-weight: 500; font-size: clamp(19px, 1.75vw, 27px); line-height: 1.35; color: #33425a; }
-  .lz-sel { position: relative; }
-  .lz-sel::after { content: ''; position: absolute; right: 4px; top: 50%; width: 7px; height: 7px; margin-top: -6px; border: solid #b8862f; border-width: 0 2px 2px 0; transform: rotate(45deg); pointer-events: none; }
-  .lz-sel select { appearance: none; border: 0; background: linear-gradient(#eaab51, #eaab51) left bottom / 100% 2px no-repeat; font: inherit; font-weight: 700; color: #13233b; padding: 2px 22px 3px 2px; cursor: pointer; border-radius: 0; transition: background-size .3s, background-color .3s; }
-  .lz-sel select:hover { background-color: rgba(234,171,81,.16); }
-  .lz-sel select option { font-family: var(--f-body); font-size: 16px; font-weight: 400; background: #fff; }
+  .lz-say :global(.lz-b) { position: relative; border: 0; padding: 3px 32px 5px 4px; background: linear-gradient(#eaab51, #eaab51) left bottom / 100% 2px no-repeat; font: inherit; font-weight: 700; color: #13233b; border-radius: 6px 6px 0 0; transition: background-color .25s; }
+  .lz-say :global(.lz-b:hover), .lz-say :global(.lz-b[aria-expanded='true']) { background-color: rgba(234,171,81,.2); }
+  .lz-say :global(.lz-b::after) { content: ''; position: absolute; right: 11px; top: 50%; width: 8px; height: 8px; margin-top: -7px; border: solid #b8862f; border-width: 0 2.2px 2.2px 0; transform: rotate(45deg); transition: transform .3s, margin .3s; }
+  .lz-say :global(.lz-b[aria-expanded='true']::after) { transform: rotate(225deg); margin-top: -2px; }
   .lz-out { display: flex; align-items: center; gap: 26px; flex: 0 0 auto; }
   .lz-out p { margin: 0; display: grid; line-height: 1.2; }
   .lz-out small { font-size: 13px; color: #5f6b7f; }
@@ -56,18 +66,8 @@ const sizes = [80, 100, 140, 180, 250, 320, 380, 500, 700, 900, 1200];
   const form = root.querySelector('form')!;
   const out = root.querySelector<HTMLElement>('[data-range]')!;
   const sel = (n: string) => form.elements.namedItem(n) as HTMLSelectElement;
-  // chaque liste prend la largeur du mot choisi, comme dans une vraie phrase
-  const pen = document.createElement('canvas').getContext('2d')!;
-  const fit = (s: HTMLSelectElement) => {
-    const cs = getComputedStyle(s);
-    pen.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-    const t = s.selectedOptions[0].text;
-    s.style.width = Math.ceil(pen.measureText(t).width + t.length * (parseFloat(cs.letterSpacing) || 0) + 28) + 'px';
-  };
-  const all = [...form.querySelectorAll('select')];
   const M = (n: number) => Math.round(n / 1e6).toLocaleString('fr-FR');
   const update = () => {
-    all.forEach(fit);
     root.querySelector<HTMLElement>('[data-link]')!.hidden = sel('type').value !== 'plans';
     const e = estimate({ surface: +sel('s').value, floors: Math.min(3, +sel('f').value), standing: 'standard', city: sel('c').value });
     const k = PROJECT_FACTOR[sel('type').value] ?? 1;
@@ -76,8 +76,6 @@ const sizes = [80, 100, 140, 180, 250, 320, 380, 500, 700, 900, 1200];
   };
   sel('f').addEventListener('change', () => { sel('s').value = sel('f').selectedOptions[0].dataset.s!; });
   form.addEventListener('change', update);
-  addEventListener('resize', () => all.forEach(fit));
-  document.fonts?.ready.then(() => all.forEach(fit));
   update();
   form.addEventListener('submit', (e) => {
     e.preventDefault();
